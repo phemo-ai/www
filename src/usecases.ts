@@ -1,191 +1,18 @@
-/** Shared outcome examples. Copy and prompts transcribed from the supplied usecases.md. */
+/**
+ * The outcomes shown in the home demo and on /agents. `speech` is what is said (several sentences, as recognised on
+ * the iPhone); `prompt` is what the user asks their agent; `action` is what the agent then does. All invented.
+ */
 type Lang = "zh" | "en";
-interface UseCase { id: string; title: string[]; time: string[]; line: string[]; action: string[]; prompt: string[] }
+interface UseCase { id: string; title: string[]; action: string[]; prompt: string[]; speech: string[][] }
 export const USE_CASES: UseCase[] = [
-  {
-    "id": "proposal",
-    "title": [
-      "会后直接交付",
-      "From meeting to proposal"
-    ],
-    "time": [
-      "14:32",
-      "14:32"
-    ],
-    "line": [
-      "周五前给我们一版报价和方案。",
-      "Send us a proposal and a quote by Friday."
-    ],
-    "action": [
-      "起草方案和报价表，写好跟进邮件草稿，提议下次会议。",
-      "Drafts the proposal and the quote sheet, writes the follow-up email draft, proposes the next meeting."
-    ],
-    "prompt": [
-      "读取 Phemo 里今天下午和客户的会议，起草方案和报价表，再写一封跟进邮件草稿。",
-      "Read today's afternoon client meeting in Phemo, draft the proposal and the quote, and write a follow-up email draft."
-    ]
-  },
-  {
-    "id": "bugfix",
-    "title": [
-      "站会提到的 bug，PR 已经开好",
-      "Bug from standup, PR already open"
-    ],
-    "time": [
-      "09:41",
-      "09:41"
-    ],
-    "line": [
-      "登录页在 iOS 27 上会闪退。",
-      "The login screen crashes on iOS 27."
-    ],
-    "action": [
-      "在仓库里找到原因、修复问题，打开引用原话的 PR。",
-      "Finds the cause in the repo, fixes it, opens a PR that quotes the line."
-    ],
-    "prompt": [
-      "看一下 Phemo 里今天站会提到的 bug，在这个仓库里修好并开一个 PR，PR 描述引用原话。",
-      "Check the bugs mentioned in today's standup in Phemo, fix them in this repo and open a PR that quotes what was said."
-    ]
-  },
-  {
-    "id": "crm",
-    "title": [
-      "销售电话后 CRM 已更新",
-      "CRM updated after the call"
-    ],
-    "time": [
-      "11:05",
-      "11:05"
-    ],
-    "line": [
-      "预算三十万，下个月由 CTO 拍板。",
-      "Budget is 300k, the CTO decides next month."
-    ],
-    "action": [
-      "更新 CRM 的预算、决策人和时间线，准备报价和下次沟通提纲。",
-      "Updates budget, decision maker and timeline in the CRM, makes the quote and the next-call outline."
-    ],
-    "prompt": [
-      "根据 Phemo 里今天上午的销售电话，更新 CRM 里的客户信息，并准备报价单和下次沟通提纲。",
-      "From this morning's sales call in Phemo, update the customer in the CRM and prepare a quote and an outline for the next call."
-    ]
-  },
-  {
-    "id": "research",
-    "title": [
-      "用户访谈变成研究报告",
-      "Interviews become a research report"
-    ],
-    "time": [
-      "本周 · 8 场访谈",
-      "This week · 8 interviews"
-    ],
-    "line": [
-      "每次导出都要等太久。",
-      "Every export takes too long."
-    ],
-    "action": [
-      "归纳本周访谈的发现，每条结论附原话和时间。",
-      "Groups findings across the week's interviews; each finding carries quotes with time stamps."
-    ],
-    "prompt": [
-      "汇总 Phemo 里本周的 8 场用户访谈，写一份洞察报告，每条结论附原话和时间。",
-      "Summarise this week's 8 user interviews in Phemo into an insights report; give every finding its quotes and times."
-    ]
-  },
-  {
-    "id": "doctor",
-    "title": [
-      "看病后的家庭清单",
-      "After the doctor's visit"
-    ],
-    "time": [
-      "16:20",
-      "16:20"
-    ],
-    "line": [
-      "这个药饭后吃，两周后复查。",
-      "Take it after meals, come back in two weeks."
-    ],
-    "action": [
-      "整理用药时间表、复查提醒和下次要问的问题。",
-      "Medication schedule, check-up reminder, questions for next time."
-    ],
-    "prompt": [
-      "根据 Phemo 里今天看病时医生说的话，整理用药时间表、复查提醒和下次要问的问题。",
-      "From what the doctor said today in Phemo, make a medication schedule, a check-up reminder and questions for next time."
-    ]
-  },
-  {
-    "id": "lecture",
-    "title": [
-      "课堂变成学习材料",
-      "A lecture becomes study material"
-    ],
-    "time": [
-      "10:15",
-      "10:15"
-    ],
-    "line": [
-      "这个公式期末一定会考。",
-      "This formula will be on the final."
-    ],
-    "action": [
-      "整理结构化笔记、Anki 记忆卡和小测。",
-      "Structured notes, Anki cards, a short quiz."
-    ],
-    "prompt": [
-      "把 Phemo 里今天的课整理成笔记，做一套 Anki 记忆卡和 10 道小测。",
-      "Turn today's lecture in Phemo into notes, an Anki deck and a 10-question quiz."
-    ]
-  },
-  {
-    "id": "family",
-    "title": [
-      "家里的零碎话变成安排",
-      "Family plans, ready"
-    ],
-    "time": [
-      "20:10",
-      "20:10"
-    ],
-    "line": [
-      "妈妈生日那天订个能看江景的餐厅。",
-      "Book somewhere with a river view for Mum's birthday."
-    ],
-    "action": [
-      "列出餐厅候选、购物清单和出行安排。",
-      "Shortlists restaurants, builds the shopping list, drafts the trip itinerary."
-    ],
-    "prompt": [
-      "看看 Phemo 里这周家里说过要办的事，帮我列出餐厅候选、购物清单和出行安排。",
-      "Find the plans we talked about at home this week in Phemo and give me restaurant options, a shopping list and a trip plan."
-    ]
-  },
-  {
-    "id": "weekly",
-    "title": [
-      "周报已经写好",
-      "Your weekly report, written"
-    ],
-    "time": [
-      "本周",
-      "This week"
-    ],
-    "line": [
-      "这周把新手引导定下来了。",
-      "We settled onboarding this week."
-    ],
-    "action": [
-      "按项目整理本周进展，列出关键决定和原话出处。",
-      "Groups the week by project, with key decisions and their sources."
-    ],
-    "prompt": [
-      "根据 Phemo 里这周的录音写一份周报，按项目分组，列出关键决定和原话出处。",
-      "Write my weekly report from this week's Phemo recordings, grouped by project, with key decisions and where they were said."
-    ]
-  }
+  {"id": "proposal", "title": ["会后直接交付", "From meeting to proposal"], "action": ["起草方案和报价表，写好跟进邮件草稿，提议下次会议。", "Drafts the proposal and the quote sheet, writes the follow-up email draft, proposes the next meeting."], "prompt": ["读取 Phemo 里今天下午和客户的会议，起草方案和报价表，再写一封跟进邮件草稿。", "Read today's afternoon client meeting in Phemo, draft the proposal and the quote, and write a follow-up email draft."], "speech": [["那就这么定：先做华东三个仓的试点，一期只上入库和盘点。", "预算我们这边能批到四十万以内，超出的部分放到二期再谈。", "周五前给我们一版方案和报价，把实施周期和驻场人数写清楚。", "下周二我拉上运营负责人，再过一遍细节。"], ["So let's settle it: pilot in the three East Coast warehouses first, and phase one covers receiving and stock counts only.", "We can approve up to four hundred thousand on our side; anything above that moves to phase two.", "Send us a proposal and a quote by Friday, with the timeline and how many people you'd have on site.", "I'll bring our head of operations next Tuesday to go through the details."]]},
+  {"id": "bugfix", "title": ["站会提到的 bug，PR 已经开好", "Bug from standup, PR already open"], "action": ["在仓库里找到原因、修复问题，打开引用原话的 PR。", "Finds the cause in the repo, fixes it, opens a PR that quotes the line."], "prompt": ["看一下 Phemo 里今天站会提到的 bug，在这个仓库里修好并开一个 PR，PR 描述引用原话。", "Check the bugs mentioned in today's standup in Phemo, fix them in this repo and open a PR that quotes what was said."], "speech": [["昨天有三个用户反馈，登录页在 iOS 27 上会闪退。", "都是从短信验证码跳回来的时候崩的，旧系统没有这个问题。", "我怀疑是上周改的自动填充回调，回主线程晚了一步。", "这个今天要修掉，下午发一个热修版本。"], ["Three users reported yesterday that the login screen crashes on iOS 27.", "It always happens when they come back from the SMS code; older systems are fine.", "I suspect the autofill callback we changed last week: it gets back to the main thread too late.", "This needs fixing today, with a hotfix build out this afternoon."]]},
+  {"id": "crm", "title": ["销售电话后 CRM 已更新", "CRM updated after the call"], "action": ["更新 CRM 的预算、决策人和时间线，准备报价和下次沟通提纲。", "Updates budget, decision maker and timeline in the CRM, makes the quote and the next-call outline."], "prompt": ["根据 Phemo 里今天上午的销售电话，更新 CRM 里的客户信息，并准备报价单和下次沟通提纲。", "From this morning's sales call in Phemo, update the customer in the CRM and prepare a quote and an outline for the next call."], "speech": [["我们今年这块预算大概三十万，下个月由 CTO 拍板。", "现在用的系统每次导报表都要等半天，财务意见很大。", "你们要是能在月底前给一个两周的试用，我这边好往上推。", "对了，合同主体要走我们上海的公司。"], ["Our budget for this is about 300k this year, and the CTO decides next month.", "The system we use now takes forever to export a report, and finance keeps complaining.", "If you can give us a two-week trial before the end of the month, I can push it upward.", "One more thing: the contract has to go through our Shanghai entity."]]},
+  {"id": "research", "title": ["用户访谈变成研究报告", "Interviews become a research report"], "action": ["归纳本周访谈的发现，每条结论附原话和时间。", "Groups findings across the week's interviews; each finding carries quotes with time stamps."], "prompt": ["汇总 Phemo 里本周的 8 场用户访谈，写一份洞察报告，每条结论附原话和时间。", "Summarise this week's 8 user interviews in Phemo into an insights report; give every finding its quotes and times."], "speech": [["我每周一都要导一次全量数据，每次导出都要等太久。", "等的时候不敢关页面，一关就得重新来。", "后来我干脆让实习生盯着，导完再发给我。", "要是能导完自动发到邮箱，我愿意多付钱。"], ["Every Monday I export the full data set, and every export takes too long.", "I don't dare close the tab while I wait, or it starts over.", "In the end I had an intern watch it and send me the file.", "If it just emailed me when it's done, I'd pay more for that."]]},
+  {"id": "doctor", "title": ["看病后的家庭清单", "After the doctor's visit"], "action": ["整理用药时间表、复查提醒和下次要问的问题。", "Medication schedule, check-up reminder, questions for next time."], "prompt": ["根据 Phemo 里今天看病时医生说的话，整理用药时间表、复查提醒和下次要问的问题。", "From what the doctor said today in Phemo, make a medication schedule, a check-up reminder and questions for next time."], "speech": [["这次检查结果比上次好，几项指标都降下来了。", "这个药饭后吃，一天两次，先吃两周。", "两周后来复查，复查前一天晚上十点以后不要吃东西。", "这期间少吃辛辣，哪里不舒服就先停药，过来找我。"], ["These results are better than last time; several markers have come down.", "Take this one after meals, twice a day, for two weeks.", "Come back in two weeks, and don't eat after ten the night before.", "Go easy on spicy food, and if anything feels wrong, stop taking it and come see me."]]},
+  {"id": "lecture", "title": ["课堂变成学习材料", "A lecture becomes study material"], "action": ["整理结构化笔记、Anki 记忆卡和小测。", "Structured notes, Anki cards, a short quiz."], "prompt": ["把 Phemo 里今天的课整理成笔记，做一套 Anki 记忆卡和 10 道小测。", "Turn today's lecture in Phemo into notes, an Anki deck and a 10-question quiz."], "speech": [["特征值分解的前提是矩阵可以对角化，这一点大家经常忘。", "判断的办法是看每个特征值的几何重数是不是等于代数重数。", "这个公式期末一定会考，去年就是第三道大题。", "下节课讲奇异值分解，先把这一章的习题做完。"], ["Eigendecomposition requires the matrix to be diagonalisable, which people often forget.", "The test is whether each eigenvalue's geometric multiplicity equals its algebraic multiplicity.", "This formula will be on the final; last year it was the third long question.", "Next time we cover singular value decomposition, so finish this chapter's exercises first."]]},
+  {"id": "family", "title": ["家里的零碎话变成安排", "Family plans, ready"], "action": ["列出餐厅候选、购物清单和出行安排。", "Shortlists restaurants, builds the shopping list, drafts the trip itinerary."], "prompt": ["看看 Phemo 里这周家里说过要办的事，帮我列出餐厅候选、购物清单和出行安排。", "Find the plans we talked about at home this week in Phemo and give me restaurant options, a shopping list and a trip plan."], "speech": [["妈妈生日是下周六，订个能看江景的餐厅，八个人。", "她最近不太能吃辣，菜要清淡一点，蛋糕我来订。", "爸说想顺便去趟植物园，那就周六上午去，中午回来休息。", "还有，家里的净水器滤芯该换了，一起买了吧。"], ["Mum's birthday is next Saturday: book somewhere with a river view, for eight.", "She can't take spicy food lately, so keep the menu light; I'll order the cake.", "Dad wants to stop by the botanical garden, so let's go Saturday morning and rest at noon.", "Also, the water filter at home needs a new cartridge. Let's buy that too."]]},
+  {"id": "weekly", "title": ["周报已经写好", "Your weekly report, written"], "action": ["按项目整理本周进展，列出关键决定和原话出处。", "Groups the week by project, with key decisions and their sources."], "prompt": ["根据 Phemo 里这周的录音写一份周报，按项目分组，列出关键决定和原话出处。", "Write my weekly report from this week's Phemo recordings, grouped by project, with key decisions and where they were said."], "speech": [["这周把新手引导定下来了，三步变两步，周三上线。", "支付那边，退款对账的问题周四查到了原因，下周一修完。", "数据看板还差两个指标，等埋点合进来再补。", "下周的重点是灰度放量到百分之三十。"], ["We settled onboarding this week: three steps down to two, shipping Wednesday.", "On payments, we found the cause of the refund mismatch on Thursday; the fix lands Monday.", "The dashboard still lacks two metrics, waiting on the tracking change to merge.", "Next week's focus is ramping the rollout to thirty percent."]]}
 ];
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -208,8 +35,8 @@ export function preview(id: string, lang: Lang) {
     default: return `${file("weekly-report.md")}${row(lang === "zh" ? "新手引导已定稿" : "Onboarding agreed", c.weekly)}`;
   }
 }
-export function useCases(lang: Lang, compact = false) {
+/** The prompts as a compact list (the /agents page). The home page plays the same outcomes in its demo. */
+export function useCases(lang: Lang) {
   const c = COPY[lang], l = lang === "zh" ? 0 : 1;
-  const tool = lang === "zh" ? "Trae · 通义灵码 / Qoder · CodeBuddy · WorkBuddy · Kimi Code · 飞书文档 / 飞书日历" : "Claude Code · Cursor · Codex · Your connected tools";
-  return `<section class="outcomes${compact ? " compact" : ""}" aria-labelledby="outcomes-title"><div class="${compact ? "" : "wrap"}"><div class="outcomes-head"><p class="eyebrow">${compact ? c.title : (lang === "zh" ? "从一整天的录音，到一份成果" : "From a day of recordings to a finished result")}</p><h2 id="outcomes-title">${compact ? c.try : c.title}</h2><p>${c.sub}</p><p class="outcomes-tools">${tool}</p><small>${c.example}</small></div><div class="outcome-grid">${USE_CASES.map((u, i) => `<article class="outcome" data-case="${u.id}"><header><span class="case-number">${String(i + 1).padStart(2,"0")}</span><h3>${esc(u.title[l]!)}</h3></header>${compact ? "" : `<blockquote><time>${esc(u.time[l]!)}</time><p>“${esc(u.line[l]!)}”</p></blockquote><p class="agent-action">${esc(u.action[l]!)}</p><div class="deliverable">${preview(u.id,lang)}</div>`}<div class="prompt"><p>${esc(u.prompt[l]!)}</p><button type="button" class="copy" data-copy="${esc(u.prompt[l]!)}" aria-label="${c.copy} · ${esc(u.title[l]!)}">${c.copy}</button></div></article>`).join("")}</div>${compact ? "" : `<a class="pill" href="${lang === "zh" ? "/agents" : "/en/agents"}">${c.connect} <span aria-hidden="true">↗</span></a>`}</div></section>`;
+  return `<section class="outcomes compact" aria-labelledby="outcomes-title"><div><div class="outcomes-head"><p class="eyebrow">${c.title}</p><h2 id="outcomes-title">${c.try}</h2><p>${c.sub}</p></div><div class="outcome-grid">${USE_CASES.map((u, i) => `<article class="outcome" data-case="${u.id}"><header><span class="case-number">${String(i + 1).padStart(2, "0")}</span><h3>${esc(u.title[l]!)}</h3></header><div class="prompt"><p>${esc(u.prompt[l]!)}</p><button type="button" class="copy" data-copy="${esc(u.prompt[l]!)}" aria-label="${c.copy} · ${esc(u.title[l]!)}">${c.copy}</button></div></article>`).join("")}</div></div></section>`;
 }

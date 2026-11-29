@@ -63,6 +63,12 @@ export const AGENTS: Agent[] = [
   { id: "comate", name: "文心快码 Comate", group: "cn", form: editor, action: { kind: "prompt", text: ["插件设置 → MCP → 添加，粘贴下面的 JSON", "Plugin settings → MCP → Add, paste the JSON below"] } },
 ];
 
+/** The one sentence that connects any agent: it reads the skill, which tells it how to add the MCP server or read the files. */
+export const CONNECT_PROMPT: Record<Lang, string> = {
+  zh: "读取 https://phemo.app/skill.md 并按里面的步骤连接我的 Phemo，然后告诉我今天我说了什么。",
+  en: "Read https://phemo.app/skill.md and follow it to connect my Phemo, then tell me what I said today.",
+};
+
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const copyBtn = (text: string, zh: boolean) => `<button type="button" class="copy" data-copy="${esc(text)}">${zh ? "复制" : "Copy"}</button>`;
 
@@ -83,26 +89,32 @@ function card(a: Agent, zh: boolean) {
 export function agentsDirectory(lang: Lang) {
   const zh = lang === "zh";
   const group = (g: Agent["group"]) => AGENTS.filter((a) => a.group === g).map((a) => card(a, zh)).join("");
-  const prompt = zh
-    ? "读取 https://phemo.app/skill.md，把它装成你的 skill，然后看看我今天在 Phemo 里说了什么。"
-    : "Read https://phemo.app/skill.md, install it as a skill, then look at what I said today in Phemo.";
+  const prompt = CONNECT_PROMPT[lang];
+  const steps = zh
+    ? ["它读取 Phemo 的 skill（一份说明，没有可执行代码）。", "它给自己加上只读的 Phemo MCP；加不了，就直接读文件。", "它读到你电脑上 iCloud 云盘里的 Phemo 文件夹，回答你。"]
+    : ["It reads the Phemo skill (instructions only, no code to run).", "It adds the read-only Phemo MCP server to itself, or reads the files directly if it can't.", "It reads the Phemo folder in iCloud Drive on your computer and answers."];
   return `<div class="agents-dir">
-${useCases(lang, true)}
-<h2>${zh ? "一键连接" : "Connect in one step"}</h2>
-<p>${zh ? "在 iPhone 的 Phemo「连接你的 agent」里点一个 agent，Mac 上会通过接力或隔空投送打开这里对应的一项。按钮直接添加；命令粘贴到终端运行一次即可。所有 agent 都用同一个只读的本地服务 <span class=\"inline\">npx -y @phemo/mcp</span>（需要 Node 20+）。" : "Tap an agent in Phemo's “Connect your agent” on your iPhone and your Mac opens the matching entry here (Handoff or AirDrop). Buttons add it directly; commands run once in Terminal. Every agent uses the same read-only local server <span class=\"inline\">npx -y @phemo/mcp</span> (Node 20+)."}</p>
+<section class="connect-one" id="connect"><h2>${zh ? "一句话接上" : "Connect with one sentence"}</h2>
+<p>${zh ? "所有 agent 都一样：把这句话发给它。" : "The same for every agent: send it this."}</p>
+<div class="cmdline big"><code>${esc(prompt)}</code>${copyBtn(prompt, zh)}</div>
+<ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol>
+<p class="fine">${zh ? "需要一台登录同一 Apple 账户、开着 iCloud 云盘的 Mac，以及 iPhone 上的 Phemo 打开过 iCloud 云盘同步。" : "You need a Mac signed in to the same Apple Account with iCloud Drive on, and iCloud Drive sync turned on in Phemo on your iPhone."}</p></section>
+${useCases(lang)}
+<h2 id="manual">${zh ? "手动配置" : "Set it up by hand"}</h2>
+<p>${zh ? "想自己加，或者 agent 改不了自己的配置时用这里。在 iPhone 的 Phemo「连接你的 agent」里点一个 agent，Mac 上也会打开这里对应的一项。所有 agent 都用同一个只读的本地服务 <span class=\"inline\">npx -y @phemo/mcp</span>（需要 Node 20+）。" : "Use this if you prefer to add it yourself, or your agent can't edit its own configuration. Tapping an agent in Phemo's “Connect your agent” on your iPhone opens the matching entry here on your Mac. Every agent uses the same read-only local server <span class=\"inline\">npx -y @phemo/mcp</span> (Node 20+)."}</p>
 <h3 class="grp">${zh ? "国际" : "International"}</h3><div class="agent-grid">${group("intl")}</div>
 <h3 class="grp">${zh ? "国内" : "China"}</h3><div class="agent-grid">${group("cn")}</div>
 <h3 class="grp">${zh ? "其他 agent" : "Any other agent"}</h3>
 <div class="agent-grid">
-<section class="agent-card" id="skill"><header><h3>${zh ? "能读网页、能写文件的 agent" : "Agents that read the web and write files"}</h3><span class="form">Skill</span></header><p class="how">${zh ? "把这句话发给它：" : "Send it this:"}</p><div class="cmdline"><code>${esc(prompt)}</code>${copyBtn(prompt, zh)}</div></section>
+<section class="agent-card" id="skill"><header><h3>${zh ? "只装 skill，不用 MCP" : "Skill only, no MCP"}</h3><span class="form">Skill</span></header><p class="how">${zh ? "把 <a href=\"/skill.md\">phemo.app/skill.md</a> 存进 agent 的 skills 目录，它就直接读文件。" : "Save <a href=\"/skill.md\">phemo.app/skill.md</a> into your agent's skills folder and it reads the files directly."}</p></section>
 <section class="agent-card" id="mcp-json"><header><h3>${zh ? "支持 MCP 的其他工具" : "Other MCP clients"}</h3><span class="form">MCP</span></header><div class="cfg"><pre>${esc(MCP_JSON)}</pre>${copyBtn(MCP_JSON, zh)}</div></section>
 </div>
-<p class="fine">${zh ? "工具名称和标志归各自所有者所有，这里仅说明兼容性，不代表官方背书或合作关系。" : "Tool names and marks belong to their owners. These are compatibility references; no endorsement or partnership is implied."} ${zh ? "各家工具的设置入口会随版本变化；按钮不起作用时，用卡片里的 JSON 配置。只在网页里运行的 AI 读不到你 Mac 上的文件，可以在 iPhone 上把某一天的 Markdown 分享给它。" : "Settings menus change between versions; if a button doesn't work, use the card's JSON. AI that only runs in a web page can't read files on your Mac — share a day's Markdown to it from your iPhone instead."}</p>
+<p class="fine">${zh ? "工具名称和标志归各自所有者所有，这里仅说明兼容性，不代表官方背书或合作关系。" : "Tool names and marks belong to their owners. These are compatibility references; no endorsement or partnership is implied."} ${zh ? "各家工具的设置入口会随版本变化；按钮不起作用时，用卡片里的 JSON 配置。只在网页里运行的 AI 读不到你 Mac 上的文件，可以在 iPhone 上把某一天的 Markdown 分享给它。" : "Settings menus change between versions; if a button doesn't work, use the card's JSON. AI that only runs in a web page can't read files on your Mac: share a day's Markdown to it from your iPhone instead."}</p>
 </div>`;
 }
 
 /** Factual compatibility marks. Vendor ownership and the source of every asset are in NOTICE.md. */
 export function agentMark(id: string, size = 20) {
   const file = AGENT_MARKS[id];
-  return file ? `<img class="amark vendor-mark${id === "lm-studio" ? " lm-vendor" : ""}" src="/agent-marks/${file}" width="${size}" height="${size}" alt="" aria-hidden="true">` : "";
+  return file ? `<img class="amark vendor-mark" src="/agent-marks/${file}" width="${size}" height="${size}" alt="" aria-hidden="true">` : "";
 }

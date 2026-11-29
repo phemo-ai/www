@@ -1,5 +1,5 @@
 /**
- * The outcomes shown in the home demo, in the agent dialog and on /agents. `speech` is what is said (several
+ * The outcomes shown in the home demo. `speech` is what is said (several
  * sentences, as recognised on the iPhone); `task` is what the user wants done. All invented.
  *
  * Every prompt is one complete sentence: "Read and install https://phemo.app/skill.md, then <task>". The agent reads the skill,
@@ -17,8 +17,11 @@ export const DEFAULT_TASK: Record<Lang, string> = { zh: "告诉我今天我说�
 export const DEFAULT_SHORT: Record<Lang, string> = { zh: "今天说了什么", en: "Today" };
 /** The complete prompt that is copied. */
 export const fullPrompt = (lang: Lang, task: string) => PROMPT_PREFIX[lang] + task;
-/** The prompt as shown: the opening muted, the task in full ink. `attr` marks the task for scripts that swap it. */
-export const promptHtml = (lang: Lang, task: string, attr = "") => `<span class="pre">${esc(PROMPT_PREFIX[lang])}</span><span${attr ? ` ${attr}` : ""}>${esc(task)}</span>`;
+/** The prompt as shown: the opening set apart as the fixed part, the task in full ink. `attr` marks the task for scripts that swap it. */
+export const promptHtml = (lang: Lang, task: string, attr = "") => {
+  const pre = PROMPT_PREFIX[lang], lead = pre.trimEnd();
+  return `<span class="pre">${esc(lead)}</span>${pre.slice(lead.length)}<span${attr ? ` ${attr}` : ""}>${esc(task)}</span>`;
+};
 export const USE_CASES: UseCase[] = [
   {"id": "proposal", "title": ["会后直接交付", "From meeting to proposal"], "short": ["方案报价", "Proposal"], "task": ["根据 Phemo 里今天下午和客户的会议，起草方案和报价表，再写一封跟进邮件草稿。", "draft the proposal and the quote from this afternoon's client meeting in Phemo, and write a follow-up email draft."], "speech": [["那就这么定：先做华东三个仓的试点，一期只上入库和盘点。", "预算我们这边能批到四十万以内，超出的部分放到二期再谈。", "周五前给我们一版方案和报价，把实施周期和驻场人数写清楚。", "下周二我拉上运营负责人，再过一遍细节。"], ["So let's settle it: pilot in the three East Coast warehouses first, and phase one covers receiving and stock counts only.", "We can approve up to four hundred thousand on our side; anything above that moves to phase two.", "Send us a proposal and a quote by Friday, with the timeline and how many people you'd have on site.", "I'll bring our head of operations next Tuesday to go through the details."]]},
   {"id": "bugfix", "title": ["站会提到的 bug，PR 已经开好", "Bug from standup, PR already open"], "short": ["修 bug", "Bug fix"], "task": ["找出 Phemo 里今天站会提到的 bug，在这个仓库里修好并开一个 PR，PR 描述引用原话。", "find the bugs mentioned in today's standup in Phemo, fix them in this repo and open a PR that quotes what was said."], "speech": [["昨天有三个用户反馈，登录页在 iOS 27 上会闪退。", "都是从短信验证码跳回来的时候崩的，旧系统没有这个问题。", "我怀疑是上周改的自动填充回调，回主线程晚了一步。", "这个今天要修掉，下午发一个热修版本。"], ["Three users reported yesterday that the login screen crashes on iOS 27.", "It always happens when they come back from the SMS code; older systems are fine.", "I suspect the autofill callback we changed last week: it gets back to the main thread too late.", "This needs fixing today, with a hotfix build out this afternoon."]]},
@@ -31,12 +34,3 @@ export const USE_CASES: UseCase[] = [
 ];
 
 function esc(s: string) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!); }
-const COPY = {
-  zh: { title: "Phemo + 你的 agent", try: "试试这些", sub: "每一条都是完整的一句话，复制后发给你的 agent 就行。Phemo 只提供你说过的话，你的 agent 用它已有的工具把事办完。", copy: "复制" },
-  en: { title: "Phemo + your agent", try: "Try these", sub: "Each one is a complete prompt: copy it and send it to your agent. Phemo only provides what you said; your agent does the work with the tools it already has.", copy: "Copy" },
-};
-/** The prompts as a compact list (the /agents page). The home page offers the same outcomes in its figure. */
-export function useCases(lang: Lang) {
-  const c = COPY[lang], l = lang === "zh" ? 0 : 1;
-  return `<section class="outcomes compact" aria-labelledby="outcomes-title"><div><div class="outcomes-head"><p class="eyebrow">${c.title}</p><h2 id="outcomes-title">${c.try}</h2><p>${c.sub}</p></div><div class="outcome-grid">${USE_CASES.map((u, i) => `<article class="outcome" data-case="${u.id}"><header><span class="case-number">${String(i + 1).padStart(2, "0")}</span><h3>${esc(u.title[l]!)}</h3></header><div class="prompt"><p>${promptHtml(lang, u.task[l]!)}</p><button type="button" class="copy" data-copy="${esc(fullPrompt(lang, u.task[l]!))}" aria-label="${c.copy} · ${esc(u.title[l]!)}">${c.copy}</button></div></article>`).join("")}</div></div></section>`;
-}

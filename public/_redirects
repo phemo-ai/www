@@ -1,1 +1,24 @@
 /favicon.ico /favicon.svg 301
+
+# The site is one page. Addresses of the pages it used to have (the app and the App Store listing link to the
+# first three) open the same content on the home page: a section, or a dialog named by the fragment.
+/privacy /#privacy-policy 302
+/privacy/ /#privacy-policy 302
+/terms /#terms 302
+/terms/ /#terms 302
+/support /#faq 302
+/support/ /#faq 302
+/agents /#agent 302
+/agents/ /#agent 302
+/changelog /#whats-new 302
+/changelog/ /#whats-new 302
+/en/privacy /en/#privacy-policy 302
+/en/privacy/ /en/#privacy-policy 302
+/en/terms /en/#terms 302
+/en/terms/ /en/#terms 302
+/en/support /en/#faq 302
+/en/support/ /en/#faq 302
+/en/agents /en/#agent 302
+/en/agents/ /en/#agent 302
+/en/changelog /en/#whats-new 302
+/en/changelog/ /en/#whats-new 302

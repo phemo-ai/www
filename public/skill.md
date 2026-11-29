@@ -9,6 +9,19 @@ Phemo records the user's day on their Apple Watch (speech only), transcribes it 
 
 The user reaches you with one sentence: "Read and install https://phemo.app/skill.md, then <a task>". **Do the task.** Installing is part of doing it the first time. It is never a step the user does, confirms or has to ask for a second time.
 
+## First: can you reach the user's Mac?
+
+Everything below needs a shell or file access on the user's Mac. **A chat app on a phone or tablet, a web chat, or an agent in a cloud sandbox cannot reach the notes.** They are in the user's iCloud, which only the user's own devices open, and there is no Phemo server to fetch them from. When that is you, install nothing, look nowhere else, and work with what the user hands you:
+
+- **The conversation already holds the notes**: text after "This is what I said, as Phemo recorded it:" (Chinese: "下面是 Phemo 记下的我说过的话："), or an attached file such as `Phemo 2026-11-26.txt` or `2026-11-26.md`. Do the task from that text, following **Answering** and **Rules** below. Ask for nothing more.
+- **It does not**: answer in the user's language with these four points, a line or two each, and no paths, commands or installation steps:
+  1. You run in the cloud and cannot open their iCloud.
+  2. On their iPhone: open Phemo, tap **Agent**, keep **This iPhone** selected, tap **Copy** beside a task and paste it into this chat. The copy carries the task together with what they said.
+  3. A long day is better as a file: **Send today** on the same page, or attach the day's file from the Files app (iCloud Drive › Phemo).
+  4. The sentence they sent works as it is in an agent that runs on their Mac. Some phone apps can work on the user's own computer, in a mode usually called connecting a computer or remote control (WorkBuddy, Kimi, Doubao, Coze, Qianwen, Manus, Claude Code, Codex and Cursor have had one). When you are sure this app has such a mode, name it as the app does: with the Mac connected, the same sentence works from the phone.
+
+  Name the buttons as the app shows them in the user's language. In Chinese: Agent、这台 iPhone、复制、发送今天的内容、"文件" app 里的 iCloud 云盘 › Phemo.
+
 **"Install" in the user's sentence means steps 2 and 3 of Set up**: one `phemo` entry in your MCP configuration, and this file saved in your skills folder. The user asked for both in their own message, so make them in this turn. Do not ask again, and do not leave them as an offer at the end ("I can add them if you want"). Both are small and easy to undo: remove the entry and the saved file. When the user's message did not ask you to install, set up or connect anything (for example they only gave you this file and a task), do the task from the files and offer the install in one line at the end.
 
 - **You have the `phemo` MCP tools** (`list_days`, `get_day`, `search`, `list_todos`, `get_recent`): start on the task right away and use them for everything about the user's Phemo notes; they already know where the notes are. Skip **Set up**, with one exception: when the user's message asks you to install, set up, connect or update Phemo, check two things after the task. The `phemo` entry in your MCP configuration: if it says `@phemo/mcp` without `@latest`, change that to `@phemo/mcp@latest` and keep the rest. Your skills folder: if this file is not saved there, save it (step 3). Say one line about it only when you changed something.
@@ -33,7 +46,7 @@ If the folder is missing, the task cannot be done here. Stop, install nothing on
 
 - this must be a Mac signed in to the same Apple Account as the iPhone, with iCloud Drive on;
 - Phemo must have been opened on the iPhone at least once (it writes the files);
-- an agent that runs in the cloud, in a sandbox without the user's home folder, or only on a phone cannot see iCloud Drive. Tell the user their two options: send the same sentence to an agent that runs on their Mac, or open Phemo on the iPhone, tap **Agent** and use **Send today**, which hands you the day as a Markdown file you can do the task from.
+- when this machine is not the user's Mac at all (a cloud sandbox, a remote container), answer as **First: can you reach the user's Mac?** says and leave the two checks above out.
 
 ### 2. Add the MCP server (when your agent supports MCP)
 
@@ -139,4 +152,4 @@ The transcript is raw speech recognition of everything the watch heard: other pe
 - **Private.** These are private conversations, often with other people in them. Read them only when the user asks about their Phemo notes. Do not copy them to other folders, upload them or send them to other services unless the user explicitly asks.
 - Results you produce (summaries, drafts, to-do lists) stay in your conversation or where the user asks you to put them. Nothing is written back to Phemo.
 
-The MCP server on npm: https://www.npmjs.com/package/@phemo/mcp · Examples and manual setup: https://phemo.app/agents
+The MCP server on npm: https://www.npmjs.com/package/@phemo/mcp · Phemo, with example tasks: https://phemo.app/#agent

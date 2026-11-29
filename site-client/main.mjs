@@ -1,4 +1,4 @@
-// Website behaviour: the animated Echo marks, the home hero (a recorded day: Watch → iCloud → iPhone → library → agent), copy buttons,
+// Website behaviour: the animated Echo marks, the home hero (Watch → iPhone → your iCloud → agent), copy buttons,
 // and the header backdrop on scroll. Bundled into dist/site.js by build.mjs (mark geometry from brand/phemo-mark.mjs).
 import { frame } from "../brand/phemo-mark.mjs";
 document.documentElement.classList.remove("no-js");
@@ -67,25 +67,29 @@ const onScroll = () => document.documentElement.classList.toggle("scrolled", scr
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-/* The home hero: one spoken line travels Watch → iPhone → iCloud → agent. Each press plays one finite run;
-   the markup is rendered in its final state, so without JavaScript (or with reduced motion) it reads complete. */
+/* The home hero, drawn after the code: the watch saves each stretch of speech straight to iCloud; the iPhone fetches
+   it, turns it into text on the device, syncs the text and writes the day's Markdown; the agent reads that folder,
+   read-only. Each press plays one finite run; the markup is
+   rendered in its final state, so without JavaScript (or with reduced motion) it reads complete. */
 for (const el of document.querySelectorAll("[data-journey]")) {
-  const { cases, agents, href, copy } = JSON.parse(el.querySelector("[data-journey-data]").textContent);
+  const { cases, agents, href, join, copy } = JSON.parse(el.querySelector("[data-journey-data]").textContent);
   const q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
   const zh = document.documentElement.lang.startsWith("zh");
-  const stage = q(".stage"), packets = q("[data-packets]");
+  const stage = q(".stage"), packets = q("[data-packets]"), panel = q(".panel");
   const watch = q("[data-watch]"), face = q(".wface"), app = q(".wapp"), crownBtn = q(".crown");
+  const fin = q("[data-phone-final]"), how = q("[data-connect-open]");
   const FLAGS = ["s-heard", "s-saved", "s-asked", "s-done"];
   const markOf = (role) => marks.find((m) => m.svg === q(`[data-role="${role}"]`));
-  const watchMark = markOf("watch-mark"), phoneMark = markOf("phone-mark");
+  const watchMark = markOf("watch-mark");
   const setMark = (m, state) => { if (!m) return; m.state = state; m.start = now(); m.drawn = false; m.draw(now()); };
-  let index = 0, agent = cases[0].agent, timers = [], started = false, inView = false, playing = false;
+  let index = 0, agent = cases[0].agent, picked = null, timers = [], started = false, inView = false, playing = false;
   const running = new Set();
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const stop = () => {
     timers.forEach(clearTimeout); timers = [];
     running.forEach((a) => a.cancel()); running.clear();
     packets.replaceChildren();
+    el.classList.remove("hit-a", "hit-b");
   };
 
   const showWatch = (state) => {
@@ -97,22 +101,52 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     if (refocus) (state === "app" ? app : face).querySelector("button")?.focus({ preventScroll: true });
   };
 
-  /* Rails join the anchors; they are measured, so they follow any layout (one row, or stacked on a phone). */
-  const rails = [0, 1, 2, 3].map((i) => [q(`[data-rail="${i}"]`), q(`[data-rail-on="${i}"]`)]);
+  /* Five rails, measured from the anchors so they follow any layout:
+     0 audio up (watch → iCloud), 1 audio down (iCloud → iPhone), 2 text (iPhone → iCloud),
+     3 Markdown (iPhone → the iCloud Drive folder), 4 read-only (folder → agent). */
+  const rails = [0, 1, 2, 3, 4].map((i) => [q(`[data-rail="${i}"]`), q(`[data-rail-on="${i}"]`), q(`[data-tag="${i}"]`)]);
   const layout = () => {
     const base = stage.getBoundingClientRect();
-    const box = (name) => {
-      const r = q(`[data-anchor="${name}"]`).getBoundingClientRect();
-      return { l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top, cx: r.left - base.left + r.width / 2, cy: r.top - base.top + r.height / 2, h: r.height };
+    const rect = (node) => {
+      const r = node.getBoundingClientRect();
+      return { l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top, cx: r.left - base.left + r.width / 2, cy: r.top - base.top + r.height / 2, w: r.width, h: r.height };
     };
-    const w = box("watch"), c = box("cloud"), p = box("phone"), f = box("lib"), a = box("agent");
-    const clamp = (y, o) => Math.min(Math.max(y, o.t + Math.min(40, o.h * .2)), o.b - Math.min(40, o.h * .2));
-    const h = (x1, y1, x2, y2) => { const dx = Math.max(6, (x2 - x1) * .5); return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`; };
-    const v = (x1, y1, x2, y2) => { const dy = Math.max(3, (y2 - y1) * .5); return `M${x1},${y1} C${x1},${y1 + dy} ${x2},${y2 - dy} ${x2},${y2}`; };
-    const d = [h(w.r + 4, clamp(c.cy, w), c.l - 3, c.cy), h(c.r + 3, c.cy, p.l + 1, clamp(c.cy, p))];
-    if (f.l >= p.r - 1) d.push(h(p.r - 1, clamp(f.cy, p), f.l - 3, f.cy), h(f.r + 3, f.cy, a.l - 1, clamp(f.cy, a)));
-    else d.push(v(p.cx, p.b + 2, p.cx, f.t - 2), v(p.cx, f.b + 2, p.cx, a.t - 1));
-    rails.forEach(([dotted, solid], i) => { dotted.setAttribute("d", d[i]); solid.setAttribute("d", d[i]); });
+    const box = (name) => rect(q(`[data-anchor="${name}"]`));
+    const w = box("watch"), p = box("phone"), g = box("agent"), a = box("a"), b = box("b"), c = box("c");
+    const band = rect(q(".band-bg")), tagBox = rails.map(([, , tag]) => rect(tag));
+    const d = [], at = [];
+    const zone = (band.b + Math.min(p.t, rect(q(".st-watch")).t)) / 2;       // the middle of the lane under iCloud
+    const y0 = Math.min(Math.max(w.cy, p.t + 40), p.b - 40);                 // the height of the watch's screen
+    // 0: out of the watch's left side, up a free lane into the recordings in iCloud.
+    const lane = a.l + Math.min(13, Math.max(7, w.l - a.l - 12));
+    d[0] = `M${w.l - 3},${y0} L${lane + 14},${y0} Q${lane},${y0} ${lane},${y0 - 14} L${lane},${a.b + 3}`;
+    at[0] = [lane + 9, zone - tagBox[0].h / 2];
+    // 1: out of the recordings, down the gap beside them and into the iPhone's side.
+    const x1 = (a.r + b.l) / 2, r1 = Math.max(2, Math.min(12, x1 - a.r - 2, p.l - x1 - 2));
+    d[1] = `M${a.r + 1},${a.cy} L${x1 - r1},${a.cy} Q${x1},${a.cy} ${x1},${a.cy + r1} L${x1},${y0 - r1} Q${x1},${y0} ${x1 + r1},${y0} L${p.l - 1},${y0}`;
+    at[1] = [x1 + 9, zone - tagBox[1].h / 2];
+    // 2: straight up from the iPhone into the synced text.
+    d[2] = `M${p.cx},${p.t - 2} L${p.cx},${b.b + 3}`;
+    at[2] = [p.cx + 9, zone - tagBox[2].h / 2];
+    if (c.t < p.b) {
+      // 3: out of the iPhone's side, up the gap and into the Markdown folder. 4: down from the folder to the agent.
+      const x = (p.r + c.l) / 2, y = p.t + Math.min(64, p.h * .14), r = Math.min(12, (c.l - p.r) / 2 - 2);
+      d[3] = `M${p.r + 1},${y} L${x - r},${y} Q${x},${y} ${x},${y - r} L${x},${c.cy + r} Q${x},${c.cy} ${x + r},${c.cy} L${c.l - 3},${c.cy}`;
+      at[3] = [x + 9, zone - tagBox[3].h / 2];
+      const x4 = g.l + g.w * .62;
+      d[4] = `M${x4},${c.b + 3} L${x4},${g.t - 2}`;
+      at[4] = [x4 + 9, zone - tagBox[4].h / 2];
+    } else {
+      d[3] = `M${p.cx},${p.b + 2} L${p.cx},${c.t - 3}`;
+      at[3] = [p.cx + 9, (p.b + c.t) / 2 - tagBox[3].h / 2];
+      d[4] = `M${c.cx},${c.b + 3} L${c.cx},${g.t - 2}`;
+      at[4] = [c.cx + 9, (c.b + g.t) / 2 - tagBox[4].h / 2];
+    }
+    rails.forEach(([dotted, solid, tag], i) => {
+      dotted.setAttribute("d", d[i]); solid.setAttribute("d", d[i]);
+      tag.style.transform = `translate(${Math.round(at[i][0])}px,${Math.round(at[i][1])}px)`;
+      tag.style.visibility = "visible";
+    });
   };
   const light = (i, on) => rails[i][1].classList.toggle("is-on", on);
   const packet = (i, ms) => {
@@ -121,6 +155,7 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     if (!length) return;
     const dot = document.createElementNS(NS, "circle");
     dot.setAttribute("r", "3.5");
+    dot.style.fill = getComputedStyle(path).stroke;
     packets.appendChild(dot);
     const n = 24;
     const frames = Array.from({ length: n + 1 }, (_, k) => {
@@ -131,36 +166,35 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     running.add(a);
     a.onfinish = a.oncancel = () => { running.delete(a); dot.remove(); };
   };
+  const hit = (name) => { el.classList.add(`hit-${name}`); later(() => el.classList.remove(`hit-${name}`), 520); };
 
   const parts = (text) => (zh ? Array.from(text) : text.match(/\S+\s*/g) || [text]);
-  const type = (target, text, start, duration) => {
-    const p = parts(text);
-    p.forEach((_, i) => later(() => { target.textContent = p.slice(0, i + 1).join(""); }, start + duration * (i + 1) / p.length));
+  const openConnect = (open) => {
+    q("[data-connect]").hidden = !open;
+    panel.classList.toggle("connecting", open);
+    how.setAttribute("aria-expanded", String(open));
   };
 
   const meta = () => {
     const u = cases[index], a = agents[agent];
-    q("[data-active-agent]").textContent = a.name;
+    const set = (sel, text) => qa(sel).forEach((n) => { n.textContent = text; });
+    set("[data-active-agent]", a.name);
     q("[data-active-mark]").innerHTML = a.mark;
-    q("[data-active-mark]").classList.toggle("dark", a.dark);
     q("[data-active-link]").href = `${href}#${agent}`;
-    q("[data-case-title]").textContent = u.title;
-    q("[data-spoken-time]").textContent = u.time;
-    q("[data-spoken-ctx]").textContent = u.ctx;
-    q("[data-day-label]").textContent = u.dayLabel;
-    q("[data-day-total]").textContent = u.total;
-    q("[data-day-segs]").textContent = u.segs;
-    q("[data-day-time]").textContent = u.at;
+    set("[data-connect-title]", a.send);
+    set("[data-case-title]", u.title);
+    set("[data-spoken-time]", u.at); set("[data-spoken-ctx]", u.ctx);
+    set("[data-day-total]", u.total); set("[data-day-segs]", u.segs);
     q("[data-day-now]").style.left = `${u.now}%`;
     q("[data-day-past]").style.clipPath = `inset(-4px ${100 - u.now}% -4px 0)`;
-    q("[data-phone-total]").textContent = u.today;
-    q("[data-reads]").textContent = u.reads;
-    q("[data-phone-time]").textContent = u.time;
-    q("[data-prompt-text]").textContent = u.prompt;
-    q("[data-copy]").dataset.copy = u.prompt;
+    set("[data-clock]", u.at); set("[data-watch-timer]", u.timer);
+    set("[data-phone-sub]", u.sub); set("[data-phone-time]", u.at);
+    set("[data-phone-before]", u.before); set("[data-phone-before-time]", u.beforeTime);
+    set("[data-reads]", u.reads); set("[data-prompt-text]", u.prompt);
+    q("[data-prompt-copy]").dataset.copy = u.prompt;
     q("[data-deliverable]").innerHTML = u.deliverable;
     qa("[data-play-case]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.playCase === index)));
-    qa("[data-play-agent]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.playAgent === agent)));
+    qa("[data-pick-agent]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pickAgent === agent)));
     const pill = q(`[data-play-case="${index}"]`);
     if (pill.parentElement.scrollWidth > pill.parentElement.clientWidth) pill.parentElement.scrollTo({ left: pill.offsetLeft - 12, behavior: reduce ? "auto" : "smooth" });
   };
@@ -168,54 +202,58 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     playing = false;
     el.classList.add(...FLAGS); el.dataset.stage = "done";
     rails.forEach((_, i) => light(i, true));
-    q("[data-spoken]").textContent = cases[index].line;
-    q("[data-phone-text]").textContent = cases[index].line;
-    q("[data-transcript-status]").textContent = copy.final;
+    fin.textContent = cases[index].sentences.join(join);
     q("[data-cloud-status]").textContent = copy.synced;
     q("[data-agent-status]").textContent = copy.done;
     q("[data-simulate-label]").textContent = copy.again;
-    setMark(watchMark, "idle"); setMark(phoneMark, "still");
+    setMark(watchMark, "idle");
   };
-  const play = (i, who = cases[i].agent) => {
-    stop(); started = true; index = i; agent = who; meta();
+  const play = (i) => {
+    stop(); started = true; index = i; agent = picked ?? cases[i].agent; meta();
     watch.dataset.rec = "1"; showWatch("app");
     if (reduce) { finish(); return; }
-    const line = cases[index].line, n = parts(line).length;
-    const D = Math.min(2400, Math.max(1300, n * (zh ? 62 : 150)));
+    const u = cases[index];
     playing = true;
     el.classList.remove(...FLAGS); el.dataset.stage = "recording";
     rails.forEach(([, solid]) => { solid.style.transition = "none"; solid.classList.remove("is-on"); });
     void stage.offsetWidth;
     rails.forEach(([, solid]) => { solid.style.transition = ""; });
-    q("[data-spoken]").textContent = ""; q("[data-phone-text]").textContent = "";
-    q("[data-transcript-status]").textContent = copy.volatile;
+    fin.textContent = "";
     q("[data-cloud-status]").textContent = copy.syncing;
     q("[data-agent-status]").textContent = copy.wait;
     q("[data-simulate-label]").textContent = copy.again;
-    setMark(watchMark, "speak"); setMark(phoneMark, "write");
+    setMark(watchMark, "speak");
 
-    // Speaking: audio leaves the watch in small packets while it is still being said; the phone's text trails by a beat.
-    light(0, true); light(1, true);
-    type(q("[data-spoken]"), line, 80, D);
-    type(q("[data-phone-text]"), line, 480, D);
-    for (let t = 120; t < D + 150; t += 230) later(() => { packet(0, 420); later(() => packet(1, 420), 300); }, t);
-    const heard = D + 700;
-    later(() => {
-      el.classList.add("s-heard"); el.dataset.stage = "saving";
-      q("[data-phone-text]").textContent = line;
-      q("[data-transcript-status]").textContent = copy.final;
-      q("[data-cloud-status]").textContent = copy.synced;
-      setMark(watchMark, "idle"); setMark(phoneMark, "saved");
-      light(2, true); packet(2, 560);
-    }, heard);
-    later(() => { el.classList.add("s-saved"); setMark(phoneMark, "still"); }, heard + 560);
+    // Speaking: each stretch of speech goes up to iCloud as it is said. When it is saved the iPhone fetches it,
+    // transcribes it and syncs the text, while the next stretch is already on its way up.
+    light(0, true);
+    let t = 200;
+    u.sentences.forEach((text, k) => {
+      const d = Math.max(900, parts(text).length * (zh ? 46 : 96));
+      for (let x = 0; x < d; x += 260) later(() => packet(0, 640), t + x);
+      const saved = t + d + 420;
+      later(() => { hit("a"); light(1, true); packet(1, 700); }, saved);
+      later(() => {
+        const seg = document.createElement("span");
+        seg.className = "seg-in"; seg.textContent = (k ? join : "") + text;
+        fin.appendChild(seg);
+        light(2, true); packet(2, 520); later(() => hit("b"), 440);
+      }, saved + 980);
+      t += d + 240;
+    });
+    t += 1400;
+    const heard = t + 380;
+    // The stretch is done: the iPhone writes the day's Markdown into the iCloud Drive folder.
+    later(() => { el.classList.add("s-heard"); el.dataset.stage = "saving"; setMark(watchMark, "idle"); light(3, true); packet(3, 760); }, heard);
+    later(() => { el.classList.add("s-saved"); q("[data-cloud-status]").textContent = copy.synced; }, heard + 760);
+    // You ask; the agent reads the folder, then works.
     later(() => {
       el.classList.add("s-asked"); el.dataset.stage = "reading";
       q("[data-agent-status]").textContent = copy.reading;
-      light(3, true); packet(3, 620); later(() => packet(3, 620), 240);
-    }, heard + 1150);
-    later(() => { el.dataset.stage = "working"; q("[data-agent-status]").textContent = copy.working; }, heard + 2050);
-    later(finish, heard + 3250);
+      light(4, true); packet(4, 520); later(() => packet(4, 520), 260); later(() => packet(4, 520), 520);
+    }, heard + 1250);
+    later(() => { el.dataset.stage = "working"; q("[data-agent-status]").textContent = copy.working; }, heard + 2250);
+    later(finish, heard + 3350);
   };
 
   const pressCrown = () => {
@@ -231,9 +269,11 @@ for (const el of document.querySelectorAll("[data-journey]")) {
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || b.matches("[data-copy]")) return;
-    if (b.matches("[data-simulate]") || b.dataset.act === "screen" || b.dataset.act === "comp") play(started ? (index + 1) % cases.length : 0);
-    else if (b.matches("[data-play-case]")) play(+b.dataset.playCase);
-    else if (b.matches("[data-play-agent]")) play(agents[b.dataset.playAgent].play, b.dataset.playAgent);
+    if (b.matches("[data-simulate]") || b.dataset.act === "screen" || b.dataset.act === "comp") { openConnect(false); play(started ? (index + 1) % cases.length : 0); }
+    else if (b.matches("[data-play-case]")) { openConnect(false); play(+b.dataset.playCase); }
+    else if (b.matches("[data-pick-agent]")) { picked = agent = b.dataset.pickAgent; meta(); openConnect(true); }
+    else if (b.matches("[data-connect-open]")) openConnect(q("[data-connect]").hidden);
+    else if (b.matches("[data-connect-close]")) { openConnect(false); how.focus({ preventScroll: true }); }
     else if (b.dataset.act === "crown") pressCrown();
   });
   q("[data-agent-status]").setAttribute("role", "status");

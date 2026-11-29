@@ -2,7 +2,6 @@
 import { agentsDirectory } from "./agents";
 import { CHANGELOG, changelogBody, liveWatch } from "./live";
 import { scene } from "./scene";
-import { useCases } from "./usecases";
 export type Lang = "zh" | "en";
 export type PageId = "home" | "privacy" | "terms" | "support" | "agents" | "changelog";
 
@@ -68,26 +67,30 @@ function callStrip(zh: boolean) {
 
 function todosCard(zh: boolean) {
   const items = zh
-    ? [["把修改后的合同发给张经理", "周五", "15:31"], ["和设计组确认新手引导文案", "下周一", "09:16"], ["订周六晚七点妈妈生日的餐厅", "周六", "13:05"]]
-    : [["Send the revised contract to Mr. Zhang", "Fri", "15:31"], ["Confirm onboarding copy with design", "Mon", "09:16"], ["Book a table for Mom's birthday, Sat 7 pm", "Sat", "13:05"]];
+    ? [["把修改后的合同发给张经理", "周五"], ["和设计组确认新手引导文案", "下周一"], ["订周六晚七点妈妈生日的餐厅", "周六"]]
+    : [["Send the revised contract to Mr. Zhang", "Fri"], ["Confirm onboarding copy with design", "Mon"], ["Book a table for Mom's birthday, Sat 7 pm", "Sat"]];
   return `<div class="viz viz-todos"><div class="ui">
 <div class="ui-h">${zh ? "总结" : "Summary"}</div>
-<p class="ui-sum">${zh ? "合同付款条款改为 30 天，周五前发给张经理；周一 15:00 陈医生复诊。" : "Contract terms now 30 days, to Mr. Zhang by Friday; Dr. Chen on Monday at 3 pm."}</p>
+<p class="ui-sum">${zh ? "合同付款条款改为 30 天，周五前发给张经理；新手引导从三步改成两步，周三上线…" : "Contract terms move to 30 days, to Mr. Zhang by Friday; onboarding goes from three steps to two, shipping…"} <span class="ui-more">${zh ? "更多" : "More"}</span></p>
 <div class="ui-h">${zh ? "待办" : "To-dos"}</div>
 ${items.map(([t, d]) => `<div class="ui-todo"><i></i><div><span>${t}</span><small>${d}</small></div></div>`).join("")}
+<div class="ui-all">${zh ? "全部 7 项待办" : "All 7 to-dos"}</div>
 </div></div>`;
 }
 
-function agentViz(zh: boolean) {
-  return `<div class="viz viz-agent">
-<div class="win"><div class="bar"><i></i><i></i><i></i><span>${zh ? "iCloud 云盘" : "iCloud Drive"} › Phemo › 2026 › 11</span></div>
-<div class="files"><ul><li>2026-11-24.md</li><li>2026-11-25.md</li><li class="on">2026-11-26.md</li><li>todos.md</li></ul>
-<pre>## ${zh ? "To-dos" : "To-dos"}
-- [ ] ${zh ? "把合同发给张经理 (due 11-27)" : "Contract to Mr. Zhang (due 11-27)"}
-- [ ] ${zh ? "确认新手引导文案 (due 11-30)" : "Onboarding copy (due 11-30)"}</pre></div></div>
-<div class="chat"><p class="q">${zh ? "今天我答应了谁什么？" : "What did I promise today, and to whom?"}</p>
-<p class="a">${zh ? "两件：明天之前把合同发给<b>张经理</b>；下周一前和<b>设计组</b>确认新手引导文案。<small>来自 2026-11-26.md</small>" : "Two things: the contract to <b>Mr. Zhang</b> by tomorrow, and the onboarding copy with <b>design</b> by Monday.<small>From 2026-11-26.md</small>"}</p></div>
-</div>`;
+/** Tapping a paragraph plays its audio from that point; the words light up as they are heard (DayView, DayPlaybackBar). */
+function playViz(zh: boolean) {
+  const speaker = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.6V5.9L7.2 9.5z" fill="currentColor"/><path d="M15 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  const pause = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>';
+  const [head, quiet, heard, rest] = zh
+    ? ["转写", "付款条款我们内部再对一下，周三之前给你答复。", "那合同就按三十天账期来改，", "周五前发给张经理，抄送法务。"]
+    : ["Transcript", "We'll check the payment terms internally and get back to you by Wednesday.", "So the contract moves to thirty-day terms; ", "send it to Mr. Zhang by Friday and copy legal."];
+  return `<div class="viz viz-play"><div class="ui">
+<div class="ui-h">${head}</div>
+<p class="ui-para on"><time>15:31 <span class="spk">${speaker}</span></time><b>${heard}</b>${rest}</p>
+<p class="ui-para quiet"><time>15:29</time>${quiet}</p>
+<div class="ui-player"><span class="pp">${pause}</span><span class="bar"><i></i></span><small>15:31</small></div>
+</div></div>`;
 }
 
 const HOME: Record<Lang, HomeCopy> = {
@@ -100,18 +103,18 @@ const HOME: Record<Lang, HomeCopy> = {
       { title: "轻点标记，长按停止", text: "说到要紧处轻点一下手表，iPhone 时间线上会插一面小旗，整理时优先看这一段。", visual: liveWatch("zh") },
       { title: "只录人声，撑一整天", text: "手表自己判断有没有人说话，安静时什么都不做。", visual: dayTimeline(true) },
       { title: "来电后自动续录", text: "通话、Siri 结束后自己接着录，接不上会轻震提醒。", visual: callStrip(true) },
-      { title: "每天的要点和待办", text: "支持的 iPhone 可用 Apple 智能整理。未启用 Apple 智能时，以及在中国区版本中，可连接你的 agent 读取 Markdown 并总结。", visual: todosCard(true) },
-      { title: "直接连上你的 agent", text: "Trae、Qoder、CodeBuddy、WorkBuddy 通过 skill 或 MCP 读取每天的 Markdown，回顾、跟进都交给它。", visual: agentViz(true) },
+      { title: "点一下文字，回听原声", text: "转写按说话的段落排好。点任何一段，就从那一句开始播放录音，文字跟着声音亮起。", visual: playViz(true) },
+      { title: "每天的要点和待办", text: "支持的 iPhone 用 Apple 智能在本机整理，内容长了自动折叠。没有 Apple 智能时，交给你的 agent。", visual: todosCard(true) },
     ],
     reqH: "需要什么",
-    req: [["手表", "Apple Watch，watchOS 26 或更新"], ["手机", "iPhone，iOS 27 或更新"], ["iCloud", "登录 Apple 账户并打开 iCloud 云盘"], ["要点和待办", "支持并启用 Apple 智能的 iPhone（中国区版本不提供）；其他情况可连接你的 agent 读取 Markdown 并总结"]],
+    req: [["手表", "Apple Watch，watchOS 26 或更新"], ["手机", "iPhone，iOS 27 或更新"], ["iCloud", "登录 Apple 账户并打开 iCloud 云盘"], ["要点和待办", "支持并启用 Apple 智能的 iPhone（中国区版本不提供），或者你自己的 agent"], ["agent", "一台登录同一 Apple 账户的 Mac，用来让 agent 读取 iCloud 云盘"]],
     faqH: "常见问题",
     faq: [
       ["会很耗电吗？", "安静时手表只在判断有没有人说话，不编码也不上传；有人说话时才处理。实际续航取决于机型、电池状况和说话多少，建议先戴一个工作日试试。"],
       ["会录到别人吗？", "会。Phemo 录的是你身边的人声，录音时手表顶部会一直显示麦克风标志。请遵守当地法律，需要时告知对方并取得同意。"],
-      ["你们能看到我的录音吗？", "看不到。Phemo 没有处理你数据的服务器：录音在你的 iPhone 上转成文字，全部内容只存在你的 iCloud。内置要点和待办只用支持的 iPhone 上的 Apple 智能生成，中国区版本不提供。你也可以自行连接 agent 读取 Markdown；其数据处理方式取决于该 agent 及你使用的工具。"],
-      ["iPhone 不在身边也能用吗？", "能。录音先存在手表上，能联网时存进 iCloud；回到 iPhone 身边后，iPhone 再把它转成文字。"],
-      ["怎样让我的 agent 读取？", `在 Mac 上把 agent 指向 iCloud 云盘里的 Phemo 文件夹即可，步骤见<a href="/agents">连接你的 agent</a>。`],
+      ["你们能看到我的录音吗？", "看不到。Phemo 没有处理你数据的服务器：录音在你的 iPhone 上转成文字，全部内容只存在你的 iCloud。你连接的 agent 在你自己的电脑上读取这些文件；它怎样处理数据，取决于那个 agent 和你用的工具。"],
+      ["iPhone 不在身边也能用吗？", "能。手表只要能联网（借 iPhone、Wi‑Fi 或蜂窝网络），就把录音直接存进你的 iCloud；没网时先留在手表上。iPhone 从 iCloud 取回再转写：Phemo 开着时随到随转，没开时等系统在后台唤醒它，或在你下次打开时补上。"],
+      ["没有 Apple 智能，怎么得到总结和待办？", `把一句话发给你的 agent，它就能读到每天的原话，替你总结、列待办、把事办完。见<a href="/agents">连接你的 agent</a>。`],
     ],
   },
   en: {
@@ -123,18 +126,18 @@ const HOME: Record<Lang, HomeCopy> = {
       { title: "Tap to mark, hold to stop", text: "Tap the watch when something matters; a flag lands on the iPhone timeline and that part is looked at first.", visual: liveWatch("en") },
       { title: "Speech only, morning to night", text: "The watch decides whether anyone is talking and does nothing in silence.", visual: dayTimeline(false) },
       { title: "Picks up again after calls", text: "After a call or Siri it resumes on its own, and taps your wrist if it can't.", visual: callStrip(false) },
-      { title: "Highlights and to-dos, daily", text: "Apple Intelligence organises these on supported iPhones. Without it, or in the China storefront, connect your agent to summarise the Markdown.", visual: todosCard(false) },
-      { title: "Plugs into your agent", text: "Claude, Codex, Cursor or WorkBuddy reads each day's Markdown through a skill or MCP, to look back and follow up.", visual: agentViz(false) },
+      { title: "Tap any paragraph to hear it", text: "The transcript is laid out in spoken paragraphs. Tap one and the recording plays from that sentence, the words lighting up as you hear them.", visual: playViz(false) },
+      { title: "Highlights and to-dos, daily", text: "Apple Intelligence organises these on supported iPhones, on device, and long ones fold away. Without it, your agent does it.", visual: todosCard(false) },
     ],
     reqH: "What you need",
-    req: [["Watch", "Apple Watch on watchOS 26 or later"], ["Phone", "iPhone on iOS 27 or later"], ["iCloud", "Signed in, with iCloud Drive on"], ["Highlights and to-dos", "A supported iPhone with Apple Intelligence enabled (unavailable in the China storefront); otherwise, connect your agent to read and summarise the Markdown"]],
+    req: [["Watch", "Apple Watch on watchOS 26 or later"], ["Phone", "iPhone on iOS 27 or later"], ["iCloud", "Signed in, with iCloud Drive on"], ["Highlights and to-dos", "A supported iPhone with Apple Intelligence enabled (unavailable in the China storefront), or your own agent"], ["Agent", "A Mac signed in to the same Apple Account, where your agent reads iCloud Drive"]],
     faqH: "Questions",
     faq: [
       ["Does it drain the battery?", "In silence the watch only checks whether someone is talking — nothing is encoded or uploaded. Real battery life depends on the model, battery health and how much is said; try it for a working day."],
       ["Does it record other people?", "Yes — Phemo records voices around you, and the microphone indicator shows while it does. Follow local law and tell people or get consent where required."],
-      ["Can you see my recordings?", "No. Phemo has no server that handles your data: audio is transcribed on your iPhone and everything lives only in your iCloud. Built-in highlights and to-dos use only Apple Intelligence on supported iPhones and are unavailable in the China storefront. You can connect your agent to read the Markdown; its data handling depends on that agent and the tools you use."],
-      ["Does it work without my iPhone nearby?", "Yes. Audio waits on the watch and goes to iCloud when the watch is online; your iPhone transcribes it once it's back in reach."],
-      ["How does my agent read it?", `Point your agent on the Mac at the Phemo folder in iCloud Drive — see <a href="/en/agents">Connect your agent</a>.`],
+      ["Can you see my recordings?", "No. Phemo has no server that handles your data: audio is transcribed on your iPhone and everything lives only in your iCloud. An agent you connect reads those files on your own computer; how it handles data depends on that agent and the tools you use."],
+      ["Does it work without my iPhone nearby?", "Yes. Whenever the watch is online (through the iPhone, Wi‑Fi or cellular) it saves what you say straight to your iCloud; offline, audio waits on the watch. Your iPhone fetches it from iCloud and transcribes it: right away while Phemo is open, otherwise when iOS wakes Phemo in the background or the next time you open it."],
+      ["No Apple Intelligence: how do I get summaries and to-dos?", `Send your agent one sentence and it can read each day's words, summarise them, list the to-dos and do the work. See <a href="/en/agents">Connect your agent</a>.`],
     ],
   },
 };
@@ -145,7 +148,6 @@ function home(lang: Lang): PageText {
     title: c.title,
     description: c.description,
     body: `${scene(lang)}
-${useCases(lang)}
 
 <section class="features" id="features"><div class="wrap">
 <h2>${c.featH}</h2>
@@ -222,7 +224,7 @@ function privacy(lang: Lang): PageText {
 <p>本政策如有重要变更，我们会在 App 内或本页面提前告知。</p>
 
 <h2>联系我们</h2>
-<p>邮箱：<a href="mailto:support@benchyard.cn">support@benchyard.cn</a><br>Benchyard Co., Limited，香港旺角花园街 2-16 号好景商业中心 27 楼 18 室</p>
+<p>邮箱：<a href="mailto:support@phemo.app">support@phemo.app</a><br>Benchyard Co., Limited，香港旺角花园街 2-16 号好景商业中心 27 楼 18 室</p>
 </div></article>`,
     };
   }
@@ -279,7 +281,7 @@ function privacy(lang: Lang): PageText {
 <p>We will announce material changes to this policy in the app or on this page in advance.</p>
 
 <h2>Contact</h2>
-<p>Email: <a href="mailto:support@benchyard.cn">support@benchyard.cn</a><br>Benchyard Co., Limited, Rm 18, 27/F, Ho King Commercial Centre, 2-16 Fa Yuen Street, Mongkok, Hong Kong</p>
+<p>Email: <a href="mailto:support@phemo.app">support@phemo.app</a><br>Benchyard Co., Limited, Rm 18, 27/F, Ho King Commercial Centre, 2-16 Fa Yuen Street, Mongkok, Hong Kong</p>
 </div></article>`,
   };
 }
@@ -311,7 +313,7 @@ function terms(lang: Lang): PageText {
 <h2>9. 适用法律</h2>
 <p>本条款适用香港特别行政区法律。因本条款产生的争议，双方应先友好协商；协商不成的，提交香港有管辖权的法院解决。</p>
 <h2>10. 联系</h2>
-<p><a href="mailto:support@benchyard.cn">support@benchyard.cn</a></p>
+<p><a href="mailto:support@phemo.app">support@phemo.app</a></p>
 </div></article>`,
     };
   }
@@ -340,7 +342,7 @@ function terms(lang: Lang): PageText {
 <h2>9. Governing law</h2>
 <p>These terms are governed by the laws of the Hong Kong SAR. Disputes are first to be settled by good-faith negotiation, failing which the competent courts of Hong Kong decide.</p>
 <h2>10. Contact</h2>
-<p><a href="mailto:support@benchyard.cn">support@benchyard.cn</a></p>
+<p><a href="mailto:support@phemo.app">support@phemo.app</a></p>
 </div></article>`,
   };
 }
@@ -355,17 +357,17 @@ function support(lang: Lang): PageText {
       title: "帮助与支持 · Phemo",
       description: "Phemo 常见问题与联系方式。",
       body: `<article class="doc"><div class="narrow">
-<h1>帮助与支持</h1><p class="updated">找不到答案？写信给 <a href="mailto:support@benchyard.cn">support@benchyard.cn</a>，附上手表型号、watchOS 版本和问题发生的大致时间。</p>
+<h1>帮助与支持</h1><p class="updated">找不到答案？写信给 <a href="mailto:support@phemo.app">support@phemo.app</a>，附上手表型号、watchOS 版本和问题发生的大致时间。</p>
 <h2>常见问题</h2>
 ${qa("支持哪些设备？", "Apple Watch，watchOS 26 或更新；配对的 iPhone 需 iOS 27 或更新。内置要点和待办需要支持并启用 Apple 智能的 iPhone，中国区版本不提供。其他情况可连接你的 agent 读取 Markdown 并总结。")}
 ${qa("怎样最快开始录音？", "长按表盘 → 编辑 → 复杂功能，加入 Phemo。之后点一下表盘上的 Phemo 就会打开并开始录音，放下手腕即可。")}
 ${qa("录音时可以回到表盘吗？", "可以。开始录音后按数码表冠或放下手腕，录音会在后台继续，屏幕顶部会显示麦克风标志。")}
 ${qa("来电话时会怎样？", "通话、Siri 等会暂时占用麦克风，录音会中断（watchOS 不允许 App 录通话内容）。结束后 Phemo 会自动恢复；如果系统不允许恢复，手表会轻震并发通知，点一下即可继续。")}
 ${qa("续航怎么样？", "Phemo 只在有人说话时编码和存储，并分段在后台上传，以减少耗电。续航取决于机型、电池健康和说话多少；建议先在一个工作日里试用，观察耗电情况。")}
-${qa("不在 iPhone 旁边或没网时会丢吗？", "不会立刻丢。录音片段先保存在手表上，手表能联网时存进你的 iCloud，回到 iPhone 身边后由 iPhone 转成文字。手表存储有限，长时间离线时请留意。")}
+${qa("不在 iPhone 旁边或没网时会丢吗？", "不会立刻丢。录音片段先保存在手表上，手表能联网时直接存进你的 iCloud，iPhone 不必在身边；之后由 iPhone 从 iCloud 取回并转成文字。手表存储有限，长时间离线时请留意。")}
 ${qa("数据存在哪里？", "全部存在你自己的设备和 iCloud（需要登录 Apple 账户并打开 iCloud 云盘）。Phemo 没有处理你数据的服务器。详见<a href=\"/privacy\">隐私政策</a>。")}
 ${qa("能识别哪些语言？", "转写用的是 iPhone 上 Apple 的语音识别，支持普通话、英文等 Apple 提供的语言，跟随你的系统语言。")}
-${qa("要点和待办什么时候出现？", "iPhone 在身边时，一段录音结束后一两分钟内就能看到原话。内置要点和待办仅由支持并启用 Apple 智能的 iPhone 生成：打开 Phemo 时会更新，也会在后台不定时更新。未启用 Apple 智能时，以及在中国区版本中，你可连接自己的 agent 读取 Markdown 并总结；agent 的结果由它提供。")}
+${qa("要点和待办什么时候出现？", "iPhone 上开着 Phemo 时，说完一段稍等片刻就能看到原话；没开时，系统在后台唤醒它或你下次打开时补上。内置要点和待办仅由支持并启用 Apple 智能的 iPhone 生成：打开 Phemo 时会更新，也会在后台不定时更新。未启用 Apple 智能时，以及在中国区版本中，你可连接自己的 agent 读取 Markdown 并总结；agent 的结果由它提供。")}
 ${qa("怎样删除我的数据？", "在 iPhone 的 Phemo 中打开「设置 → 删除全部数据」，会删除你 iCloud 里的全部 Phemo 数据，无法恢复。我们这边没有你的数据。")}
 ${qa("怎样让我的 agent 读取 Phemo？", `见 <a href="/agents">连接你的 agent</a>。`)}
 </div></article>`,
@@ -375,17 +377,17 @@ ${qa("怎样让我的 agent 读取 Phemo？", `见 <a href="/agents">连接你�
     title: "Help & Support · Phemo",
     description: "Phemo FAQ and contact.",
     body: `<article class="doc"><div class="narrow">
-<h1>Help &amp; Support</h1><p class="updated">Can't find an answer? Email <a href="mailto:support@benchyard.cn">support@benchyard.cn</a> with your watch model, watchOS version and roughly when the problem happened.</p>
+<h1>Help &amp; Support</h1><p class="updated">Can't find an answer? Email <a href="mailto:support@phemo.app">support@phemo.app</a> with your watch model, watchOS version and roughly when the problem happened.</p>
 <h2>Frequently asked</h2>
 ${qa("Which devices are supported?", "An Apple Watch on watchOS 26 or later, paired with an iPhone on iOS 27 or later. Built-in highlights and to-dos need a supported iPhone with Apple Intelligence enabled and are unavailable in the China storefront. Otherwise, connect your agent to read and summarise the Markdown.")}
 ${qa("What's the fastest way to start?", "Touch and hold your watch face → Edit → Complications, and add Phemo. Then one tap on Phemo opens it and starts recording; lower your wrist.")}
 ${qa("Can I go back to my watch face while recording?", "Yes. Press the Digital Crown or lower your wrist; recording continues in the background and the microphone indicator shows at the top.")}
 ${qa("What happens when a call comes in?", "Calls, Siri and similar take the microphone and recording pauses (watchOS never lets apps record calls). Phemo resumes afterwards; if the system won't allow it, the watch taps your wrist and shows a notification — one tap continues.")}
 ${qa("How is battery life?", "Phemo only encodes and stores audio while someone speaks and uploads it in chunks in the background to save power. Battery life depends on the model, battery health and how much is said; try it for a working day and watch the battery.")}
-${qa("What if my iPhone or the internet is away?", "Chunks are kept on the watch until it can reach the internet through the iPhone, Wi-Fi or cellular; they are saved to your iCloud, and your iPhone transcribes them once it is back in reach. Watch storage is limited, so keep an eye on long offline periods.")}
+${qa("What if my iPhone or the internet is away?", "Chunks are kept on the watch until it can reach the internet through the iPhone, Wi-Fi or cellular; they are saved straight to your iCloud, with no need for the iPhone to be near, and your iPhone later fetches them from iCloud and transcribes them. Watch storage is limited, so keep an eye on long offline periods.")}
 ${qa("Where is my data stored?", "Only on your devices and in your own iCloud (sign in to your Apple Account and turn on iCloud Drive). Phemo has no server that handles your data. See the <a href=\"/en/privacy\">Privacy Policy</a>.")}
 ${qa("Which languages are recognised?", "Transcription uses Apple's speech recognition on your iPhone, so it covers the languages Apple supports, including Mandarin Chinese and English, following your system language.")}
-${qa("When do highlights and to-dos appear?", "With your iPhone nearby, what was said shows up a minute or two after a chunk ends. Built-in highlights and to-dos use only Apple Intelligence on a supported iPhone with it enabled: they update when you open Phemo and from time to time in the background. Without Apple Intelligence, and in the China storefront, connect your agent to read and summarise the Markdown; those results come from the agent.")}
+${qa("When do highlights and to-dos appear?", "With Phemo open on your iPhone, what was said shows up shortly after you pause; otherwise it catches up when iOS wakes Phemo in the background or when you open it. Built-in highlights and to-dos use only Apple Intelligence on a supported iPhone with it enabled: they update when you open Phemo and from time to time in the background. Without Apple Intelligence, and in the China storefront, connect your agent to read and summarise the Markdown; those results come from the agent.")}
 ${qa("How do I delete my data?", "In Phemo on your iPhone, open Settings → Delete all data. It deletes all Phemo data in your iCloud and cannot be undone. We hold none of your data.")}
 ${qa("How do I let my agent read Phemo?", `See <a href="/en/agents">Connect your agent</a>.`)}
 </div></article>`,
@@ -405,11 +407,14 @@ timezone: Asia/Shanghai
 ## To-dos
 - [ ] 把合同发给张经理 (due 2026-11-27)
 
+## Marks
+- 10:02
+
 ## Transcript
 - 10:02 明天下午 3 点开会，记得带上季度报告。`;
 const TOOLS: [string, string, string][] = [
   ["list_days", "有内容的日期", "Days that have content"],
-  ["get_day", "某一天的转写，以及已有的要点和待办", "A day's transcript, plus highlights and to-dos when available"],
+  ["get_day", "某一天的转写和你在手表上标记的时刻，以及已有的要点和待办", "A day's transcript and the moments you marked on the watch, plus highlights and to-dos when available"],
   ["search", "按关键词在所有日子里查找", "Search every day for a phrase"],
   ["list_todos", "全部未完成的待办", "All open to-dos"],
   ["get_recent", "最近一段时间说过的话", "What was said recently"],

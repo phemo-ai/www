@@ -1,8 +1,8 @@
 /**
  * Pieces shared by the home page and the changelog.
  * - liveWatch: the watch recording screen drawn in HTML after the app's ContentView (wordmark top left, clock top
- *   right, the animated mark, phase, timer and marks, the hint), and the watch face with the Phemo complication
- *   behind it; data-state="face" | "app" picks one.
+ *   right, the animated mark, phase, timer and marks, the hint), and an ordinary watch face behind it;
+ *   data-state="face" | "app" picks one. watchFace is that face alone.
  * - CHANGELOG / changelogBody: the /changelog page.
  */
 import { WORDMARK_ART } from "./wordmark";
@@ -18,22 +18,31 @@ function pic(src: string, alt: string, cls: string, lazy = true) {
 
 const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 
-/** The watch face: time, date, the Phemo complication and (while recording) the microphone indicator. */
-function face(zh: boolean, interactive: boolean, clock: string) {
-  return `<div class="wface">
+/**
+ * The watch face behind the app: an ordinary face (date, time, three everyday complications) with nothing of
+ * Phemo on it. While recording, the system's microphone indicator shows at the top.
+ */
+function face(zh: boolean, clock: string) {
+  const ring = (cls: string, pct: number, inner: string) => `<span class="fc ${cls}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="75 25"/><circle class="on" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="${pct * .75} 100"/></svg>${inner}</span>`;
+  return `<div class="wface" role="img" aria-label="${zh ? "录音时的表盘，顶部是麦克风使用标志" : "A watch face while recording, with the microphone indicator at the top"}">
 <span class="wmic">${MIC}</span>
 <span class="fdate">${zh ? "周六 28" : "SAT 28"}</span>
 <span class="ftime" data-clock>${clock}</span>
-<${interactive ? 'button type="button"' : "span"} class="fcomp"${interactive ? ' data-act="comp" aria-label="Phemo"' : ""}><svg data-mark data-state="${interactive ? "still" : "speak"}" data-weight="1.25" viewBox="0 0 120 120"></svg></${interactive ? "button" : "span"}>
-<span class="fcap"><i class="rec">${zh ? "Phemo · 录音中" : "Phemo · Recording"}</i><i class="idle">Phemo</i></span>
+<span class="fcs">${ring("temp", 62, "<b>22°</b>")}${ring("move", 48, `<b>6.2</b><i>${zh ? "公里" : "KM"}</i>`)}${ring("batt", 86, "<b>86</b><i>%</i>")}</span>
 </div>`;
+}
+
+/** The watch showing only its face, as it looks after the Digital Crown is pressed during a recording. */
+export function watchFace(lang: Lang, opts: { lazy?: boolean; clock?: string } = {}) {
+  const lazy = opts.lazy ?? true;
+  return `<figure class="dev watch live" data-state="face" data-rec="1"><div class="scrwrap">${face(lang === "zh", opts.clock ?? "10:09")}</div>${pic("/bezels/watch-s11-46-natural", "", "bez", lazy)}</figure>`;
 }
 
 const FLAG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 1v10M2.2 1.6h7.2L7.6 4.3l1.8 2.7H2.2" fill="currentColor" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 
 /**
  * The watch: the recording screen over the watch face. data-state="face" | "app", data-rec="1" while recording.
- * Interactive: the complication, the screen and the crown are buttons. The clock (data-clock) and the timer
+ * Interactive: the screen and the crown are buttons; the crown goes to the watch face and back. The clock (data-clock) and the timer
  * (data-watch-timer) are set by site-client/main.mjs for the moment being played.
  */
 export function liveWatch(lang: Lang, opts: { lazy?: boolean; interactive?: boolean; clock?: string; timer?: string } = {}) {
@@ -53,10 +62,10 @@ export function liveWatch(lang: Lang, opts: { lazy?: boolean; interactive?: bool
 <span class="wui-meta"><b data-watch-timer>${timer}</b><i>${FLAG}2</i></span>
 <span class="wui-hint">${zh ? "轻点标记 · 长按停止" : "Tap to mark · Hold to stop"}</span>
 </div>`;
-  return `<figure class="dev watch live" data-state="${opts.interactive ? "face" : "app"}" data-rec="${opts.interactive ? "0" : "1"}"${opts.interactive ? " data-watch" : ""}>
+  return `<figure class="dev watch live" data-state="app" data-rec="1"${opts.interactive ? " data-watch" : ""}>
 <div class="scrwrap">
-${face(zh, !!opts.interactive, clock)}
-<div class="wapp"${opts.interactive ? ' inert aria-hidden="true"' : ""}>${ui}${screen}</div>
+${opts.interactive ? face(zh, clock) : ""}
+<div class="wapp">${ui}${screen}</div>
 </div>
 ${pic(bezel, "", "bez", lazy)}${extra}
 </figure>`;

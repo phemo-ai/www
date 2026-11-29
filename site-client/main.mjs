@@ -1,5 +1,5 @@
 // Website behaviour: the animated Echo marks, the home hero (Watch → iPhone → your iCloud → agent), copy buttons,
-// the agent prompt dialog and the header backdrop on scroll. Bundled into dist/site.js by build.mjs (mark geometry from brand/phemo-mark.mjs).
+// the way to the agent prompt (the home panel, or a dialog on other pages) and the header backdrop on scroll. Bundled into dist/site.js by build.mjs (mark geometry from brand/phemo-mark.mjs).
 import { frame } from "../brand/phemo-mark.mjs";
 document.documentElement.classList.remove("no-js");
 
@@ -69,20 +69,19 @@ onScroll();
 
 /* The home hero, drawn after the code: the watch saves each stretch of speech straight to iCloud; the iPhone fetches
    it, turns it into text on the device, syncs the text and writes the day's Markdown; the agent reads that folder,
-   read-only. Each press plays one finite run; the markup is
-   rendered in its final state, so without JavaScript (or with reduced motion) it reads complete. */
+   read-only. Each press plays one finite run and puts that outcome's task into the prompt; the markup is rendered
+   in its final state, so without JavaScript (or with reduced motion) it reads complete. */
 for (const el of document.querySelectorAll("[data-journey]")) {
-  const { cases, agents, join, copy } = JSON.parse(el.querySelector("[data-journey-data]").textContent);
+  const { cases, join, copy } = JSON.parse(el.querySelector("[data-journey-data]").textContent);
   const q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
   const zh = document.documentElement.lang.startsWith("zh");
   const stage = q(".stage"), packets = q("[data-packets]");
   const watch = q("[data-watch]"), face = q(".wface"), app = q(".wapp"), crownBtn = q(".crown");
   const fin = q("[data-phone-final]");
-  const FLAGS = ["s-heard", "s-saved", "s-asked", "s-done"];
   const markOf = (role) => marks.find((m) => m.svg === q(`[data-role="${role}"]`));
   const watchMark = markOf("watch-mark");
   const setMark = (m, state) => { if (!m) return; m.state = state; m.start = now(); m.drawn = false; m.draw(now()); };
-  let index = 0, agent = cases[0].agent, picked = null, timers = [], started = false, inView = false, playing = false;
+  let index = 0, timers = [], started = false, inView = false, playing = false;
   const running = new Set();
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const stop = () => {
@@ -171,11 +170,8 @@ for (const el of document.querySelectorAll("[data-journey]")) {
   const parts = (text) => (zh ? Array.from(text) : text.match(/\S+\s*/g) || [text]);
 
   const meta = () => {
-    const u = cases[index], a = agents[agent];
+    const u = cases[index];
     const set = (sel, text) => qa(sel).forEach((n) => { n.textContent = text; });
-    set("[data-active-agent]", a.name);
-    q("[data-active-mark]").innerHTML = a.mark;
-    set("[data-case-title]", u.title);
     set("[data-spoken-time]", u.at); set("[data-spoken-ctx]", u.ctx);
     set("[data-day-total]", u.total); set("[data-day-segs]", u.segs);
     q("[data-day-now]").style.left = `${u.now}%`;
@@ -183,38 +179,33 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     set("[data-clock]", u.at); set("[data-watch-timer]", u.timer);
     set("[data-phone-sub]", u.sub); set("[data-phone-time]", u.at);
     set("[data-phone-before]", u.before); set("[data-phone-before-time]", u.beforeTime);
-    set("[data-reads]", u.reads); set("[data-prompt-task]", u.task);
+    set("[data-prompt-task]", u.task);
     q("[data-prompt-copy]").dataset.copy = u.prompt;
-    el.dataset.case = u.id; // the dialog opens on the outcome being shown
-    q("[data-deliverable]").innerHTML = u.deliverable;
     qa("[data-play-case]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.playCase === index)));
-    qa("[data-pick-agent]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pickAgent === agent)));
     const pill = q(`[data-play-case="${index}"]`);
     if (pill.parentElement.scrollWidth > pill.parentElement.clientWidth) pill.parentElement.scrollTo({ left: pill.offsetLeft - 12, behavior: reduce ? "auto" : "smooth" });
   };
   const finish = () => {
     playing = false;
-    el.classList.add(...FLAGS); el.dataset.stage = "done";
+    el.dataset.stage = "done";
     rails.forEach((_, i) => light(i, true));
     fin.textContent = cases[index].sentences.join(join);
     q("[data-cloud-status]").textContent = copy.synced;
-    q("[data-agent-status]").textContent = copy.done;
     q("[data-simulate-label]").textContent = copy.again;
     setMark(watchMark, "idle");
   };
   const play = (i) => {
-    stop(); started = true; index = i; agent = picked ?? cases[i].agent; meta();
+    stop(); started = true; index = i; meta();
     watch.dataset.rec = "1"; showWatch("app");
     if (reduce) { finish(); return; }
     const u = cases[index];
     playing = true;
-    el.classList.remove(...FLAGS); el.dataset.stage = "recording";
+    el.dataset.stage = "recording";
     rails.forEach(([, solid]) => { solid.style.transition = "none"; solid.classList.remove("is-on"); });
     void stage.offsetWidth;
     rails.forEach(([, solid]) => { solid.style.transition = ""; });
     fin.textContent = "";
     q("[data-cloud-status]").textContent = copy.syncing;
-    q("[data-agent-status]").textContent = copy.wait;
     q("[data-simulate-label]").textContent = copy.again;
     setMark(watchMark, "speak");
 
@@ -238,50 +229,39 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     t += 1400;
     const heard = t + 380;
     // The stretch is done: the iPhone writes the day's Markdown into the iCloud Drive folder.
-    later(() => { el.classList.add("s-heard"); el.dataset.stage = "saving"; setMark(watchMark, "idle"); light(3, true); packet(3, 760); }, heard);
-    later(() => { el.classList.add("s-saved"); q("[data-cloud-status]").textContent = copy.synced; }, heard + 760);
-    // You ask; the agent reads the folder, then works.
+    later(() => { el.dataset.stage = "saving"; setMark(watchMark, "idle"); light(3, true); packet(3, 760); }, heard);
+    later(() => { q("[data-cloud-status]").textContent = copy.synced; }, heard + 760);
+    // You send the sentence; the agent reads the folder.
     later(() => {
-      el.classList.add("s-asked"); el.dataset.stage = "reading";
-      q("[data-agent-status]").textContent = copy.reading;
+      el.dataset.stage = "reading";
       light(4, true); packet(4, 520); later(() => packet(4, 520), 260); later(() => packet(4, 520), 520);
     }, heard + 1250);
-    later(() => { el.dataset.stage = "working"; q("[data-agent-status]").textContent = copy.working; }, heard + 2250);
-    later(finish, heard + 3350);
+    later(finish, heard + 2450);
   };
 
   const pressCrown = () => {
     crownBtn.classList.add("pressed");
     showWatch(watch.dataset.state === "app" ? "face" : "app");
     if (reduce) return;
-    // A finger pushes the crown: the whole watch gives way to the left with a slight tilt, holds for a moment and
-    // springs back past its place; the crown travels into the case on top of that, and a ring leaves the contact.
-    // Easing is set per keyframe, so the push (130 ms), the hold (100 ms) and the spring back keep their own pace.
-    const IN = "cubic-bezier(.2,.8,.3,1)", BACK = "cubic-bezier(.35,0,.25,1)";
-    const frames = (rest, pressed, over, settle) => [
-      { transform: rest, easing: IN },
-      { transform: pressed, offset: .2, easing: "linear" },
-      { transform: pressed, offset: .36, easing: BACK },
-      { transform: over, offset: .66, easing: "ease-in-out" },
-      { transform: settle, offset: .84, easing: "ease-out" },
-      { transform: rest },
-    ];
-    watch.getAnimations().forEach((a) => { if (a.id === "crown-press") a.cancel(); });
-    const give = watch.animate(frames("translateX(0) rotate(0)", "translateX(-4.4%) rotate(-1.7deg)", "translateX(1.1%) rotate(.45deg)", "translateX(-.3%) rotate(-.12deg)"), 640);
-    give.id = "crown-press";
-    q(".cimg").animate(frames("translateX(0) scaleX(1)", "translateX(-40%) scaleX(.8)", "translateX(7%) scaleX(1)", "translateX(-1%) scaleX(1)"), 640);
+    // Only the crown moves; the watch stays put. It travels into the case (130 ms), holds for a moment and comes
+    // back out, and a ring leaves the contact. Easing is set per keyframe, so each part keeps its own pace.
+    const pressed = "translateX(-40%) scaleX(.8)";
+    q(".cimg").animate([
+      { transform: "none", easing: "cubic-bezier(.2,.8,.3,1)" },
+      { transform: pressed, offset: .28, easing: "linear" },
+      { transform: pressed, offset: .5, easing: "cubic-bezier(.35,0,.25,1)" },
+      { transform: "none" },
+    ], 460);
     crownBtn.animate([{ opacity: .9, transform: "scale(.35)" }, { opacity: 0, transform: "scale(1.9)" }], { duration: 560, easing: "ease-out", pseudoElement: "::after" });
   };
 
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || b.matches("[data-copy]")) return;
-    if (b.matches("[data-simulate]") || b.dataset.act === "screen" || b.dataset.act === "comp") play(started ? (index + 1) % cases.length : 0);
+    if (b.matches("[data-simulate]") || b.dataset.act === "screen") play(started ? (index + 1) % cases.length : 0);
     else if (b.matches("[data-play-case]")) play(+b.dataset.playCase);
-    else if (b.matches("[data-pick-agent]")) { picked = agent = b.dataset.pickAgent; meta(); openConnect(agents[agent].send, cases[index].id); }
     else if (b.dataset.act === "crown") pressCrown();
   });
-  q("[data-agent-status]").setAttribute("role", "status");
   q(".tapscr").setAttribute("aria-label", copy.simulate);
   crownBtn.setAttribute("aria-label", zh ? "按下表冠" : "Press the Digital Crown");
 
@@ -295,7 +275,7 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     else if (!started && !reduce && !document.hidden) play(0);
   }, { threshold: .3 }).observe(stage);
   document.addEventListener("visibilitychange", () => { if (document.hidden) settle(); });
-  if (reduce) { showWatch("app"); watch.dataset.rec = "1"; }
+  showWatch("app");
 }
 
 /* Shared prompt, command and configuration copying, including a selected-text fallback. */
@@ -324,30 +304,35 @@ document.addEventListener("click", async (e) => {
   }, 1600);
 });
 
-/* The links to /agents (header, footer, the home demo, the FAQ) open the prompt dialog instead. Its chips swap the
-   task of the one sentence: the default and the eight use cases; from the home demo it opens on the outcome being
-   shown. A modified click, a browser without <dialog>, and no JavaScript all follow the link to /agents. */
+/* The links to /agents (header, footer, the FAQ) stay on the page. The home page has the prompt in the agent panel
+   of its figure, so there they bring that panel into view and point it out; other pages open the prompt dialog,
+   whose chips swap the task of the one sentence (the default and the eight use cases). A modified click, a browser
+   without <dialog>, and no JavaScript all follow the link to /agents. */
 const connectDialog = document.querySelector("[data-connect-dialog]");
-function pickTask(id) {
-  const chips = [...connectDialog.querySelectorAll("[data-cn-case]")];
-  const chip = chips.find((c) => c.dataset.cnCase === id) ?? chips[0];
-  chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+const agentPanel = document.querySelector("[data-agent-panel]");
+function pickTask(chip) {
+  connectDialog.querySelectorAll("[data-cn-case]").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
   const box = connectDialog.querySelector("[data-cn-prompt]");
   box.querySelector("[data-cn-task]").textContent = chip.dataset.task;
   box.querySelector("[data-copy]").dataset.copy = box.dataset.prefix + chip.dataset.task;
 }
-function openConnect(title, caseId) {
+function showPrompt() {
+  if (agentPanel) {
+    agentPanel.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    agentPanel.querySelector("[data-prompt-copy]").focus({ preventScroll: true });
+    agentPanel.classList.remove("pointed");
+    void agentPanel.offsetWidth;
+    agentPanel.classList.add("pointed");
+    return true;
+  }
   if (!connectDialog?.showModal) return false;
-  const heading = connectDialog.querySelector("[data-connect-title]");
-  heading.textContent = title || heading.dataset.default;
-  pickTask(caseId);
   if (!connectDialog.open) connectDialog.showModal();
   return true;
 }
 document.addEventListener("click", (e) => {
-  if (e.target === connectDialog) { connectDialog.close(); return; } // the backdrop
+  if (connectDialog && e.target === connectDialog) { connectDialog.close(); return; } // the backdrop
   const chip = e.target.closest?.("[data-cn-case]");
-  if (chip) { pickTask(chip.dataset.cnCase); return; }
+  if (chip) { pickTask(chip); return; }
   const link = e.target.closest?.("[data-connect-open]");
-  if (link && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && openConnect(undefined, link.closest("[data-journey]")?.dataset.case)) e.preventDefault();
+  if (link && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && showPrompt()) e.preventDefault();
 });

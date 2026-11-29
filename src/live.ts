@@ -72,7 +72,7 @@ export const CHANGELOG: Record<Lang, { title: string; description: string; h1: s
     lead: "Phemo 目前在 TestFlight 内测，正式版即将上架 App Store。",
     next: { tag: "开发中", date: "下一个版本", items: ["不再需要任何 Phemo 服务器：内置要点和待办仅由支持并启用 Apple 智能的 iPhone 生成（中国区版本不提供）", "不需要注册账号", "每天的内容自动同步到 iCloud 云盘，agent 随时读到最新", "iPhone 桌面小组件：今天的待办和要点"] },
     releases: [
-      { tag: "产品更新", date: "2026 年 11 月 28 日", items: ["内置总结、要点和待办仅使用支持的 iPhone 上的 Apple 智能，不再提供 AI 服务配置", "未启用 Apple 智能时，以及在中国区版本中，连接你的 agent 读取 Markdown，由它总结并完成工作"] },
+      { tag: "产品更新", date: "2026 年 11 月 28 日", items: ["内置总结、要点和待办仅使用支持的 iPhone 上的 Apple 智能，不再提供 AI 服务配置", "未启用 Apple 智能时，以及在中国区版本中，让你的 agent 读取 Markdown，由它总结并完成工作"] },
       { tag: "内测版", date: "2026 年 11 月 27 日", items: ["转写改在你的 iPhone 上完成，录音不再经过任何服务器", "手表：轻点开始、轻点标记重点、长按停止；iPhone 时间线上显示标记", "全新 iOS 27 和 watchOS 26 界面，采用 Liquid Glass", "录音、文字、要点和待办只存在你自己的 iCloud"] },
       { tag: "首个内测版", date: "2026 年 11 月 26 日", items: ["Apple Watch 全天录音，只录有人说话的片段", "来电、Siri 结束后自动续录", "iPhone 上的今天、待办和搜索", "通过 skill 和 MCP 让你的 AI 助手读取"] },
     ],
@@ -84,7 +84,7 @@ export const CHANGELOG: Record<Lang, { title: string; description: string; h1: s
     lead: "Phemo is in TestFlight beta; the first release is coming to the App Store soon.",
     next: { tag: "In progress", date: "Next release", items: ["No Phemo server at all: built-in highlights and to-dos use only Apple Intelligence on supported iPhones with it enabled (unavailable in the China storefront)", "No account to sign up for", "Each day syncs to iCloud Drive automatically, so your agent always reads the latest", "iPhone home-screen widgets: today's to-dos and highlights"] },
     releases: [
-      { tag: "Product update", date: "28 November 2026", items: ["Built-in summaries, highlights and to-dos now use only Apple Intelligence on supported iPhones; AI service configuration has been removed", "Without Apple Intelligence, and in the China storefront, connect your agent to read the Markdown, summarise it and do the work"] },
+      { tag: "Product update", date: "28 November 2026", items: ["Built-in summaries, highlights and to-dos now use only Apple Intelligence on supported iPhones; AI service configuration has been removed", "Without Apple Intelligence, and in the China storefront, have your agent read the Markdown, summarise it and do the work"] },
       { tag: "Beta", date: "27 November 2026", items: ["Transcription now happens on your iPhone; audio no longer passes through any server", "Watch: tap to start, tap to mark a moment, hold to stop; marks show on the iPhone timeline", "New iOS 27 and watchOS 26 design with Liquid Glass", "Audio, text, highlights and to-dos live only in your own iCloud"] },
       { tag: "First beta", date: "26 November 2026", items: ["All-day recording on Apple Watch, keeping only the parts where someone speaks", "Resumes by itself after calls and Siri", "Today, To-dos and Search on iPhone", "Let your AI assistant read it through a skill or MCP"] },
     ],

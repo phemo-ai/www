@@ -5,11 +5,12 @@
  * day's audio, no text) and saves it straight to iCloud; the iPhone fetches it from there and turns it into text a
  * stretch at a time; the agent reads the Markdown through the skill or MCP. Five measured rails carry the three
  * kinds of data: audio (up from the watch, down to the iPhone), text, read-only access.
+ * The agent panel shows the complete prompt of the outcome being played: one sentence that also sets the agent up.
  * Rendered in its final state (works without JavaScript); site-client/main.mjs replays it on demand.
  */
-import { AGENTS, CONNECT_PROMPT, agentMark } from "./agents";
+import { AGENTS, agentMark, agentsFor } from "./agents";
 import { liveWatch } from "./live";
-import { USE_CASES, preview } from "./usecases";
+import { USE_CASES, fullPrompt, preview, promptHtml } from "./usecases";
 
 type Lang = "zh" | "en";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -24,20 +25,18 @@ const COPY = {
     label: "演示：手表把声音直接存进你的 iCloud，iPhone 取回转成文字，再由你的 agent 读取并完成工作",
     cloud: "你的 iCloud", account: "只在你的账户里，全程同步", syncing: "同步中…", synced: "已同步",
     a: ["录音", "手表直传"], b: ["文字 · 标记 · 待办", "同步到你的每台设备"],
-    c: ["iCloud 云盘 › Phemo", "每天一份 Markdown"], readonly: "只读",
+    c: ["iCloud 云盘 › Phemo", "每天一份"], readonly: "只读",
     tags: ["录音", "取回转写", "文字", "Markdown", "只读"],
     recorded: "今天已录", segs: (n: number) => `${n} 段对话 · 只录人声`, ctx: (label: string, n: number) => `${label} · 已录 ${n} 分钟`,
     simulate: "模拟说一段话", again: "换一段再说", hint: "轻点表盘也能开始 · 表冠可以按",
     today: "今天", date: "11月28日 周六", dur: (h: number, m: number) => `${h}小时${m}分钟`, marks: "2 个标记", min: (n: number) => `${n}分钟`,
     transcript: "转写", allDays: "所有日期", settings: "设置", agentBtn: "Agent",
     old: ["08:40", 6, "08:42", "记得给车续保险，保单这个月底到期，顺便问问能不能加上划痕险。"] as const,
-    tabs: ["今天", "待办", "搜索"],
-    how: "连接方法", ask: "你对它说", sample: "示意", read: "读了",
+    search: "搜索说过的话", todos: "待办",
+    how: "怎么用", ask: "你对它说", sample: "示意", read: "读了",
     wait: "等你说完…", reading: "正在通过 Phemo 读取…", working: "正在完成工作…", done: "交付已备好",
-    copy: "复制", cases: "场景", wall: "国内外主流 agent 都用同一句话接上，点一个看看", pick: "连接",
-    send: (name: string) => `把这句话发给 ${name}`, close: "关闭",
-    steps: ["它读取 Phemo 的 skill", "加上只读的 Phemo MCP，或直接读文件", "读到你电脑上 iCloud 云盘里的 Phemo 文件夹"],
-    connectFine: "每个 agent 都是这一句。需要 Mac 上开着 iCloud 云盘。", manual: "手动配置",
+    copy: "复制", cases: "场景", wall: "各家 agent 都是这一句话，点一个看看", pick: "发给",
+    send: (name: string) => `把这句话发给 ${name}`,
   },
   en: {
     h1: ["Every word you say, ", "put to work."],
@@ -45,7 +44,7 @@ const COPY = {
     soon: "Coming to the App Store", fine: "No Phemo server · No account · Free",
     label: "Demo: the watch saves sound straight to your iCloud, the iPhone fetches it and turns it into text, and your agent reads it and does the work",
     cloud: "Your iCloud", account: "Only in your account, in sync all the way", syncing: "Syncing…", synced: "In sync",
-    a: ["Audio", "From the watch"], b: ["Text · marks · to-dos", "Synced to all your devices"],
+    a: ["Audio", "From the watch"], b: ["Text · marks · to-dos", "On all your devices"],
     c: ["iCloud Drive › Phemo", "a file a day"], readonly: "Read-only",
     tags: ["audio", "to transcribe", "text", "Markdown", "read-only"],
     recorded: "Recorded today", segs: (n: number) => `${n} conversations · speech only`, ctx: (label: string, n: number) => `${label} · ${n} min in`,
@@ -53,28 +52,19 @@ const COPY = {
     today: "Today", date: "Sat, Nov 28", dur: (h: number, m: number) => `${h} hr, ${m} min`, marks: "2 marks", min: (n: number) => `${n} min`,
     transcript: "Transcript", allDays: "All days", settings: "Settings", agentBtn: "Agent",
     old: ["08:40", 6, "08:42", "Remember to renew the car insurance, the policy runs out this month. Ask if scratch cover can be added."] as const,
-    tabs: ["Today", "To-dos", "Search"],
-    how: "How to connect", ask: "You ask", sample: "Example", read: "Read",
+    search: "Search", todos: "To-dos",
+    how: "How to use", ask: "You ask", sample: "Example", read: "Read",
     wait: "Waiting for you…", reading: "Reading through Phemo…", working: "Working…", done: "Ready for review",
-    copy: "Copy", cases: "Scenarios", wall: "Every agent connects with the same sentence. Tap one.", pick: "Connect",
-    send: (name: string) => `Send this to ${name}`, close: "Close",
-    steps: ["It reads the Phemo skill", "Adds the read-only Phemo MCP, or reads the files directly", "Reads the Phemo folder in iCloud Drive on your computer"],
-    connectFine: "The same sentence for every agent. Needs iCloud Drive on your Mac.", manual: "Set up by hand",
+    copy: "Copy", cases: "Scenarios", wall: "One prompt, every agent. Tap one.", pick: "Send to",
+    send: (name: string) => `Send this to ${name}`,
   },
 };
 
-/** Short names for the eight outcomes (USE_CASES order). */
-const SHORT: Record<string, [string, string]> = {
-  proposal: ["方案报价", "Proposal"], bugfix: ["修 bug", "Bug fix"], crm: ["更新 CRM", "CRM"], research: ["研究报告", "Research"],
-  doctor: ["就诊清单", "Care plan"], lecture: ["课堂笔记", "Study kit"], family: ["家庭安排", "Family"], weekly: ["周报", "Weekly"],
-};
 /** The agent that performs each outcome by default, per language. */
 const CASE_AGENT: Record<Lang, string[]> = {
   zh: ["workbuddy", "trae", "workbuddy", "kimi-code", "qwen-code", "kimi-code", "workbuddy", "qoder"],
   en: ["claude-code", "cursor", "claude-code", "codex", "gemini-cli", "claude-code", "gemini-cli", "codex"],
 };
-/** A handful of mainstream agents, each product once. Every agent connects the same way, so the list stays short. */
-const WALL = ["workbuddy", "trae", "qoder", "kimi-code", "qwen-code", "claude-code", "codex", "cursor", "gemini-cli", "vscode"];
 
 /**
  * Where each outcome sits in a long day: the time the passage is said (`at`), when its conversation began
@@ -121,11 +111,9 @@ const ICON = {
   text: svg('<path d="M5 7h14M5 12h14M5 17h9"/>'),
   folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
   calendar: svg('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/>'),
-  wave: svg('<path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/>', 26),
-  todo: svg('<circle cx="5" cy="7" r="1.6"/><circle cx="5" cy="17" r="1.6"/><path d="M10 7h10M10 17h10"/>'),
+  todo: svg('<path d="M3.5 7.3l1.7 1.7 3-3.6M3.5 16.3l1.7 1.7 3-3.6M12.5 7.2h8M12.5 16.2h8"/>'),
   gear: svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
   search: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="m15.2 15.2 4.8 4.8"/>'),
-  close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
 };
 const bars = (n: number) => Array.from({ length: n }, (_, i) => `<i style="--i:${i};--h:${35 + ((i * 37) % 65)}%"></i>`).join("");
 
@@ -138,7 +126,7 @@ export function scene(lang: Lang) {
     const x = DEPTH[u.id]!, at = minutes(x.at), since = at - DAY[0], total = Math.round(since * .62), conv = at - minutes(x.start);
     const elapsed = at - STARTED;
     return {
-      id: u.id, title: u.title[l]!, short: SHORT[u.id]![l]!, prompt: u.prompt[l]!, agent: CASE_AGENT[lang][i]!, deliverable: preview(u.id, lang),
+      id: u.id, title: u.title[l]!, short: u.short[l]!, task: u.task[l]!, prompt: fullPrompt(lang, u.task[l]!), agent: CASE_AGENT[lang][i]!, deliverable: preview(u.id, lang),
       at: x.at, now: +(since / (DAY[1] - DAY[0]) * 100).toFixed(2), ctx: c.ctx(x.label[l]!, conv), total: span(total, zh), segs: c.segs(Math.round(since / 11)),
       sub: `${c.date} · ${c.dur(Math.floor(total / 60), total % 60)} · ${c.marks}`,
       sentences: u.speech[l]!, before: x.before[l]!, beforeTime: hm(at - 3), timer: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}:14`, reads: x.reads[l]!,
@@ -146,16 +134,14 @@ export function scene(lang: Lang) {
   });
   const first = cases[0]!;
   const full = (u: typeof first) => u.sentences.join(zh ? "" : " ");
-  // The reader's own market first.
-  const wall = WALL.map((id) => AGENTS.find((a) => a.id === id)!).sort((a, b) => Number(a.group !== (zh ? "cn" : "intl")) - Number(b.group !== (zh ? "cn" : "intl")));
+  const wall = agentsFor(lang);
   const data = {
     cases,
     agents: Object.fromEntries(wall.map((a) => [a.id, { name: a.name, mark: agentMark(a.id, 24), send: c.send(a.name) }])),
-    href: agentsHref, join: zh ? "" : " ",
+    join: zh ? "" : " ",
     copy: { simulate: c.simulate, again: c.again, syncing: c.syncing, synced: c.synced, wait: c.wait, reading: c.reading, working: c.working, done: c.done },
   };
   const slot = (key: "a" | "b", icon: string, text: string[]) => `<div class="slot slot-${key}" data-anchor="${key}"><span class="slot-ico">${icon}</span><p><b>${text[0]}</b><small>${text[1]}</small></p></div>`;
-  const prompt = CONNECT_PROMPT[lang];
 
   return `<section class="journey s-heard s-saved s-asked s-done" data-journey data-stage="done" aria-label="${c.label}">
 <div class="j-head">
@@ -198,24 +184,18 @@ ${slot("b", ICON.text, c.b)}
 <div class="pui-para"><time>${c.old[2]}</time><p>${esc(c.old[3])}</p></div>
 </div>
 </div>
-<nav class="pui-tabs" aria-hidden="true"><span class="pui-tabset"><span class="on">${ICON.wave}<i>${c.tabs[0]}</i></span><span>${ICON.todo}<i>${c.tabs[1]}</i></span><span>${ICON.search}<i>${c.tabs[2]}</i></span></span><span class="pui-round pui-agent" title="${c.agentBtn}"><svg data-mark data-role="phone-mark" data-state="still" data-weight="1.3" viewBox="0 0 120 120" aria-hidden="true"></svg></span></nav>
+<nav class="pui-tabs" aria-hidden="true"><span class="pui-search">${ICON.search}<i>${c.search}</i></span><span class="pui-round" title="${c.todos}">${ICON.todo}</span><span class="pui-round pui-agent" title="${c.agentBtn}"><svg data-mark data-role="phone-mark" data-state="still" data-weight="1.3" viewBox="0 0 120 120" aria-hidden="true"></svg></span></nav>
 </div></div><picture class="bez"><source type="image/webp" srcset="/bezels/iphone-17-pro-silver.webp"><img src="/bezels/iphone-17-pro-silver.png" alt="" width="600" height="1227" decoding="async"></picture></figure>
 </div>
 
 <div class="st st-agent">
 <div class="panel" data-anchor="agent">
 <nav class="pa-cases" aria-label="${c.cases}">${cases.map((u, i) => `<button type="button" data-play-case="${i}" title="${esc(u.title)}" aria-pressed="${i === 0}">${esc(u.short)}</button>`).join("")}</nav>
-<header class="pa-head"><span class="tile" data-active-mark>${agentMark(first.agent, 24)}</span><div><b data-active-agent>${esc(name(first.agent))}</b><span class="pa-status" data-agent-status>${c.done}</span></div><button type="button" class="pa-how" data-connect-open aria-expanded="false">${c.how}</button></header>
+<header class="pa-head"><span class="tile" data-active-mark>${agentMark(first.agent, 24)}</span><div><b data-active-agent>${esc(name(first.agent))}</b><span class="pa-status" data-agent-status>${c.done}</span></div><a class="pa-how" href="${agentsHref}" data-connect-open>${c.how}</a></header>
 <div class="pa-run" data-run>
-<div class="pa-ask"><button class="copy" type="button" data-copy="${esc(first.prompt)}" data-prompt-copy>${c.copy}</button><p><span class="pa-tag">${c.ask}</span><span data-prompt-text>${esc(first.prompt)}</span></p></div>
+<div class="pa-ask"><button class="copy" type="button" data-copy="${esc(first.prompt)}" data-prompt-copy>${c.copy}</button><p><span class="pa-tag">${c.ask}</span><span class="pa-prompt" data-prompt-text>${promptHtml(lang, first.task, "data-prompt-task")}</span></p></div>
 <p class="pa-trace"><svg data-mark data-state="still" data-weight="1.3" viewBox="0 0 120 120" aria-hidden="true"></svg><span>${c.read}</span><span data-reads>${esc(first.reads)}</span></p>
 <div class="pa-result"><div class="pa-result-top"><h2 data-case-title>${esc(first.title)}</h2><span>${c.sample}</span></div><div class="pa-skel" aria-hidden="true"><i></i><i></i><i></i></div><div class="pa-result-body" data-deliverable>${first.deliverable}</div></div>
-</div>
-<div class="pa-connect" data-connect hidden>
-<div class="pc-top"><b data-connect-title>${esc(c.send(name(first.agent)))}</b><button type="button" class="pc-close" data-connect-close aria-label="${c.close}">${ICON.close}</button></div>
-<div class="pc-prompt"><p>${esc(prompt)}</p><button class="copy" type="button" data-copy="${esc(prompt)}">${c.copy}</button></div>
-<ol class="pc-steps">${c.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
-<p class="pc-fine">${c.connectFine} <a href="${agentsHref}#${first.agent}" data-active-link>${c.manual} <span aria-hidden="true">↗</span></a></p>
 </div>
 <div class="pa-wall"><p>${c.wall}</p><div class="wall">${wall.map((a) => `<button type="button" class="tile" data-pick-agent="${a.id}" title="${esc(a.name)}" aria-label="${c.pick} ${esc(a.name)}" aria-pressed="${a.id === first.agent}">${agentMark(a.id, 24)}</button>`).join("")}</div></div>
 </div>

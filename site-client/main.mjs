@@ -1,5 +1,5 @@
 // Website behaviour: the animated Echo marks, the home hero (Watch → iPhone → your iCloud → agent), copy buttons,
-// and the header backdrop on scroll. Bundled into dist/site.js by build.mjs (mark geometry from brand/phemo-mark.mjs).
+// the agent prompt dialog and the header backdrop on scroll. Bundled into dist/site.js by build.mjs (mark geometry from brand/phemo-mark.mjs).
 import { frame } from "../brand/phemo-mark.mjs";
 document.documentElement.classList.remove("no-js");
 
@@ -72,12 +72,12 @@ onScroll();
    read-only. Each press plays one finite run; the markup is
    rendered in its final state, so without JavaScript (or with reduced motion) it reads complete. */
 for (const el of document.querySelectorAll("[data-journey]")) {
-  const { cases, agents, href, join, copy } = JSON.parse(el.querySelector("[data-journey-data]").textContent);
+  const { cases, agents, join, copy } = JSON.parse(el.querySelector("[data-journey-data]").textContent);
   const q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
   const zh = document.documentElement.lang.startsWith("zh");
-  const stage = q(".stage"), packets = q("[data-packets]"), panel = q(".panel");
+  const stage = q(".stage"), packets = q("[data-packets]");
   const watch = q("[data-watch]"), face = q(".wface"), app = q(".wapp"), crownBtn = q(".crown");
-  const fin = q("[data-phone-final]"), how = q("[data-connect-open]");
+  const fin = q("[data-phone-final]");
   const FLAGS = ["s-heard", "s-saved", "s-asked", "s-done"];
   const markOf = (role) => marks.find((m) => m.svg === q(`[data-role="${role}"]`));
   const watchMark = markOf("watch-mark");
@@ -169,19 +169,12 @@ for (const el of document.querySelectorAll("[data-journey]")) {
   const hit = (name) => { el.classList.add(`hit-${name}`); later(() => el.classList.remove(`hit-${name}`), 520); };
 
   const parts = (text) => (zh ? Array.from(text) : text.match(/\S+\s*/g) || [text]);
-  const openConnect = (open) => {
-    q("[data-connect]").hidden = !open;
-    panel.classList.toggle("connecting", open);
-    how.setAttribute("aria-expanded", String(open));
-  };
 
   const meta = () => {
     const u = cases[index], a = agents[agent];
     const set = (sel, text) => qa(sel).forEach((n) => { n.textContent = text; });
     set("[data-active-agent]", a.name);
     q("[data-active-mark]").innerHTML = a.mark;
-    q("[data-active-link]").href = `${href}#${agent}`;
-    set("[data-connect-title]", a.send);
     set("[data-case-title]", u.title);
     set("[data-spoken-time]", u.at); set("[data-spoken-ctx]", u.ctx);
     set("[data-day-total]", u.total); set("[data-day-segs]", u.segs);
@@ -190,8 +183,9 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     set("[data-clock]", u.at); set("[data-watch-timer]", u.timer);
     set("[data-phone-sub]", u.sub); set("[data-phone-time]", u.at);
     set("[data-phone-before]", u.before); set("[data-phone-before-time]", u.beforeTime);
-    set("[data-reads]", u.reads); set("[data-prompt-text]", u.prompt);
+    set("[data-reads]", u.reads); set("[data-prompt-task]", u.task);
     q("[data-prompt-copy]").dataset.copy = u.prompt;
+    el.dataset.case = u.id; // the dialog opens on the outcome being shown
     q("[data-deliverable]").innerHTML = u.deliverable;
     qa("[data-play-case]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.playCase === index)));
     qa("[data-pick-agent]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pickAgent === agent)));
@@ -260,20 +254,31 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     crownBtn.classList.add("pressed");
     showWatch(watch.dataset.state === "app" ? "face" : "app");
     if (reduce) return;
-    // The crown travels inward and springs back, the case gives a little, and a ring leaves the point of contact.
-    q(".cimg").animate([{ transform: "translateX(0) scaleX(1)" }, { transform: "translateX(-34%) scaleX(.82)", offset: .28 }, { transform: "translateX(6%) scaleX(1)", offset: .7 }, { transform: "translateX(0) scaleX(1)" }], { duration: 460, easing: "cubic-bezier(.2,.8,.3,1)" });
-    watch.animate([{ transform: "translateX(0)" }, { transform: "translateX(-1.6%)", offset: .28 }, { transform: "translateX(.4%)", offset: .7 }, { transform: "translateX(0)" }], { duration: 460, easing: "cubic-bezier(.2,.8,.3,1)" });
+    // A finger pushes the crown: the whole watch gives way to the left with a slight tilt, holds for a moment and
+    // springs back past its place; the crown travels into the case on top of that, and a ring leaves the contact.
+    // Easing is set per keyframe, so the push (130 ms), the hold (100 ms) and the spring back keep their own pace.
+    const IN = "cubic-bezier(.2,.8,.3,1)", BACK = "cubic-bezier(.35,0,.25,1)";
+    const frames = (rest, pressed, over, settle) => [
+      { transform: rest, easing: IN },
+      { transform: pressed, offset: .2, easing: "linear" },
+      { transform: pressed, offset: .36, easing: BACK },
+      { transform: over, offset: .66, easing: "ease-in-out" },
+      { transform: settle, offset: .84, easing: "ease-out" },
+      { transform: rest },
+    ];
+    watch.getAnimations().forEach((a) => { if (a.id === "crown-press") a.cancel(); });
+    const give = watch.animate(frames("translateX(0) rotate(0)", "translateX(-4.4%) rotate(-1.7deg)", "translateX(1.1%) rotate(.45deg)", "translateX(-.3%) rotate(-.12deg)"), 640);
+    give.id = "crown-press";
+    q(".cimg").animate(frames("translateX(0) scaleX(1)", "translateX(-40%) scaleX(.8)", "translateX(7%) scaleX(1)", "translateX(-1%) scaleX(1)"), 640);
     crownBtn.animate([{ opacity: .9, transform: "scale(.35)" }, { opacity: 0, transform: "scale(1.9)" }], { duration: 560, easing: "ease-out", pseudoElement: "::after" });
   };
 
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || b.matches("[data-copy]")) return;
-    if (b.matches("[data-simulate]") || b.dataset.act === "screen" || b.dataset.act === "comp") { openConnect(false); play(started ? (index + 1) % cases.length : 0); }
-    else if (b.matches("[data-play-case]")) { openConnect(false); play(+b.dataset.playCase); }
-    else if (b.matches("[data-pick-agent]")) { picked = agent = b.dataset.pickAgent; meta(); openConnect(true); }
-    else if (b.matches("[data-connect-open]")) openConnect(q("[data-connect]").hidden);
-    else if (b.matches("[data-connect-close]")) { openConnect(false); how.focus({ preventScroll: true }); }
+    if (b.matches("[data-simulate]") || b.dataset.act === "screen" || b.dataset.act === "comp") play(started ? (index + 1) % cases.length : 0);
+    else if (b.matches("[data-play-case]")) play(+b.dataset.playCase);
+    else if (b.matches("[data-pick-agent]")) { picked = agent = b.dataset.pickAgent; meta(); openConnect(agents[agent].send, cases[index].id); }
     else if (b.dataset.act === "crown") pressCrown();
   });
   q("[data-agent-status]").setAttribute("role", "status");
@@ -319,8 +324,30 @@ document.addEventListener("click", async (e) => {
   }, 1600);
 });
 
-/* Opened from the app (Handoff / AirDrop) as /agents#<id>: land on that card once fonts and layout settle. */
-if (location.hash.length > 1) {
-  const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (target) (document.fonts?.ready ?? Promise.resolve()).then(() => target.scrollIntoView({ block: "start" }));
+/* The links to /agents (header, footer, the home demo, the FAQ) open the prompt dialog instead. Its chips swap the
+   task of the one sentence: the default and the eight use cases; from the home demo it opens on the outcome being
+   shown. A modified click, a browser without <dialog>, and no JavaScript all follow the link to /agents. */
+const connectDialog = document.querySelector("[data-connect-dialog]");
+function pickTask(id) {
+  const chips = [...connectDialog.querySelectorAll("[data-cn-case]")];
+  const chip = chips.find((c) => c.dataset.cnCase === id) ?? chips[0];
+  chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+  const box = connectDialog.querySelector("[data-cn-prompt]");
+  box.querySelector("[data-cn-task]").textContent = chip.dataset.task;
+  box.querySelector("[data-copy]").dataset.copy = box.dataset.prefix + chip.dataset.task;
 }
+function openConnect(title, caseId) {
+  if (!connectDialog?.showModal) return false;
+  const heading = connectDialog.querySelector("[data-connect-title]");
+  heading.textContent = title || heading.dataset.default;
+  pickTask(caseId);
+  if (!connectDialog.open) connectDialog.showModal();
+  return true;
+}
+document.addEventListener("click", (e) => {
+  if (e.target === connectDialog) { connectDialog.close(); return; } // the backdrop
+  const chip = e.target.closest?.("[data-cn-case]");
+  if (chip) { pickTask(chip.dataset.cnCase); return; }
+  const link = e.target.closest?.("[data-connect-open]");
+  if (link && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && openConnect(undefined, link.closest("[data-journey]")?.dataset.case)) e.preventDefault();
+});

@@ -1,4 +1,4 @@
-/** Page content, zh-Hans and en. Bodies are trusted HTML; {{BASE}} is replaced with the site origin at render time. */
+/** Page content, zh-Hans and en. Bodies are trusted HTML; {{BASE}} is replaced with the site origin at render time, {{CONNECT}} with the attribute that makes a link open the agent prompt dialog. */
 import { agentsDirectory } from "./agents";
 import { CHANGELOG, changelogBody, liveWatch } from "./live";
 import { scene } from "./scene";
@@ -112,9 +112,9 @@ const HOME: Record<Lang, HomeCopy> = {
     faq: [
       ["会很耗电吗？", "安静时手表只在判断有没有人说话，不编码也不上传；有人说话时才处理。实际续航取决于机型、电池状况和说话多少，建议先戴一个工作日试试。"],
       ["会录到别人吗？", "会。Phemo 录的是你身边的人声，录音时手表顶部会一直显示麦克风标志。请遵守当地法律，需要时告知对方并取得同意。"],
-      ["你们能看到我的录音吗？", "看不到。Phemo 没有处理你数据的服务器：录音在你的 iPhone 上转成文字，全部内容只存在你的 iCloud。你连接的 agent 在你自己的电脑上读取这些文件；它怎样处理数据，取决于那个 agent 和你用的工具。"],
+      ["你们能看到我的录音吗？", "看不到。Phemo 没有处理你数据的服务器：录音在你的 iPhone 上转成文字，全部内容只存在你的 iCloud。你自己的 agent 在你的电脑上读取这些文件；它怎样处理数据，取决于那个 agent 和你用的工具。"],
       ["iPhone 不在身边也能用吗？", "能。手表只要能联网（借 iPhone、Wi‑Fi 或蜂窝网络），就把录音直接存进你的 iCloud；没网时先留在手表上。iPhone 从 iCloud 取回再转写：Phemo 开着时随到随转，没开时等系统在后台唤醒它，或在你下次打开时补上。"],
-      ["没有 Apple 智能，怎么得到总结和待办？", `把一句话发给你的 agent，它就能读到每天的原话，替你总结、列待办、把事办完。见<a href="/agents">连接你的 agent</a>。`],
+      ["没有 Apple 智能，怎么得到总结和待办？", `把一句话发给你的 agent，它就能读到每天的原话，替你总结、列待办、把事办完。见<a href="/agents"{{CONNECT}}>交给你的 agent</a>。`],
     ],
   },
   en: {
@@ -135,9 +135,9 @@ const HOME: Record<Lang, HomeCopy> = {
     faq: [
       ["Does it drain the battery?", "In silence the watch only checks whether someone is talking — nothing is encoded or uploaded. Real battery life depends on the model, battery health and how much is said; try it for a working day."],
       ["Does it record other people?", "Yes — Phemo records voices around you, and the microphone indicator shows while it does. Follow local law and tell people or get consent where required."],
-      ["Can you see my recordings?", "No. Phemo has no server that handles your data: audio is transcribed on your iPhone and everything lives only in your iCloud. An agent you connect reads those files on your own computer; how it handles data depends on that agent and the tools you use."],
+      ["Can you see my recordings?", "No. Phemo has no server that handles your data: audio is transcribed on your iPhone and everything lives only in your iCloud. Your own agent reads those files on your computer; how it handles data depends on that agent and the tools you use."],
       ["Does it work without my iPhone nearby?", "Yes. Whenever the watch is online (through the iPhone, Wi‑Fi or cellular) it saves what you say straight to your iCloud; offline, audio waits on the watch. Your iPhone fetches it from iCloud and transcribes it: right away while Phemo is open, otherwise when iOS wakes Phemo in the background or the next time you open it."],
-      ["No Apple Intelligence: how do I get summaries and to-dos?", `Send your agent one sentence and it can read each day's words, summarise them, list the to-dos and do the work. See <a href="/en/agents">Connect your agent</a>.`],
+      ["No Apple Intelligence: how do I get summaries and to-dos?", `Send your agent one sentence and it can read each day's words, summarise them, list the to-dos and do the work. See <a href="/en/agents"{{CONNECT}}>Use with your agent</a>.`],
     ],
   },
 };
@@ -184,7 +184,7 @@ function privacy(lang: Lang): PageText {
 <tr><td>录音片段</td><td>Apple Watch 检测到有人说话时录下的音频（AAC，单声道 16 kHz）。安静的部分不录。可能包含你和身边其他人的声音。</td></tr>
 <tr><td>转写文字</td><td>录音转成的文字和每句话的时间</td></tr>
 <tr><td>要点和待办</td><td>根据当天文字生成的总结、要点和待办，以及你的修改</td></tr>
-<tr><td>Markdown 文件</td><td>iPhone 把每天的内容写进 iCloud 云盘的 Phemo 文件夹，方便你和你连接的 agent 读取</td></tr>
+<tr><td>Markdown 文件</td><td>iPhone 把每天的内容写进 iCloud 云盘的 Phemo 文件夹，方便你和你自己的 agent 读取</td></tr>
 </table></div>
 <p>这些数据保存在你 Apple 账户的 iCloud 中（CloudKit 私有数据库和 iCloud 云盘），由 Apple 按其 iCloud 条款存储和加密；中国大陆的 iCloud 由云上贵州运营。我们无法访问你的 iCloud。</p>
 
@@ -194,8 +194,8 @@ function privacy(lang: Lang): PageText {
 <li><strong>要点和待办（Apple 智能）</strong>：内置总结、要点和待办仅由支持并启用 Apple 智能的 iPhone 上的 Apple 模型生成，文字不离开设备。中国区版本不提供此功能。</li>
 </ul>
 
-<h2>连接你的 agent</h2>
-<p>没有 Apple 智能时，以及在中国区版本中，Phemo 仍会在 iPhone 本地转写并将原话写成 iCloud 云盘里的 Markdown。你可以自行连接 agent 读取这些文件，由 agent 总结、提取待办并使用它自己的工具完成工作。读取范围由你的授权决定；它如何处理数据、是否传到境外，适用该 agent 和所用工具的条款与隐私政策。内容不经过 Phemo 服务器。</p>
+<h2>你自己的 agent</h2>
+<p>没有 Apple 智能时，以及在中国区版本中，Phemo 仍会在 iPhone 本地转写并将原话写成 iCloud 云盘里的 Markdown。你可以让自己的 agent 读取这些文件，由它总结、提取待办并使用它自己的工具完成工作。读取范围由你的授权决定；它如何处理数据、是否传到境外，适用该 agent 和所用工具的条款与隐私政策。内容不经过 Phemo 服务器。</p>
 
 <h2>我们收集的数据</h2>
 <p>无。Phemo 不需要注册账号，不收集位置、通讯录或健康数据，不使用广告标识符，不接入任何第三方统计或广告 SDK。如果你给我们写信，我们只用你提供的信息回复你。</p>
@@ -203,7 +203,7 @@ function privacy(lang: Lang): PageText {
 <h2>其他会接触数据的一方</h2>
 <ul>
 <li><strong>Apple</strong>：iCloud 存储你的数据；语音识别和 Apple 智能在你的设备上运行。</li>
-<li><strong>你连接的 agent</strong>：只有你自己在电脑上把 agent 指向 iCloud 云盘里的 Phemo 文件夹，它才能读取这些文件。它如何处理数据，适用它自己的隐私政策。</li>
+<li><strong>你自己的 agent</strong>：只有你自己在电脑上把 agent 指向 iCloud 云盘里的 Phemo 文件夹，它才能读取这些文件。它如何处理数据，适用它自己的隐私政策。</li>
 </ul>
 <p>我们不会出售数据，也不会用你的录音或文字训练 AI 模型。</p>
 
@@ -241,7 +241,7 @@ function privacy(lang: Lang): PageText {
 <tr><td>Audio chunks</td><td>Audio your Apple Watch records while it detects speech (AAC, mono 16 kHz). Silence is not recorded. It may contain your voice and the voices of people near you.</td></tr>
 <tr><td>Transcripts</td><td>The text of the audio and the time of each sentence</td></tr>
 <tr><td>Highlights and to-dos</td><td>Summaries, highlights and to-dos made from the day's text, and your edits</td></tr>
-<tr><td>Markdown files</td><td>Your iPhone writes each day into the Phemo folder in iCloud Drive, so you and agents you connect can read it</td></tr>
+<tr><td>Markdown files</td><td>Your iPhone writes each day into the Phemo folder in iCloud Drive, so you and your own agents can read it</td></tr>
 </table></div>
 <p>This data is stored in your Apple Account's iCloud (CloudKit private database and iCloud Drive) and is stored and encrypted by Apple under its iCloud terms; in mainland China, iCloud is operated by GCBD (Guizhou-Cloud Big Data). We cannot access your iCloud.</p>
 
@@ -251,8 +251,8 @@ function privacy(lang: Lang): PageText {
 <li><strong>Highlights and to-dos (Apple Intelligence)</strong>: built-in summaries, highlights and to-dos use only Apple's on-device model on supported iPhones with Apple Intelligence enabled. The text stays on the device. This feature is unavailable in the China storefront.</li>
 </ul>
 
-<h2>Connect your agent</h2>
-<p>Without Apple Intelligence, and in the China storefront, Phemo still transcribes on your iPhone and writes what was said as Markdown in iCloud Drive. You can connect your agent to read these files, summarise them, extract to-dos and work with its own tools. Your permissions determine what it can read. Its data handling and processing locations are governed by the agent’s and tools’ terms and privacy policies. Nothing passes through a Phemo server.</p>
+<h2>Your own agent</h2>
+<p>Without Apple Intelligence, and in the China storefront, Phemo still transcribes on your iPhone and writes what was said as Markdown in iCloud Drive. You can have your own agent read these files, summarise them, extract to-dos and work with its own tools. Your permissions determine what it can read. Its data handling and processing locations are governed by the agent’s and tools’ terms and privacy policies. Nothing passes through a Phemo server.</p>
 
 <h2>Data we collect</h2>
 <p>None. Phemo needs no account, collects no location, contacts or health data, uses no advertising identifier and includes no third-party analytics or advertising SDK. If you email us, we use what you send only to reply.</p>
@@ -260,7 +260,7 @@ function privacy(lang: Lang): PageText {
 <h2>Others who handle data</h2>
 <ul>
 <li><strong>Apple</strong>: iCloud stores your data; speech recognition and Apple Intelligence run on your devices.</li>
-<li><strong>Agents you connect</strong> can read the files only if you point them at the Phemo folder in iCloud Drive on your computer. Their own privacy policies govern what they do with it.</li>
+<li><strong>Your own agents</strong> can read the files only if you point them at the Phemo folder in iCloud Drive on your computer. Their own privacy policies govern what they do with it.</li>
 </ul>
 <p>We never sell data and do not train AI models on your recordings or transcripts.</p>
 
@@ -295,11 +295,11 @@ function terms(lang: Lang): PageText {
 <h1>使用条款</h1><p class="updated">${UPDATED.zh}</p>
 <p>欢迎使用 Phemo。Phemo 由 Benchyard Co., Limited（下称「我们」）提供。下载或使用 Phemo，即表示你同意本条款和<a href="/privacy">隐私政策</a>。</p>
 <h2>1. 服务内容</h2>
-<p>Phemo 在 Apple Watch 上录下人声，在你的 iPhone 本地转写，并把内容存进你自己的 iCloud。内置要点和待办只由支持并启用 Apple 智能的 iPhone 生成，中国区版本不提供。没有 Apple 智能时，以及在中国区版本中，你可以连接自己的 agent 读取 Markdown 并总结。语音识别和 AI 生成的结果可能有错误或遗漏，请勿将其作为唯一依据做出重要决定。</p>
+<p>Phemo 在 Apple Watch 上录下人声，在你的 iPhone 本地转写，并把内容存进你自己的 iCloud。内置要点和待办只由支持并启用 Apple 智能的 iPhone 生成，中国区版本不提供。没有 Apple 智能时，以及在中国区版本中，你可以让自己的 agent 读取 Markdown 并总结。语音识别和 AI 生成的结果可能有错误或遗漏，请勿将其作为唯一依据做出重要决定。</p>
 <h2>2. 合法使用</h2>
 <p>你对使用 Phemo 录下的内容负责。你承诺遵守所在地关于录音、隐私和个人信息保护的法律，在需要时告知被录音的人并取得同意；不在法律或场所规定禁止录音的地方使用；不将 Phemo 用于偷录、跟踪、骚扰或其他侵害他人权益的行为。</p>
 <h2>3. 你的内容</h2>
-<p>你录下的音频、文字和由此生成的总结归你所有。内容存放在你自己的设备和 iCloud 中，我们不接触也不处理你的内容。你自行连接的 agent 及其工具如何读取和处理文件，适用各自的条款和隐私政策。</p>
+<p>你录下的音频、文字和由此生成的总结归你所有。内容存放在你自己的设备和 iCloud 中，我们不接触也不处理你的内容。你自己使用的 agent 及其工具如何读取和处理文件，适用各自的条款和隐私政策。</p>
 <h2>4. 设备与账户</h2>
 <p>Phemo 不需要注册账号。请妥善保管你的设备和 Apple 账户；你授权 agent 读取 Phemo 文件及使用其工具，视为你的操作，相关费用由你和该提供方结算。Phemo 目前免费提供。</p>
 <h2>5. 系统限制</h2>
@@ -324,11 +324,11 @@ function terms(lang: Lang): PageText {
 <h1>Terms of Use</h1><p class="updated">${UPDATED.en}</p>
 <p>Welcome to Phemo, provided by Benchyard Co., Limited ("we"). By downloading or using Phemo you agree to these terms and our <a href="/en/privacy">Privacy Policy</a>.</p>
 <h2>1. The service</h2>
-<p>Phemo records speech on your Apple Watch, transcribes it on your iPhone and stores it in your own iCloud. Built-in highlights and to-dos use only Apple Intelligence on supported iPhones with it enabled, and are unavailable in the China storefront. Without Apple Intelligence, and in the China storefront, you can connect your agent to read and summarise the Markdown. Transcripts and AI output can contain mistakes or omissions — don't rely on them alone for important decisions.</p>
+<p>Phemo records speech on your Apple Watch, transcribes it on your iPhone and stores it in your own iCloud. Built-in highlights and to-dos use only Apple Intelligence on supported iPhones with it enabled, and are unavailable in the China storefront. Without Apple Intelligence, and in the China storefront, you can have your own agent read and summarise the Markdown. Transcripts and AI output can contain mistakes or omissions — don't rely on them alone for important decisions.</p>
 <h2>2. Lawful use</h2>
 <p>You are responsible for what you record with Phemo. You agree to follow the recording, privacy and data-protection laws that apply to you, to tell people and obtain their consent where required, not to use Phemo where recording is prohibited by law or by the venue, and not to use it for covert recording, stalking, harassment or anything that harms others.</p>
 <h2>3. Your content</h2>
-<p>The audio you record, its transcripts and the summaries made from them belong to you. They stay on your devices and in your own iCloud; we never receive or process them. Any agent you connect and its tools handle the files under their own terms and privacy policies.</p>
+<p>The audio you record, its transcripts and the summaries made from them belong to you. They stay on your devices and in your own iCloud; we never receive or process them. Any agent you use and its tools handle the files under their own terms and privacy policies.</p>
 <h2>4. Devices and accounts</h2>
 <p>Phemo needs no account. Keep your devices and Apple Account safe; authorising an agent to read your Phemo files and use its tools counts as your own action, and any charges are between you and that provider. Phemo is currently free.</p>
 <h2>5. System limits</h2>
@@ -359,7 +359,7 @@ function support(lang: Lang): PageText {
       body: `<article class="doc"><div class="narrow">
 <h1>帮助与支持</h1><p class="updated">找不到答案？写信给 <a href="mailto:support@phemo.app">support@phemo.app</a>，附上手表型号、watchOS 版本和问题发生的大致时间。</p>
 <h2>常见问题</h2>
-${qa("支持哪些设备？", "Apple Watch，watchOS 26 或更新；配对的 iPhone 需 iOS 27 或更新。内置要点和待办需要支持并启用 Apple 智能的 iPhone，中国区版本不提供。其他情况可连接你的 agent 读取 Markdown 并总结。")}
+${qa("支持哪些设备？", "Apple Watch，watchOS 26 或更新；配对的 iPhone 需 iOS 27 或更新。内置要点和待办需要支持并启用 Apple 智能的 iPhone，中国区版本不提供。其他情况可以让你的 agent 读取 Markdown 并总结。")}
 ${qa("怎样最快开始录音？", "长按表盘 → 编辑 → 复杂功能，加入 Phemo。之后点一下表盘上的 Phemo 就会打开并开始录音，放下手腕即可。")}
 ${qa("录音时可以回到表盘吗？", "可以。开始录音后按数码表冠或放下手腕，录音会在后台继续，屏幕顶部会显示麦克风标志。")}
 ${qa("来电话时会怎样？", "通话、Siri 等会暂时占用麦克风，录音会中断（watchOS 不允许 App 录通话内容）。结束后 Phemo 会自动恢复；如果系统不允许恢复，手表会轻震并发通知，点一下即可继续。")}
@@ -367,9 +367,9 @@ ${qa("续航怎么样？", "Phemo 只在有人说话时编码和存储，并分�
 ${qa("不在 iPhone 旁边或没网时会丢吗？", "不会立刻丢。录音片段先保存在手表上，手表能联网时直接存进你的 iCloud，iPhone 不必在身边；之后由 iPhone 从 iCloud 取回并转成文字。手表存储有限，长时间离线时请留意。")}
 ${qa("数据存在哪里？", "全部存在你自己的设备和 iCloud（需要登录 Apple 账户并打开 iCloud 云盘）。Phemo 没有处理你数据的服务器。详见<a href=\"/privacy\">隐私政策</a>。")}
 ${qa("能识别哪些语言？", "转写用的是 iPhone 上 Apple 的语音识别，支持普通话、英文等 Apple 提供的语言，跟随你的系统语言。")}
-${qa("要点和待办什么时候出现？", "iPhone 上开着 Phemo 时，说完一段稍等片刻就能看到原话；没开时，系统在后台唤醒它或你下次打开时补上。内置要点和待办仅由支持并启用 Apple 智能的 iPhone 生成：打开 Phemo 时会更新，也会在后台不定时更新。未启用 Apple 智能时，以及在中国区版本中，你可连接自己的 agent 读取 Markdown 并总结；agent 的结果由它提供。")}
+${qa("要点和待办什么时候出现？", "iPhone 上开着 Phemo 时，说完一段稍等片刻就能看到原话；没开时，系统在后台唤醒它或你下次打开时补上。内置要点和待办仅由支持并启用 Apple 智能的 iPhone 生成：打开 Phemo 时会更新，也会在后台不定时更新。未启用 Apple 智能时，以及在中国区版本中，你可以让自己的 agent 读取 Markdown 并总结；agent 的结果由它提供。")}
 ${qa("怎样删除我的数据？", "在 iPhone 的 Phemo 中打开「设置 → 删除全部数据」，会删除你 iCloud 里的全部 Phemo 数据，无法恢复。我们这边没有你的数据。")}
-${qa("怎样让我的 agent 读取 Phemo？", `见 <a href="/agents">连接你的 agent</a>。`)}
+${qa("怎样让我的 agent 读取 Phemo？", `见 <a href="/agents"{{CONNECT}}>交给你的 agent</a>。`)}
 </div></article>`,
     };
   }
@@ -379,7 +379,7 @@ ${qa("怎样让我的 agent 读取 Phemo？", `见 <a href="/agents">连接你�
     body: `<article class="doc"><div class="narrow">
 <h1>Help &amp; Support</h1><p class="updated">Can't find an answer? Email <a href="mailto:support@phemo.app">support@phemo.app</a> with your watch model, watchOS version and roughly when the problem happened.</p>
 <h2>Frequently asked</h2>
-${qa("Which devices are supported?", "An Apple Watch on watchOS 26 or later, paired with an iPhone on iOS 27 or later. Built-in highlights and to-dos need a supported iPhone with Apple Intelligence enabled and are unavailable in the China storefront. Otherwise, connect your agent to read and summarise the Markdown.")}
+${qa("Which devices are supported?", "An Apple Watch on watchOS 26 or later, paired with an iPhone on iOS 27 or later. Built-in highlights and to-dos need a supported iPhone with Apple Intelligence enabled and are unavailable in the China storefront. Otherwise, have your agent read and summarise the Markdown.")}
 ${qa("What's the fastest way to start?", "Touch and hold your watch face → Edit → Complications, and add Phemo. Then one tap on Phemo opens it and starts recording; lower your wrist.")}
 ${qa("Can I go back to my watch face while recording?", "Yes. Press the Digital Crown or lower your wrist; recording continues in the background and the microphone indicator shows at the top.")}
 ${qa("What happens when a call comes in?", "Calls, Siri and similar take the microphone and recording pauses (watchOS never lets apps record calls). Phemo resumes afterwards; if the system won't allow it, the watch taps your wrist and shows a notification — one tap continues.")}
@@ -387,9 +387,9 @@ ${qa("How is battery life?", "Phemo only encodes and stores audio while someone 
 ${qa("What if my iPhone or the internet is away?", "Chunks are kept on the watch until it can reach the internet through the iPhone, Wi-Fi or cellular; they are saved straight to your iCloud, with no need for the iPhone to be near, and your iPhone later fetches them from iCloud and transcribes them. Watch storage is limited, so keep an eye on long offline periods.")}
 ${qa("Where is my data stored?", "Only on your devices and in your own iCloud (sign in to your Apple Account and turn on iCloud Drive). Phemo has no server that handles your data. See the <a href=\"/en/privacy\">Privacy Policy</a>.")}
 ${qa("Which languages are recognised?", "Transcription uses Apple's speech recognition on your iPhone, so it covers the languages Apple supports, including Mandarin Chinese and English, following your system language.")}
-${qa("When do highlights and to-dos appear?", "With Phemo open on your iPhone, what was said shows up shortly after you pause; otherwise it catches up when iOS wakes Phemo in the background or when you open it. Built-in highlights and to-dos use only Apple Intelligence on a supported iPhone with it enabled: they update when you open Phemo and from time to time in the background. Without Apple Intelligence, and in the China storefront, connect your agent to read and summarise the Markdown; those results come from the agent.")}
+${qa("When do highlights and to-dos appear?", "With Phemo open on your iPhone, what was said shows up shortly after you pause; otherwise it catches up when iOS wakes Phemo in the background or when you open it. Built-in highlights and to-dos use only Apple Intelligence on a supported iPhone with it enabled: they update when you open Phemo and from time to time in the background. Without Apple Intelligence, and in the China storefront, have your agent read and summarise the Markdown; those results come from the agent.")}
 ${qa("How do I delete my data?", "In Phemo on your iPhone, open Settings → Delete all data. It deletes all Phemo data in your iCloud and cannot be undone. We hold none of your data.")}
-${qa("How do I let my agent read Phemo?", `See <a href="/en/agents">Connect your agent</a>.`)}
+${qa("How do I let my agent read Phemo?", `See <a href="/en/agents"{{CONNECT}}>Use with your agent</a>.`)}
 </div></article>`,
   };
 }
@@ -426,15 +426,15 @@ function agents(lang: Lang): PageText {
   const tools = `<div class="tablewrap"><table><tr><th>${zh ? "工具" : "Tool"}</th><th>${zh ? "作用" : "What it does"}</th></tr>${TOOLS.map(([n, z, e]) => `<tr><td><span class="inline">${n}</span></td><td>${zh ? z : e}</td></tr>`).join("")}</table></div>`;
   const T = zh
     ? {
-        title: "连接你的 agent · Phemo", description: "把 Trae、Qoder、CodeBuddy、WorkBuddy 等 agent 连上你在 iCloud 云盘里的 Phemo 笔记。",
-        h1: "连接你的 agent", lead: "Phemo 把每天的转写写成你 iCloud 云盘里的 Markdown 文件；支持并启用 Apple 智能的 iPhone 还可生成要点和待办，中国区版本不提供。没有 Apple 智能时，你连接的 agent 也能直接读原话、总结并完成工作。数据不经过我们，只有你连接的 agent 能读。",
+        title: "交给你的 agent · Phemo", description: "一句话交给 WorkBuddy、Trae、Qoder、Claude Code、Codex 等 agent：它自己装好 Phemo 的 skill，读你 iCloud 云盘里的笔记，把事办完。",
+        h1: "交给你的 agent", lead: "Phemo 把每天的转写写成你 iCloud 云盘里的 Markdown 文件；支持并启用 Apple 智能的 iPhone 还可生成要点和待办，中国区版本不提供。没有 Apple 智能时，你的 agent 也能直接读原话、总结并完成工作。数据不经过我们，只有你自己用的 agent 能读。",
         h2a: "你的文件", find: "iPhone 上的 Phemo 会把内容同步到 <strong>iCloud 云盘 › Phemo</strong>。在登录了同一 Apple 账户的 Mac 上，它的位置是：",
         tree: "每天一个文件，按年月分文件夹，另有一份全部未完成待办：", sample: "每个日期文件长这样（未启用 Apple 智能时，以及在中国区版本中，总结和待办可能为空；agent 可根据原话生成）：",
         h2c: "agent 能用的工具", note: "只读：agent 不能修改或删除你的内容。想停止读取，在 agent 里移除 phemo 即可。",
       }
     : {
-        title: "Connect your agent · Phemo", description: "Connect Claude Code, Codex, Cursor, WorkBuddy, Trae and other agents to your Phemo notes in iCloud Drive in one step.",
-        h1: "Connect your agent", lead: "Phemo writes each day's transcript as Markdown in your iCloud Drive. Supported iPhones with Apple Intelligence enabled can also generate highlights and to-dos; these are unavailable in the China storefront. Without Apple Intelligence, your agent can read the transcript, summarise it and do the work. Nothing goes through us, and only agents you connect can read them.",
+        title: "Use with your agent · Phemo", description: "One prompt for Claude Code, Codex, Cursor, WorkBuddy, Trae and other agents: it installs the Phemo skill by itself, reads your notes in iCloud Drive and does the task.",
+        h1: "Use with your agent", lead: "Phemo writes each day's transcript as Markdown in your iCloud Drive. Supported iPhones with Apple Intelligence enabled can also generate highlights and to-dos; these are unavailable in the China storefront. Without Apple Intelligence, your agent can read the transcript, summarise it and do the work. Nothing goes through us, and only the agents you use can read them.",
         h2a: "Your files", find: "Phemo on your iPhone keeps them in sync at <strong>iCloud Drive › Phemo</strong>. On a Mac signed in to the same Apple Account they are at:",
         tree: "One file per day in year/month folders, plus all open to-dos:", sample: "A day file looks like this (without Apple Intelligence, and in the China storefront, summaries and to-dos may be empty; your agent can generate them from the transcript):",
         h2c: "Tools your agent gets", note: "Read-only: agents can't change or delete your content. Remove phemo from the agent to stop it.",

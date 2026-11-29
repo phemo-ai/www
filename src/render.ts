@@ -1,5 +1,6 @@
 /** Renders the site to static files: zh at /, en at /en/, plus robots.txt and sitemap.xml. */
 import { readFileSync } from "node:fs";
+import { connectDialog } from "./agents";
 import { type Lang, PAGES, type PageId } from "./content";
 import { SITE_CSS } from "./style";
 import { WORDMARK } from "./wordmark";
@@ -17,23 +18,26 @@ function markSvg(publicDir: string) {
   return `<svg viewBox="0 0 120 120" aria-hidden="true">${still.replace(/fill="#[0-9A-Fa-f]{6}"/, 'fill="currentColor"')}</svg>`;
 }
 
+/** Links to /agents open the agent prompt dialog instead (site-client/main.mjs), except on /agents itself, which shows the same thing. */
+const opensConnect = (current: PageId) => (current === "agents" ? "" : " data-connect-open");
+
 function nav(lang: Lang, current: PageId, mark: string) {
   const zh = lang === "zh";
   const link = (id: PageId, label: string, cls = "") =>
-    `<a${cls ? ` class="${cls}"` : ""} href="${href(lang, id)}"${id === current ? ' aria-current="page"' : ""}>${label}</a>`;
+    `<a${cls ? ` class="${cls}"` : ""} href="${href(lang, id)}"${id === current ? ' aria-current="page"' : ""}${id === "agents" ? opensConnect(current) : ""}>${label}</a>`;
   const other: Lang = zh ? "en" : "zh";
   // /lang/<lang> remembers the choice in a cookie (worker/index.ts), then goes to the same page in that language.
   const switchTo = `/lang/${other}?next=${encodeURIComponent(href(other, current))}`;
   return `<header class="top"><div class="wrap">
 <a class="brand" href="${href(lang, "home")}" aria-label="Phemo">${mark}${WORDMARK}</a>
-<nav class="nav">${link("agents", zh ? "连接你的 agent" : "Connect your agent", "opt")}${link("changelog", zh ? "更新日志" : "What's new", "opt")}${link("privacy", zh ? "隐私" : "Privacy", "opt")}${link("support", zh ? "帮助" : "Help")}<a class="lang" href="${switchTo}" hreflang="${other === "zh" ? "zh-Hans" : "en"}" lang="${other === "zh" ? "zh-Hans" : "en"}">${zh ? "English" : "中文"}</a></nav>
+<nav class="nav">${link("agents", zh ? "交给你的 agent" : "Use with your agent", "opt")}${link("changelog", zh ? "更新日志" : "What's new", "opt")}${link("privacy", zh ? "隐私" : "Privacy", "opt")}${link("support", zh ? "帮助" : "Help")}<a class="lang" href="${switchTo}" hreflang="${other === "zh" ? "zh-Hans" : "en"}" lang="${other === "zh" ? "zh-Hans" : "en"}">${zh ? "English" : "中文"}</a></nav>
 </div></header>`;
 }
 
-function footer(lang: Lang) {
+function footer(lang: Lang, current: PageId) {
   const zh = lang === "zh";
   return `<footer><div class="wrap"><span>© 2026 Phemo</span>
-<nav><a href="${href(lang, "agents")}">${zh ? "连接你的 agent" : "Connect your agent"}</a><a href="${href(lang, "changelog")}">${zh ? "更新日志" : "What's new"}</a><a href="${href(lang, "privacy")}">${zh ? "隐私政策" : "Privacy"}</a><a href="${href(lang, "terms")}">${zh ? "使用条款" : "Terms"}</a><a href="${href(lang, "support")}">${zh ? "帮助与支持" : "Support"}</a><a href="mailto:support@phemo.app">support@phemo.app</a></nav>
+<nav><a href="${href(lang, "agents")}"${opensConnect(current)}>${zh ? "交给你的 agent" : "Use with your agent"}</a><a href="${href(lang, "changelog")}">${zh ? "更新日志" : "What's new"}</a><a href="${href(lang, "privacy")}">${zh ? "隐私政策" : "Privacy"}</a><a href="${href(lang, "terms")}">${zh ? "使用条款" : "Terms"}</a><a href="${href(lang, "support")}">${zh ? "帮助与支持" : "Support"}</a><a href="mailto:support@phemo.app">support@phemo.app</a></nav>
 <p class="legal">${zh ? "Apple、Apple Watch、iPhone、iCloud 和 Mac 是 Apple Inc. 在美国和其他国家/地区注册的商标。App Store 是 Apple Inc. 的服务商标。" : "Apple, Apple Watch, iPhone, iCloud and Mac are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc."}</p>
 <p class="legal">${zh ? "各 agent 的名称与标志属于其各自所有者。无隶属或背书关系。" : "Agent names and marks belong to their owners. No affiliation or endorsement."}</p>
 </div></footer>`;
@@ -42,7 +46,7 @@ function footer(lang: Lang) {
 export function renderPage(origin: string, id: PageId, lang: Lang, mark: string): string {
   const page = PAGES[id](lang);
   const url = origin + href(lang, id);
-  const body = page.body.replaceAll("{{BASE}}", esc(origin));
+  const body = page.body.replaceAll("{{BASE}}", esc(origin)).replaceAll("{{CONNECT}}", opensConnect(id));
   return `<!doctype html>
 <html lang="${lang === "zh" ? "zh-Hans" : "en"}" class="no-js"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -70,7 +74,8 @@ export function renderPage(origin: string, id: PageId, lang: Lang, mark: string)
 </head><body class="${id === "home" ? "home" : "page"}">
 ${nav(lang, id, mark)}
 <main>${body}</main>
-${footer(lang)}
+${footer(lang, id)}
+${id === "agents" ? "" : connectDialog(lang, href(lang, "agents"))}
 </body></html>`;
 }
 

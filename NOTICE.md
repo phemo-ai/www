@@ -46,9 +46,10 @@ At the owner's explicit request, the hero restores the separate crown and crownl
 from 2235e6a. Only the separate crown and screen feedback animate. This crown edit is a conscious
 exception to the unmodified-device marketing rule above, not a claim of Apple approval.
 
-## Agent marks — sources refreshed 2026-11-28
+## Agent marks — sources refreshed 2026-11-28, list shortened 2026-11-29
 
-All 22 listed agents now have a local mark, as explicitly requested by the site owner. This supersedes
+Every agent connects with the same sentence, so the site names ten mainstream agents by their marks and no
+longer lists the others (their files were removed). The ten have a local mark, as explicitly requested by the site owner. This supersedes
 the previous conservative name-only display. It does not grant trademark permission or change the
 published restrictions identified in the earlier review. Marks identify compatibility only; no affiliation,
 endorsement or partnership is claimed. Marks are shown in each owner's official colours, unmodified apart
@@ -61,35 +62,22 @@ favicons or app symbols, saved under `public/agent-marks/`. Date: **2026-11-28**
 | Agent | Local file | Artwork source |
 | --- | --- | --- |
 | Claude Code | claude.svg | lobe-icons `claude-color`; brand https://claude.ai |
-| Claude Desktop | claude.svg | lobe-icons `claude-color`; brand https://claude.ai |
 | Codex | codex.svg | lobe-icons `codex-color`; https://openai.com/codex/ |
 | Cursor | cursor.svg | favicon https://cursor.com/favicon.svg (brand https://cursor.com/brand) |
-| VS Code · GitHub Copilot | vscode.svg | lobe-icons `copilot-color`; https://primer.style/foundations/icons/copilot-24 |
-| Windsurf | windsurf.svg | favicon https://windsurf.com/favicon.svg (brand https://windsurf.com/brand) |
+| GitHub Copilot | vscode.svg | lobe-icons `copilot-color`; https://primer.style/foundations/icons/copilot-24 |
 | Gemini CLI | gemini-cli.svg | lobe-icons `geminicli-color`; https://gemini.google.com |
-| Zed | zed.svg | brand kit `logo_96.svg` fill #000; https://github.com/zed-industries/zed/blob/ccc939124fa2f366b3029926447fd0a0c46a85c7/assets/icons/logo_96.svg |
-| Cline | cline.png | app icon https://github.com/cline/cline/blob/main/assets/icons/icon.png |
-| Kiro | kiro.svg | lobe-icons `kiro-color`; favicon https://kiro.dev/icon.svg |
-| Goose | goose.svg | official repo https://raw.githubusercontent.com/aaif-goose/goose/main/documentation/static/img/goose.svg |
-| LM Studio | lm-studio.svg | brand kit https://lmstudio.ai/assets/marketing/brand/download/logos/lm-studio-icon-color.svg |
-| JetBrains AI Assistant | jetbrains.svg | brand kit https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.svg |
 | WorkBuddy | workbuddy.svg | lobe-icons `workbuddy-color`; https://www.codebuddy.cn/work/ |
-| CodeBuddy | codebuddy.svg | lobe-icons `codebuddy-color`; https://www.codebuddy.cn |
 | Trae | trae.svg | lobe-icons `trae-color`; https://www.trae.ai |
-| Qoder · 通义灵码 | qoder.svg | lobe-icons `qoder-color`; https://qoder.com |
+| Qoder | qoder.svg | lobe-icons `qoder-color`; https://qoder.com |
 | Kimi Code | kimi-code.svg | lobe-icons `kimi-color`; https://moonshotai.github.io/Branding-Guide |
 | Qwen Code | qwen-code.svg | lobe-icons `qwen-color`; https://qwen.ai |
-| iFlow CLI | iflow.png | favicon https://cli.iflow.cn/img/favicon.ico (PNG, 2026-11-28) |
-| Cherry Studio | cherry-studio.svg | lobe-icons `cherrystudio-color`; https://www.cherry-ai.com |
-| 文心快码 Comate | comate.svg | lobe-icons `baidu-color` (Baidu vendor mark); https://comate.baidu.com |
 
 Previously identified restrictions remain relevant: Anthropic requires permission
 (https://www.anthropic.com/legal/trademark-guidelines), GitHub restricts Copilot icon usage
 (https://brand.github.com/foundations/logo), Google requires brand approval
 (https://about.google/brand-resource-center/brand-terms/), Tencent reserves brand rights
-(https://www.codebuddy.ai/document/enterprise-agreement), Qwen prohibits unauthorized mark publication
-(https://qwen.ai/termsservice), and Baidu prohibits unauthorized use
-(https://abc.baidu.com/duty/copyright.html). Public artwork availability is not a trademark license.
+(https://www.codebuddy.ai/document/enterprise-agreement), and Qwen prohibits unauthorized mark publication
+(https://qwen.ai/termsservice). Public artwork availability is not a trademark license.
 No vendor was contacted in this task. The owner's requested display overrides the earlier site policy,
 not these owners' legal terms.
 

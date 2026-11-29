@@ -165,7 +165,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 .doc li::marker{color:var(--mute)}
 .tablewrap{overflow-x:auto;margin:18px 0}
 .doc table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.65}
-.doc th{text-align:left;font-weight:400;color:var(--mute);font-size:12.5px;letter-spacing:.04em;padding:10px 14px 10px 0;border-bottom:1px solid var(--ink2)}
+.doc th{text-align:left;font-weight:400;color:var(--mute);font-size:14px;letter-spacing:.04em;padding:10px 14px 10px 0;border-bottom:1px solid var(--ink2)}
 .doc td{vertical-align:top;padding:13px 14px 13px 0;border-bottom:1px solid var(--line);color:var(--ink2)}
 .doc td:first-child{color:var(--ink);white-space:nowrap}
 @media (max-width:640px){
@@ -176,8 +176,8 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
   .doc td:first-child{font-weight:500;white-space:normal}
 }
 .doc td .inline{white-space:nowrap;word-break:normal}
-.inline{font-family:var(--mono);font-size:.86em;background:#E8E3DB;border-radius:5px;padding:2px 6px;color:var(--ink);word-break:normal;overflow-wrap:anywhere}
-.code{font-family:var(--mono);font-size:13.5px;line-height:1.7;background:#1B2B2C;color:#E9E4DC;border-radius:10px;padding:16px 18px;margin:12px 0;white-space:pre-wrap;word-break:break-all}
+.inline{font-family:var(--mono);font-size:max(14px,.86em);background:#E8E3DB;border-radius:5px;padding:2px 6px;color:var(--ink);word-break:normal;overflow-wrap:anywhere}
+.code{font-family:var(--mono);font-size:14px;line-height:1.7;background:#1B2B2C;color:#E9E4DC;border-radius:10px;padding:16px 18px;margin:12px 0;white-space:pre-wrap;word-break:break-all}
 .note{margin:22px 0;padding:4px 0 4px 18px;border-left:2px solid var(--ink);color:var(--ink2);font-size:15.5px;line-height:1.8}
 details{border-bottom:1px solid var(--line)}
 details:first-of-type{border-top:1px solid var(--line)}
@@ -233,39 +233,58 @@ details p{padding:0 0 20px}
 .rel ul{margin:0;padding-left:1.15em}
 .rel li{margin:5px 0}
 
-/* Agents directory */
+/* The agent prompt: one sentence for every agent and every task, in a dialog on every page and inline on /agents. */
+.copy{flex:none;border:1px solid #4A5856;background:transparent;color:#E9E4DC;border-radius:7px;padding:3px 9px;font:inherit;font-size:14px;cursor:pointer}
+.copy.done{background:#E9E4DC;color:#1B2B2C}
+html:has(.connect-dlg[open]){overflow:hidden}
+.connect-dlg{width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;border:0;border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 30px 90px rgba(27,43,44,.3);overflow:auto;overscroll-behavior:contain}
+.connect-dlg::backdrop{background:rgba(27,43,44,.45)}
+.connect-dlg[open]{animation:cn-in .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes cn-in{from{opacity:0;transform:translateY(10px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){.connect-dlg[open]{animation:none}}
+.cn-box{display:flex;flex-direction:column;gap:14px;padding:22px 24px 20px}
+.cn-box p,.connect-one p{margin:0}
+.cn-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cn-head h2{min-width:0;margin:0;font-size:22px;font-weight:400;line-height:1.3}
+.cn-close{appearance:none;display:grid;place-items:center;width:36px;height:36px;margin-right:-8px;border:0;border-radius:50%;background:transparent;color:var(--ink2);cursor:pointer}
+.cn-close:hover{background:rgba(27,43,44,.08)}
+.cn-close svg{width:17px;height:17px}
+.cn-lead{font-size:15px;line-height:1.6;color:var(--ink2)}
+.cn-prompt{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);border-radius:16px;padding:14px 12px 14px 16px}
+.cn-prompt p{flex:1;min-width:0;font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}
+.cn-prompt .copy{min-width:72px;min-height:40px;padding:8px 16px;border-color:var(--paper);border-radius:999px;background:var(--paper);color:var(--ink);font-weight:500}
+.cn-prompt .copy.done{background:transparent;color:var(--paper)}
+.cn-steps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.45}
+.cn-steps li{counter-increment:s;display:flex;align-items:baseline;gap:9px}
+.cn-steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--ink);color:var(--paper);font:500 11.5px/1 var(--sans);transform:translateY(-1px)}
+.pre{opacity:.64}
+.cn-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cn-chips span{font-size:14px;color:var(--ink2);margin-right:2px}
+.cn-chips button{appearance:none;font:14px/1.3 var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:34px;cursor:pointer;transition:border-color .2s}
+.cn-chips button:hover{border-color:var(--ink)}
+.cn-chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.connect-dlg .cn-prompt p{min-height:4.8em}
+.doc .cn-prompt p{color:var(--paper);font-size:15.5px;line-height:1.6}
+.cn-works{display:flex;flex-direction:column;gap:8px}
+.connect-one .cn-works{padding-top:14px;border-top:1px solid var(--line)}
+.cn-marks{display:grid;grid-template-columns:repeat(10,minmax(0,40px));gap:6px}
+.cn-works p,.cn-fine{font-size:14px;line-height:1.55;color:var(--ink2)}
+.cn-more{font-size:14.5px}
+.cn-more a{text-decoration:none;font-weight:500}
+.cn-more a:hover{text-decoration:underline}
+@media(max-width:560px){.cn-box{padding:18px 16px 16px;gap:12px}.cn-prompt{flex-direction:column;align-items:stretch;padding:14px}.cn-marks{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.cn-chips{gap:5px}.cn-chips button{padding:6px 10px}}
+/* /agents: the same block as a card, then the examples and the hand-made configuration. */
 .agents-dir{max-width:1120px;margin:8px auto 0}
 .agents-dir>h2{font-size:clamp(21px,2.1vw,26px);font-weight:400;margin:24px 0 10px}
 .agents-dir>p{max-width:760px;color:var(--ink2);font-size:15.5px;line-height:1.8}
-.agents-dir .grp{margin:34px 0 14px;font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
-.agent-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:96px;transition:box-shadow .3s,border-color .3s}
-.agent-card:target{border-color:var(--ink);box-shadow:0 0 0 3px rgba(27,43,44,.12)}
-.agent-card header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.agent-card h3{font-size:16px;font-weight:500;margin:0}
-.agent-card .form{flex:none;font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
-.agent-card .pill.go{align-self:flex-start;padding:9px 16px;font-size:13.5px}
-.agent-card .how{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink2)}
-.cmdline,.cfg{position:relative;display:flex;align-items:flex-start;gap:8px;background:#1B2B2C;color:#E9E4DC;border-radius:10px;padding:10px 10px 10px 12px}
-.cmdline code{flex:1;min-width:0;font:12.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:break-word}
-.cfg pre{flex:1;min-width:0;margin:0;font:12px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:break-word}
-.copy{flex:none;border:1px solid #4A5856;background:transparent;color:#E9E4DC;border-radius:7px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer}
-.copy.done{background:#E9E4DC;color:#1B2B2C}
-.agent-card details summary{font-size:12.5px;color:var(--mute);padding:2px 0 8px;cursor:pointer}
-.agent-card details summary::after{display:none}
-.agent-card details p{padding:0}
-.agents-dir .fine{margin-top:22px;font-size:13px;color:var(--mute)}
+.agents-dir .fine{margin-top:22px;font-size:14px;color:var(--mute)}
 .doc.wide .agents-dir{padding:0}
-/* One sentence connects every agent; the per-agent cards below are the manual route. */
-.connect-one{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 24px 20px;margin:0 0 34px}
-.doc .connect-one h2{font-size:clamp(21px,2.1vw,26px);font-weight:400;margin:0 0 6px;padding:0;border:0}
-.connect-one>p{max-width:760px;color:var(--ink2);font-size:15.5px;line-height:1.7;margin:0}
-.cmdline.big{margin:14px 0 4px;border-radius:14px;padding:14px 12px 14px 16px;align-items:center}
-.cmdline.big code{font:15px/1.6 var(--sans);white-space:normal}
-.cmdline.big .copy{font-size:14px;padding:6px 14px;border-radius:999px}
-.connect-one ol{margin:14px 0 0;padding-left:1.3em;font-size:15px;line-height:1.75;color:var(--ink)}
-.connect-one .fine{margin-top:12px;font-size:14px;color:var(--mute)}
-@media(max-width:760px){.connect-one{padding:16px 16px 14px;border-radius:18px}.cmdline.big{flex-direction:column;align-items:stretch}}
+.connect-one{display:flex;flex-direction:column;gap:14px;max-width:760px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 24px 20px;margin:0 0 34px}
+.doc .connect-one h2{font-size:clamp(21px,2.1vw,26px);font-weight:400;margin:0;padding:0;border:0}
+.doc .connect-one ol{margin:0;padding:0}
+.cfg{position:relative;display:flex;align-items:flex-start;gap:8px;max-width:760px;margin-top:12px;background:#1B2B2C;color:#E9E4DC;border-radius:12px;padding:12px 12px 12px 14px}
+.cfg pre{flex:1;min-width:0;margin:0;font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:break-word}
+@media(max-width:760px){.connect-one{padding:16px 16px 14px;border-radius:18px}}
 
 /* Fixed Apple artwork; screen-only, touch and keyboard controls. */
 .dev .bez{pointer-events:none}
@@ -279,7 +298,6 @@ details p{padding:0 0 20px}
 .tapscr{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;border-radius:22%}
 
 .amark{flex:none;color:#000}
-.agent-card h3 .amark{margin-right:10px;vertical-align:-3px}
 
 /* Outcome cards share their exact prompts with /agents. */
 .outcomes{padding:88px 0;border-top:1px solid var(--line);background:#e9e6df}
@@ -312,7 +330,8 @@ details p{padding:0 0 20px}
 .pr-preview code{font:14px var(--mono);overflow-wrap:anywhere}
 .pr-preview code span{color:var(--mute)}
 .prompt{display:flex;align-items:flex-start;gap:16px;padding-top:20px;margin-top:20px;border-top:1px solid var(--line)}
-.prompt p{min-width:0;flex:1;font-size:14px;line-height:1.8;color:var(--ink2);margin:0}
+.prompt p,.doc .prompt p{min-width:0;flex:1;font-size:14px;line-height:1.8;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.prompt .pre{opacity:1;color:var(--ink2)}
 .prompt .copy{font-size:14px;line-height:1.5;min-height:44px;min-width:60px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);background:transparent}
 .prompt .copy:hover{background:#e9e6df}
 .prompt .copy.done{background:var(--ink);color:var(--paper)}
@@ -332,7 +351,7 @@ details p{padding:0 0 20px}
 .outcome blockquote p{font-size:18px}.deliverable{padding:16px;min-height:148px}
 .prompt{gap:12px}.agent-files{gap:8px}.agent-files>span{font-size:14px;padding:8px}
 /* Page copy stays legible; the small type inside device illustrations is their UI at scale. */
-.lang,.sc-intro .pill,.scene .fine,.req-line,footer,.legal,.req div,.feat p,.feat h3,.viz small,.legend,.viz-call li b,.ui-h,.ui-sum,.ui-todo,.agent-card .form,.agent-card .how,.agent-card .pill.go,.copy,.agent-card details summary,.agents-dir .grp,.agents-dir .fine,.cmdline code,.cfg pre,.doc th,.code{font-size:14px}
+.lang,.sc-intro .pill,.scene .fine,.req-line,footer,.legal,.req div,.feat p,.feat h3,.viz small,.legend,.viz-call li b,.ui-h,.ui-sum,.ui-todo,.doc th,.code{font-size:14px}
 .feat .watch{--ww:200px}.feat .vis{min-height:330px}
 .req div{grid-template-columns:6em 1fr}
 }
@@ -390,7 +409,7 @@ details p{padding:0 0 20px}
 .slot code{flex:none;font:12px/1.2 var(--mono);color:var(--ink);background:var(--card);border-radius:5px;padding:2px 6px}
 .slot-via{flex:none;display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink2)}
 .slot-via b{font:500 12px/1 var(--mono);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
-.slot-via i{font-style:normal}
+.slot-via i{font-style:normal;display:none}
 .journey.hit-a .slot-a,.journey.hit-b .slot-b,.journey[data-stage=saving] .slot-c,.journey[data-stage=reading] .slot-c{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent)}
 
 .st{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0;margin-top:var(--zone)}
@@ -403,8 +422,8 @@ details p{padding:0 0 20px}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
 .bub-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .bub-top p{min-width:0;display:flex;flex-direction:column}
-.bub-top b{font-size:15px;font-weight:500;line-height:1.35;white-space:nowrap}
-.bub-top b span{font-variant-numeric:tabular-nums}
+.bub-top b{font-size:15px;font-weight:500;line-height:1.35}
+.bub-top b span{font-variant-numeric:tabular-nums;white-space:nowrap}
 .bub-top small{font-size:12.5px;line-height:1.35;color:var(--ink2);white-space:nowrap}
 .bub-track{position:relative;height:30px;margin:7px 0 6px}
 .bub-wave{position:absolute;inset:0}
@@ -467,14 +486,12 @@ details p{padding:0 0 20px}
 @keyframes seg-in{from{opacity:0;color:#8a8a8e}to{opacity:1}}
 @keyframes caret{50%{opacity:0}}
 .pui-tabs{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:.7em;padding:2.2em 1.3em 1.5em;background:linear-gradient(to bottom,rgba(242,242,247,0),#f2f2f7 42%)}
-.pui-tabset{flex:1;display:flex;justify-content:space-between;background:rgba(255,255,255,.92);border-radius:2em;padding:.25em;box-shadow:0 .1em .9em rgba(0,0,0,.1)}
-.pui-tabset span{flex:1;display:flex;flex-direction:column;align-items:center;gap:.05em;padding:.35em 0 .3em;border-radius:1.7em;color:#3c3c43}
-.pui-tabset span.on{background:#ededf0;color:#000}
-.pui-tabset svg{width:1.35em;height:1.35em}
-.pui-tabset i{font-style:normal;font-size:.62em;font-weight:500}
+.pui-search{flex:1;min-width:0;display:flex;align-items:center;gap:.45em;height:3.3em;padding:0 .95em;background:rgba(255,255,255,.92);border-radius:2em;box-shadow:0 .1em .9em rgba(0,0,0,.1);color:#8a8a8e}
+.pui-search svg{flex:none;width:1.3em;height:1.3em;color:#3c3c43}
+.pui-search i{min-width:0;font-style:normal;font-size:.86em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pui-tabs .pui-round{width:3.3em;height:3.3em}
 
-/* The agent: the scenarios on top, who does it, what you ask, what comes back; or how to connect it. */
+/* The agent: the scenarios on top, who does it, what you ask, what comes back; or how to hand it to yours. */
 .panel{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 14px 40px rgba(27,43,44,.06)}
 .tile{display:grid;place-items:center;aspect-ratio:1;padding:0;border-radius:26%;background:#fff;border:1px solid var(--line);overflow:hidden}
 .tile img{width:66%;height:66%}
@@ -490,9 +507,8 @@ details p{padding:0 0 20px}
 .pa-status::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
 .journey[data-stage=reading] .pa-status::before,.journey[data-stage=working] .pa-status::before{animation:pulse .6s ease-in-out infinite alternate}
 .journey:not(.s-asked) .pa-status{color:var(--mute)}
-.pa-how{flex:none;appearance:none;font:14px/1.3 var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.pa-how{flex:none;appearance:none;text-decoration:none;font:14px/1.3 var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .pa-how:hover{border-color:var(--ink)}
-.pa-how[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .pa-run{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
 .pa-ask{display:flex;align-items:flex-end;justify-content:flex-end;gap:8px}
 .pa-ask p{min-width:0;background:var(--ink);color:var(--paper);border-radius:16px 16px 4px 16px;padding:8px 13px 9px;font-size:14px;line-height:1.5;transition:background .35s,color .35s,box-shadow .35s}
@@ -500,14 +516,14 @@ details p{padding:0 0 20px}
 .journey:not(.s-asked) .pa-ask p{background:transparent;color:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .journey:not(.s-asked) .pa-ask .copy{opacity:0;pointer-events:none}
 .pa-tag{display:block;font-size:12px;opacity:.62}
-.pa-ask [data-prompt-text]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.pa-ask [data-prompt-text]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;overflow-wrap:anywhere}
 .panel .copy{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;font:14px/1.3 var(--sans);padding:6px 12px;min-height:32px;cursor:pointer}
 .panel .copy:hover{border-color:var(--ink)}
 .panel .copy.done{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.pa-trace{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.35;color:var(--ink2);white-space:nowrap;transition:opacity .35s}
+.pa-trace{display:flex;align-items:flex-start;gap:6px;font-size:14px;line-height:1.35;color:var(--ink2);transition:opacity .35s}
 .pa-trace svg{flex:none;width:18px;height:18px;color:var(--blue)}
 .pa-trace span:first-of-type{flex:none;color:var(--blue)}
-.pa-trace [data-reads]{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pa-trace [data-reads]{min-width:0}
 .journey:not(.s-asked) .pa-trace{opacity:0}
 .pa-result{position:relative;flex:1;display:flex;flex-direction:column;min-height:132px;background:var(--card);border-radius:16px;padding:12px 15px 13px}
 .pa-result-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -533,49 +549,30 @@ details p{padding:0 0 20px}
 .pa-result .result-check{width:26px;height:26px}
 .pa-result .pr-preview{gap:6px}
 .pa-result .pr-preview b{font-size:16px}
-/* How to connect: one sentence for every agent. Takes the place of the run. */
-.pa-connect{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;background:color-mix(in srgb,var(--blue) 7%,#fff);border:1px solid color-mix(in srgb,var(--blue) 22%,#fff);border-radius:16px;padding:12px 14px 12px}
-.pa-connect[hidden]{display:none}
-.no-js .pa-connect[hidden]{display:flex}
-.panel.connecting .pa-run{display:none}
-.pc-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.pc-top b{min-width:0;font-size:15px;font-weight:500;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-close{flex:none;appearance:none;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--ink2);cursor:pointer}
-.pc-close:hover{background:rgba(27,43,44,.08)}
-.pc-close svg{width:15px;height:15px}
-.no-js .pc-close{display:none}
-.pc-prompt{display:flex;align-items:flex-end;gap:8px}
-.pc-prompt p{flex:1;min-width:0;background:var(--ink);color:var(--paper);border-radius:14px;padding:9px 13px 10px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.pc-steps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:14px;line-height:1.4;color:var(--ink)}
-.pc-steps li{counter-increment:s;display:flex;align-items:baseline;gap:8px}
-.pc-steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--blue);color:#fff;font:500 11px/1 var(--sans);transform:translateY(-1px)}
-.pc-fine{margin-top:auto;font-size:13px;line-height:1.45;color:var(--ink2)}
-.pc-fine a{color:var(--ink);white-space:nowrap}
-.pa-wall p{font-size:13.5px;line-height:1.4;color:var(--ink2);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa-wall p{font-size:14px;line-height:1.4;color:var(--ink2);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wall{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
 .wall .tile{width:100%;cursor:pointer;transition:transform .15s,border-color .2s,box-shadow .2s}
 .wall .tile:hover{transform:translateY(-2px);border-color:var(--ink2)}
 .wall .tile[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
 
 /* Short screens (laptops): a lower header and tighter chrome leave the height to the devices. */
-@media (max-height:880px) and (min-width:1200px){
+@media (max-height:920px) and (min-width:1200px){
 .home .top .wrap{height:56px}.home main{padding-top:56px}
 .journey{--reserve:380px;padding-top:6px;padding-bottom:16px}
 .j-head{margin-bottom:10px}.j-head h1{font-size:clamp(26px,2.7vw,38px)}.j-sub{margin-top:3px;font-size:15px}
 .stage{--zone:36px}
 .band-head{padding:7px 4px 6px}
-.slot{padding:7px 11px;margin-bottom:10px}
+.slot{padding:7px 9px;margin-bottom:10px;gap:8px}.slot-ico{width:26px;height:26px}
 .st-hint{display:none}
-.panel{gap:8px;padding:12px}
+.panel{gap:7px;padding:10px 12px}
 .pa-tag,.pa-wall p{display:none}
-.pa-ask [data-prompt-text]{-webkit-line-clamp:2}
+.pa-ask [data-prompt-text]{-webkit-line-clamp:6}
 .pa-run{gap:8px}
 .pa-result{min-height:112px;padding:10px 14px 11px}
 .pa-result-body{gap:7px;padding-top:7px}
 .pa-skel{top:46px;left:14px;right:14px}
 .pa-result .file-chip{padding:3px 10px 3px 4px}
 .pa-cases button{height:28px}
-.pc-steps{font-size:13.5px;gap:3px}
 }
 @media (max-height:720px) and (min-width:1200px){
 .journey{--reserve:318px;padding-bottom:8px}
@@ -586,6 +583,7 @@ details p{padding:0 0 20px}
 }
 /* Narrow: iCloud's audio and text stores over the watch and the phone; the Markdown folder and the agent below. */
 @media (max-width:1199px){
+.slot-via i{display:inline}
 .journey{--ph:440px;max-width:720px}
 .j-head{flex-direction:column;align-items:flex-start;gap:12px}
 .j-cta{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:0}
@@ -599,7 +597,7 @@ details p{padding:0 0 20px}
 .pa-result{min-height:120px}
 .wall{grid-template-columns:repeat(10,minmax(0,48px));justify-content:space-between}
 .home .pa-result h2{white-space:normal}
-.pa-ask [data-prompt-text]{-webkit-line-clamp:4}
+.pa-ask [data-prompt-text]{-webkit-line-clamp:6}
 }
 @media (max-width:760px){
 .home .top .wrap{height:52px}.home main{padding-top:52px}
@@ -638,6 +636,7 @@ details p{padding:0 0 20px}
 .pa-how{padding:4px 10px}
 .pa-tag{display:none}
 .pa-ask p{padding:7px 11px 8px;line-height:1.4}
+.pa-ask [data-prompt-text]{-webkit-line-clamp:9}
 .pa-result{padding:10px 12px}
 .pa-result-body{min-height:84px;padding-top:8px;gap:6px}
 .pa-skel{left:12px;right:12px;top:44px;gap:9px}

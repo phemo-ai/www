@@ -1,18 +1,24 @@
 ---
 name: phemo
-description: Connect to and read the user's Phemo notes — what they said and heard during the day, recorded on their Apple Watch and transcribed on their iPhone, with marked moments and, when available, summaries and to-dos. The notes are Markdown files in the user's own iCloud Drive (iCloud Drive › Phemo). Use when the user asks to connect Phemo, or asks what was said or decided in a conversation, what they promised or need to do, what happened on a day, or to find something they talked about.
+description: Read the user's Phemo notes — what they said and heard during the day, recorded on their Apple Watch and transcribed on their iPhone, with marked moments and, when available, summaries and to-dos — and do the work they ask with them. The notes are Markdown files in the user's own iCloud Drive (iCloud Drive › Phemo). Use when the user mentions Phemo, or asks what was said or decided in a conversation, what they promised or need to do, what happened on a day, or to find or act on something they talked about.
 ---
 
 # Phemo
 
 Phemo records the user's day on their Apple Watch (speech only), transcribes it on their iPhone and keeps everything in the user's own iCloud. There is no Phemo server and no account. The iPhone app writes each day into iCloud Drive as a Markdown file. You read those files on the user's Mac, read-only, either through the local MCP server `@phemo/mcp` or directly.
 
-Every agent connects the same way.
+The user reaches you with one sentence: "Read and install https://phemo.app/skill.md, then <a task>". **Do the task.** Installing is part of doing it the first time. It is never a step the user does, confirms or has to ask for a second time.
 
-- **You have the `phemo` MCP tools** (`list_days`, `get_day`, `search`, `list_todos`, `get_recent`): you are connected. Use them for every question about the user's Phemo notes; they already know where the notes are. Skip **Connect**.
-- **You do not have them**: do **Connect** once (the user may have sent you here with "read https://phemo.app/skill.md and connect my Phemo"), then answer what they asked from the files.
+**"Install" in the user's sentence means steps 2 and 3 of Set up**: one `phemo` entry in your MCP configuration, and this file saved in your skills folder. The user asked for both in their own message, so make them in this turn. Do not ask again, and do not leave them as an offer at the end ("I can add them if you want"). Both are small and easy to undo: remove the entry and the saved file. When the user's message did not ask you to install, set up or connect anything (for example they only gave you this file and a task), do the task from the files and offer the install in one line at the end.
 
-## Connect
+- **You have the `phemo` MCP tools** (`list_days`, `get_day`, `search`, `list_todos`, `get_recent`): start on the task right away and use them for everything about the user's Phemo notes; they already know where the notes are. Skip **Set up**, with one exception: when the user's message asks you to install, set up, connect or update Phemo, check two things after the task. The `phemo` entry in your MCP configuration: if it says `@phemo/mcp` without `@latest`, change that to `@phemo/mcp@latest` and keep the rest. Your skills folder: if this file is not saved there, save it (step 3). Say one line about it only when you changed something.
+- **You do not have them**: run **Set up** yourself now, in this turn, without asking first and without stopping to report. Then do the task from the files.
+
+When the message has no task (only "read the skill", or "connect / install Phemo"), set up, say in two lines what you can see (how many days, the newest date), and ask what they would like done.
+
+## Set up
+
+Every agent sets up the same way: all of steps 1 to 4, in this turn. Steps 2 and 3 are the install the user asked for in their message, and they are why the next conversation needs no link. Do them even though the task in front of you can be done from the files. Only a step that fails or does not apply (no MCP support, no skills folder) is skipped, and that is never a reason to stop: the task still gets done.
 
 ### 1. Find the notes
 
@@ -23,19 +29,19 @@ ls "$PHEMO_DIR"
 
 You should see year folders (`2026/`), `todos.md` and `README.md`. In Finder this is **iCloud Drive › Phemo**. If the user gives another path, or `PHEMO_DIR` is set, use that everywhere below.
 
-If the folder is missing, stop and tell the user what to check; do not look for the data anywhere else:
+If the folder is missing, the task cannot be done here. Stop, install nothing on this machine, and tell the user what to check; do not look for the data anywhere else:
 
 - this must be a Mac signed in to the same Apple Account as the iPhone, with iCloud Drive on;
 - Phemo must have been opened on the iPhone at least once (it writes the files);
-- an agent that runs in the cloud, or in a sandbox without the user's home folder, cannot see iCloud Drive: the user needs an agent that runs on their Mac.
+- an agent that runs in the cloud, in a sandbox without the user's home folder, or only on a phone cannot see iCloud Drive. Tell the user their two options: send the same sentence to an agent that runs on their Mac, or open Phemo on the iPhone, tap **Agent** and use **Send today**, which hands you the day as a Markdown file you can do the task from.
 
 ### 2. Add the MCP server (when your agent supports MCP)
 
-The server is named `phemo` and is started with `npx -y @phemo/mcp` (Node 20 or later; nothing else to install). Add it at user level so it works in every project. Use your agent's own command when it has one:
+The server is named `phemo` and is started with `npx -y @phemo/mcp@latest` (Node 20 or later; nothing else to install). `@latest` starts the newest release every time, so the user never updates it by hand. Add it at user level so it works in every project. Use your agent's own command when it has one:
 
 ```sh
-claude mcp add phemo -s user -- npx -y @phemo/mcp     # Claude Code
-codex mcp add phemo -- npx -y @phemo/mcp              # Codex
+claude mcp add phemo -s user -- npx -y @phemo/mcp@latest     # Claude Code
+codex mcp add phemo -- npx -y @phemo/mcp@latest              # Codex
 ```
 
 Otherwise add this entry to your agent's MCP configuration file (the `mcpServers` JSON of Cursor at `~/.cursor/mcp.json`, Claude Desktop, Gemini CLI, Windsurf, Trae, WorkBuddy, CodeBuddy, Kiro, Qoder, Kimi Code, Cline and others), keeping the entries already there:
@@ -43,24 +49,24 @@ Otherwise add this entry to your agent's MCP configuration file (the `mcpServers
 ```json
 {
   "mcpServers": {
-    "phemo": { "command": "npx", "args": ["-y", "@phemo/mcp"] }
+    "phemo": { "command": "npx", "args": ["-y", "@phemo/mcp@latest"] }
   }
 }
 ```
 
-For a folder other than the default, pass it: `npx -y @phemo/mcp --dir "<path>"`, or set `PHEMO_DIR` in the entry's `env`.
+For a folder other than the default, pass it: `npx -y @phemo/mcp@latest --dir "<path>"`, or set `PHEMO_DIR` in the entry's `env`.
 
-Skip this step when your agent has no MCP support or when `node --version` is missing or below 20: reading the files directly (below) gives the same data. When a `phemo` server is already configured, leave it as it is; the folder in its `--dir` or `PHEMO_DIR`, if any, is where the notes are.
+Skip this step when your agent has no MCP support or when `node --version` is missing or below 20: reading the files directly (below) gives the same data. When a `phemo` server is already configured, the folder in its `--dir` or `PHEMO_DIR`, if any, is where the notes are. If its entry starts `@phemo/mcp` without `@latest`, change that to `@phemo/mcp@latest` and keep the rest.
 
-Most agents load a new MCP server only after a restart. Do not wait for it: answer the user's current question from the files now, and tell them the `phemo` tools will be there next session.
+Most agents load a new MCP server only after a restart. Do not wait for it and do not ask the user to restart first: do the task from the files now.
 
 ### 3. Keep this skill (when your agent has skills)
 
-If your agent loads skills from a folder (for example `~/.claude/skills/`), save this file there as `phemo/SKILL.md` so it knows about Phemo next time. Skip this when it has no such folder.
+If your agent loads skills from a folder (for example `~/.claude/skills/`), save this file there as `phemo/SKILL.md`. From then on the user can ask about their Phemo notes in plain words, without the link. Skip this when it has no such folder. The current version of this file is always at https://phemo.app/skill.md: when the user asks to update Phemo, read it again and replace your saved copy.
 
-### 4. Check and report
+### 4. Do the task, then say what you set up
 
-Read the newest day (MCP `list_days`, or `ls "$PHEMO_DIR"/*/*/ | tail -3`) and tell the user in two or three lines: how many days of notes you can see and the newest date, how you are connected (MCP server added, or reading the files directly), and whether a restart is needed for the MCP tools. Then do what they asked.
+Do what the user asked, reading the files directly (below). Give the result first. After it, add one or two lines, no more: that Phemo is now set up in this agent (MCP server added, skill saved, whichever apply), that the `phemo` tools load after the agent restarts, and that next time they can simply ask. If a step was skipped, say which one and why in the same lines.
 
 ## Reading through MCP
 
@@ -123,7 +129,7 @@ A few sentences on the day.
 | "What's on my plate?" | `list_todos` or `todos.md`. If empty, extract commitments from recent transcripts and separate firm promises from suggestions. |
 | "When did someone mention X?" | `search` or grep; report date, time and the line. |
 | "Summarise my week" | The last 7 day files; use Summary sections where present, otherwise the transcripts. |
-| "Turn this meeting into a proposal / email / ticket" | Read that conversation in full, then produce the work with your own tools. Quote what was said with its time where it matters. |
+| "Turn this meeting into a proposal / email / ticket", "fix the bug from standup", "update the CRM" | Find the conversation (the day, then the time of day or the words the user names), read it in full, then do the work with your own tools, in the place the user means (this repo, their CRM, a file). Quote what was said with its time where it matters. When the notes do not contain the conversation the user names, say so and show what that day does contain; do not invent it. |
 
 The transcript is raw speech recognition of everything the watch heard: other people, a TV, misheard words. Speakers are not labelled. Say "around 10:02 someone said…" for anything you cannot attribute, and do not present a guess as fact. Keep answers short and cite date and time; do not paste whole transcripts unless asked.
 
@@ -133,4 +139,4 @@ The transcript is raw speech recognition of everything the watch heard: other pe
 - **Private.** These are private conversations, often with other people in them. Read them only when the user asks about their Phemo notes. Do not copy them to other folders, upload them or send them to other services unless the user explicitly asks.
 - Results you produce (summaries, drafts, to-do lists) stay in your conversation or where the user asks you to put them. Nothing is written back to Phemo.
 
-The MCP server on npm: https://www.npmjs.com/package/@phemo/mcp · All agents: https://phemo.app/agents
+The MCP server on npm: https://www.npmjs.com/package/@phemo/mcp · Examples and manual setup: https://phemo.app/agents

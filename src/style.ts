@@ -30,24 +30,16 @@ p{margin:0}
 .nav a{text-decoration:none;color:var(--ink2)}
 .nav a:hover,.nav a[aria-current]{color:var(--ink)}
 .lang{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;letter-spacing:.02em}
-@media (max-width:640px){.nav .opt{display:none}}
-
 /* buttons */
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border-radius:999px;padding:11px 20px;font-size:14px;text-decoration:none;letter-spacing:.01em}
 .pill svg{width:15px;height:15px}
 .pill.soft{background:transparent;color:var(--ink);border:1px solid var(--line)}
 a.pill:hover{opacity:.88}
 
-/* home: hero */
+/* home */
 .home main{padding-top:68px}
 .nb{white-space:nowrap}
-.hero{padding:clamp(36px,6vw,84px) 0 clamp(48px,6vw,84px)}
-.hero-grid{display:grid;grid-template-columns:1fr auto;gap:clamp(28px,5vw,80px);align-items:center}
-.hero h1{font-size:clamp(34px,4.2vw,58px);line-height:1.14}
-:lang(zh-Hans) .hero h1{line-height:1.28}
-.hero .sub{margin-top:22px;max-width:30em;font-size:clamp(16px,1.35vw,19px);line-height:1.75;color:var(--ink2)}
-.actions{margin-top:30px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.req-line{margin-top:16px;font-size:13.5px;color:var(--mute)}
+#features,#privacy,#faq{scroll-margin-top:76px}
 
 /* Apple product bezels, used as is; the screen sits in the bezel's transparent screen area */
 .dev{position:relative;margin:0;flex:none}
@@ -61,18 +53,13 @@ a.pill:hover{opacity:.88}
 .watch .scrwrap{left:12.8571%;top:21.8182%;width:74.2857%;height:56.3636%;background:#000}
 .watch .scrwrap .scr{position:static}
 .watch .scrwrap img{width:100%;height:100%}
-.wmark{position:absolute;left:50%;top:33.87%;width:34.6%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);color:#F1EEE9}
-/* Both products at the same physical scale: watch width = 0.5853 × phone width (460 vs 326 ppi screens). */
-.duo{--pw:290px;--ww:calc(var(--pw) * .5853);display:flex;align-items:flex-end;gap:clamp(16px,2.4vw,34px)}
-@media (max-width:900px){.hero-grid{grid-template-columns:1fr}.duo{justify-content:center}}
-.hero-grid>*{min-width:0}
-/* Phones: the watch would fall below Apple's 200 px minimum next to the phone, so the hero shows the phone alone (the watch is in the first feature). */
-@media (max-width:600px){.hero h1 br{display:none}.duo{--pw:min(64vw,250px)}.duo .watch{display:none}}
 
 /* features */
 .features,.more{padding:clamp(56px,7vw,100px) 0;border-top:1px solid var(--line)}
-.home h2{font-size:clamp(26px,2.6vw,36px);line-height:1.2;margin-bottom:clamp(24px,3vw,40px)}
-/* Four cards to a row on a desktop; the two that show the iPhone take two columns each, words beside the picture. */
+.features h2,.more h2{font-size:clamp(26px,2.6vw,36px);line-height:1.2;margin-bottom:clamp(24px,3vw,40px)}
+/* Two groups, the watch and the iPhone, four cards to a row on a desktop. */
+.fgroup{margin:0 0 14px;font-size:12.5px;letter-spacing:.09em;color:var(--mute)}
+.fgrid+.fgroup{margin-top:clamp(36px,4vw,60px)}
 .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,1.6vw,28px)}
 .feat{min-width:0;background:var(--card);border-radius:22px;padding:18px 18px 24px;display:flex;flex-direction:column}
 .feat .vis{min-width:0;min-height:300px;flex:1;display:grid;place-items:center;margin-bottom:18px;border-radius:14px}
@@ -82,13 +69,18 @@ a.pill:hover{opacity:.88}
 .feat .watch{--ww:200px}
 @media (min-width:1200px){
 .fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.feat.wide{grid-column:span 2;flex-direction:row-reverse;align-items:center;gap:clamp(18px,2.4vw,44px);padding:18px 18px 18px clamp(24px,2.4vw,44px)}
-.feat.wide .vis{flex:1 1 0;min-height:264px;margin:0}
-.feat.wide .ftxt{flex:1 1 0;min-width:0;padding:0}
-.feat.wide .ftxt h3{font-size:clamp(20px,1.5vw,26px);line-height:1.35}
-.feat.wide .ftxt p{margin-top:10px;font-size:clamp(14.5px,1vw,16px)}
 }
 @media (max-width:640px){.fgrid{grid-template-columns:1fr}.feat .vis{min-height:220px;padding:8px 0}}
+/* The app's own pages, in the phone they run on. On a phone they sit side by side and are swiped through. */
+.shot{margin:0;align-items:center;padding-top:clamp(22px,2vw,32px)}
+.shot .iphone{width:min(100%,300px);margin-bottom:22px}
+.shot .scr{border-radius:13%/6.2%;background:#f2f2f7}
+.shot .ftxt{align-self:stretch}
+@media (max-width:640px){
+.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--pad) * -1);padding:0 var(--pad) 8px;scroll-padding:0 var(--pad);scrollbar-width:none}
+.shots::-webkit-scrollbar{display:none}
+.shot{flex:0 0 82%;scroll-snap-align:start}
+}
 
 .viz{width:100%;padding:6px 8px;font-size:13px;color:var(--ink2)}
 .viz small{display:block;font-size:12px;color:var(--mute)}
@@ -121,31 +113,20 @@ a.pill:hover{opacity:.88}
 .viz-call .w{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .viz-call .gap{fill:#D6D1C8}
 
-
-.viz-todos .ui{background:#fff;border-radius:18px;padding:14px 16px;max-width:330px;margin:0 auto;box-shadow:0 1px 0 rgba(0,0,0,.03)}
-.ui-h{font-size:11.5px;font-weight:500;color:var(--mute);margin:2px 0 6px}
-.ui-sum{font-size:13.5px;line-height:1.6;color:var(--ink);padding-bottom:10px;border-bottom:1px solid #ECE8E1;margin-bottom:8px}
-.ui-todo{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:13.5px;color:var(--ink);line-height:1.45}
-.ui-todo+.ui-todo{border-top:1px solid #ECE8E1}
-.ui-todo i{flex:none;width:16px;height:16px;border:1.4px solid #A8ABA6;border-radius:50%;margin-top:1px}
-
-.ui-more{color:var(--mute);white-space:nowrap}
-.ui-all{margin-top:6px;padding-top:9px;border-top:1px solid #ECE8E1;font-size:14px;color:var(--ink2)}
-.viz-play .ui{background:#fff;border-radius:18px;padding:14px 16px 12px;max-width:330px;margin:0 auto;box-shadow:0 1px 0 rgba(0,0,0,.03)}
-.ui-para{font-size:14px;line-height:1.55;padding:7px 0;color:var(--ink)}
-.ui-para time{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.ui-para.quiet{color:var(--mute)}
-.ui-para.on time{color:var(--ink)}
-.ui-para.on{color:var(--mute)}
-.ui-para.on b{font-weight:400;color:var(--ink)}
-.ui-para .spk{display:inline-flex;width:14px;height:14px}
-.ui-para .spk svg{width:100%;height:100%}
-.ui-player{display:flex;align-items:center;gap:10px;margin-top:6px;background:var(--card);border-radius:999px;padding:6px 14px 6px 6px}
-.ui-player .pp{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--paper)}
-.ui-player .pp svg{width:14px;height:14px}
-.ui-player .bar{flex:1;height:3px;border-radius:2px;background:#DDD8CF;overflow:hidden}
-.ui-player .bar i{display:block;width:38%;height:100%;background:var(--ink)}
-.ui-player small{flex:none;margin:0;font:12px var(--mono);color:var(--ink2)}
+/* Privacy: one card on the page; the full policy and the terms open over it. */
+.privacy{padding:0 0 clamp(56px,7vw,100px)}
+.pcard{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(26px,3.4vw,52px)}
+.pcard h2{font-size:clamp(26px,2.6vw,36px);line-height:1.2;margin-bottom:clamp(20px,2.4vw,34px)}
+.pgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.4vw,40px)}
+.pgrid li{border-top:1px solid rgba(241,238,233,.26);padding-top:16px}
+.pgrid h3{font-size:18px;font-weight:400;line-height:1.4;letter-spacing:0}
+.pgrid p{margin-top:6px;font-size:14.5px;line-height:1.7;color:rgba(241,238,233,.74)}
+.pmore{margin-top:clamp(22px,2.6vw,36px);display:flex;flex-wrap:wrap;gap:10px 12px}
+.pmore a{display:inline-flex;align-items:center;min-height:40px;border:1px solid rgba(241,238,233,.42);border-radius:999px;padding:7px 18px;font-size:14px;text-decoration:none;transition:background .2s,color .2s}
+.pmore a:hover{background:var(--paper);color:var(--ink)}
+.pcard :focus-visible{outline-color:var(--paper)}
+@media (max-width:1100px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.pgrid{grid-template-columns:1fr}.pcard{border-radius:22px}}
 
 .more-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(28px,6vw,96px)}
 .req{margin:0;border-top:1px solid var(--line)}
@@ -154,32 +135,47 @@ a.pill:hover{opacity:.88}
 .faq details p{color:var(--ink2);font-size:15px;line-height:1.8}
 .faq summary{font-size:16px;padding:14px 34px 14px 0}
 @media (max-width:760px){.more-grid{grid-template-columns:1fr}}
+.ask{margin-top:22px;font-size:15px;color:var(--ink2)}
 .legal{flex-basis:100%;font-size:11.5px;color:var(--faint)}
 
-/* footer */
-footer{padding:34px 0 46px;font-size:13px;color:var(--mute);background:#E9E4DC}
+/* footer: the version and its notes, the policy and the terms (dialogs), the address to write to */
+footer{padding:34px 0 46px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
-footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+footer nav,.version{display:flex;flex-wrap:wrap;gap:8px 22px}
 footer a{text-decoration:none}footer a:hover{color:var(--ink)}
-.doc~footer,.page footer{background:transparent;border-top:1px solid var(--line)}
-.home footer{background:transparent;border-top:1px solid var(--line)}
+.version a{color:var(--ink2);text-decoration:underline;text-decoration-color:var(--faint)}
 
-/* documents: privacy, terms, support, agents */
-.doc{padding:clamp(130px,14vw,190px) var(--pad) clamp(80px,10vw,140px)}
-.narrow{max-width:700px;margin:0 auto}
-.doc h1{font-size:clamp(36px,5vw,60px);line-height:1.15}
-.doc .updated{margin:18px 0 44px;color:var(--mute);font-size:15px;line-height:1.75}
-.doc h2{font-size:clamp(21px,2.1vw,26px);font-weight:400;margin:56px 0 16px;padding-top:26px;border-top:1px solid var(--line)}
-.doc p,.doc li{font-size:16.5px;line-height:1.85;color:var(--ink2)}
-.doc p+p{margin-top:14px}
+/* Dialogs: the policy, the terms and what's new open over the page. Without JavaScript the link shows the same
+   text in place at the end of the page. */
+html:has(.dlg[open]){overflow:hidden}
+.dlg{width:min(760px,calc(100vw - 24px));max-height:min(880px,calc(100dvh - 24px));margin:auto;padding:0;border:0;border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 30px 90px rgba(27,43,44,.3);overflow:auto;overscroll-behavior:contain}
+.dlg::backdrop{background:rgba(27,43,44,.45)}
+.dlg[open]{animation:dlg-in .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes dlg-in{from{opacity:0;transform:translateY(10px) scale(.985)}}
+.no-js .dlg:target{display:block;position:static;width:auto;max-width:860px;max-height:none;margin:0 auto 60px;box-shadow:none;border:1px solid var(--line);scroll-margin-top:84px}
+.no-js .dlg-close{display:none}
+.dlg-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 13px 26px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.dlg-head h2{min-width:0;font-size:20px;font-weight:500;line-height:1.3;letter-spacing:0}
+.dlg-head form{display:flex;margin:0}
+.dlg-close{appearance:none;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--ink2);cursor:pointer}
+.dlg-close:hover{background:rgba(27,43,44,.08)}
+.dlg-close svg{width:17px;height:17px}
+.dlg-body{padding:18px 26px 30px}
+@media (max-width:560px){.dlg{border-radius:20px}.dlg-head{padding-left:18px}.dlg-body{padding:14px 18px 24px}}
+
+/* documents in a dialog: the policy, the terms, the release notes */
+.doc .updated{margin:0 0 20px;color:var(--mute);font-size:14px;line-height:1.7}
+.doc h2{font-size:18px;font-weight:500;letter-spacing:0;margin:30px 0 10px}
+.doc p,.doc li{font-size:15px;line-height:1.8;color:var(--ink2)}
+.doc p+p{margin-top:12px}
 .doc strong{font-weight:500;color:var(--ink)}
-.doc ul,.doc ol{padding-left:1.3em;margin:12px 0}
-.doc li{margin:8px 0}
+.doc ul,.doc ol{padding-left:1.3em;margin:10px 0}
+.doc li{margin:6px 0}
 .doc li::marker{color:var(--mute)}
-.tablewrap{overflow-x:auto;margin:18px 0}
-.doc table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.65}
-.doc th{text-align:left;font-weight:400;color:var(--mute);font-size:14px;letter-spacing:.04em;padding:10px 14px 10px 0;border-bottom:1px solid var(--ink2)}
-.doc td{vertical-align:top;padding:13px 14px 13px 0;border-bottom:1px solid var(--line);color:var(--ink2)}
+.tablewrap{overflow-x:auto;margin:14px 0}
+.doc table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.65}
+.doc th{text-align:left;font-weight:400;color:var(--mute);font-size:14px;letter-spacing:.04em;padding:8px 14px 8px 0;border-bottom:1px solid var(--ink2)}
+.doc td{vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);color:var(--ink2)}
 .doc td:first-child{color:var(--ink);white-space:nowrap}
 @media (max-width:640px){
   .doc table,.doc tbody,.doc tr,.doc td{display:block;width:100%}
@@ -190,8 +186,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 }
 .doc td .inline{white-space:nowrap;word-break:normal}
 .inline{font-family:var(--mono);font-size:max(14px,.86em);background:#E8E3DB;border-radius:5px;padding:2px 6px;color:var(--ink);word-break:normal;overflow-wrap:anywhere}
-.code{font-family:var(--mono);font-size:14px;line-height:1.7;background:#1B2B2C;color:#E9E4DC;border-radius:10px;padding:16px 18px;margin:12px 0;white-space:pre-wrap;word-break:break-all}
-.note{margin:22px 0;padding:4px 0 4px 18px;border-left:2px solid var(--ink);color:var(--ink2);font-size:15.5px;line-height:1.8}
 details{border-bottom:1px solid var(--line)}
 details:first-of-type{border-top:1px solid var(--line)}
 summary{cursor:pointer;list-style:none;padding:18px 34px 18px 0;font-size:17px;position:relative}
@@ -235,68 +229,13 @@ details p{padding:0 0 20px}
 .live[data-state=face] .wapp{transform:scale(.18);opacity:0}
 .live[data-state=face] .wface{opacity:1;transform:none}
 
-/* Changelog */
-.releases{margin-top:8px}
-.rel{padding:26px 0 22px;border-top:1px solid var(--line)}
-.rel header{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+/* Release notes */
+.rel{padding:18px 0 12px;border-top:1px solid var(--line)}
+.rel header{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
 .rel .tag{font-size:12.5px;border:1px solid var(--ink);border-radius:999px;padding:2px 10px;color:var(--ink)}
-.rel.next .tag{border-style:dashed;border-color:var(--faint);color:var(--ink2)}
 .rel time{font-size:14px;color:var(--mute)}
 .rel ul{margin:0;padding-left:1.15em}
-.rel li{margin:5px 0}
-
-/* The agent prompt: one sentence for every agent and every task, in a dialog on every page and inline on /agents. */
-.copy{flex:none;border:1px solid #4A5856;background:transparent;color:#E9E4DC;border-radius:7px;padding:3px 9px;font:inherit;font-size:14px;cursor:pointer}
-.copy.done{background:#E9E4DC;color:#1B2B2C}
-html:has(.connect-dlg[open]){overflow:hidden}
-.connect-dlg{width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;border:0;border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 30px 90px rgba(27,43,44,.3);overflow:auto;overscroll-behavior:contain}
-.connect-dlg::backdrop{background:rgba(27,43,44,.45)}
-.connect-dlg[open]{animation:cn-in .22s cubic-bezier(.2,.8,.3,1)}
-@keyframes cn-in{from{opacity:0;transform:translateY(10px) scale(.985)}}
-@media (prefers-reduced-motion:reduce){.connect-dlg[open]{animation:none}}
-.cn-box{display:flex;flex-direction:column;gap:14px;padding:22px 24px 20px}
-.cn-box p,.connect-one p{margin:0}
-.cn-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.cn-head h2{min-width:0;margin:0;font-size:22px;font-weight:400;line-height:1.3}
-.cn-close{appearance:none;display:grid;place-items:center;width:36px;height:36px;margin-right:-8px;border:0;border-radius:50%;background:transparent;color:var(--ink2);cursor:pointer}
-.cn-close:hover{background:rgba(27,43,44,.08)}
-.cn-close svg{width:17px;height:17px}
-.cn-lead{font-size:15px;line-height:1.6;color:var(--ink2)}
-.cn-prompt{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);border-radius:16px;padding:14px 12px 14px 16px}
-.cn-prompt p{flex:1;min-width:0;font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}
-.cn-prompt .copy{min-width:72px;min-height:40px;padding:8px 16px;border-color:var(--paper);border-radius:999px;background:var(--paper);color:var(--ink);font-weight:500}
-.cn-prompt .copy.done{background:transparent;color:var(--paper)}
-.cn-steps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.45}
-.cn-steps li{counter-increment:s;display:flex;align-items:baseline;gap:9px}
-.cn-steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--ink);color:var(--paper);font:500 11.5px/1 var(--sans);transform:translateY(-1px)}
-.pre{opacity:.64}
-.cn-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.cn-chips span{font-size:14px;color:var(--ink2);margin-right:2px}
-.cn-chips button{appearance:none;font:14px/1.3 var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:34px;cursor:pointer;transition:border-color .2s}
-.cn-chips button:hover{border-color:var(--ink)}
-.cn-chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.connect-dlg .cn-prompt p{min-height:4.8em}
-.doc .cn-prompt p{color:var(--paper);font-size:15.5px;line-height:1.6}
-.cn-works{display:flex;flex-direction:column;gap:8px}
-.connect-one .cn-works{padding-top:14px;border-top:1px solid var(--line)}
-.cn-marks{display:grid;grid-template-columns:repeat(10,minmax(0,40px));gap:6px}
-.cn-works p,.cn-fine{font-size:14px;line-height:1.55;color:var(--ink2)}
-.cn-more{font-size:14.5px}
-.cn-more a{text-decoration:none;font-weight:500}
-.cn-more a:hover{text-decoration:underline}
-@media(max-width:560px){.cn-box{padding:18px 16px 16px;gap:12px}.cn-prompt{flex-direction:column;align-items:stretch;padding:14px}.cn-marks{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.cn-chips{gap:5px}.cn-chips button{padding:6px 10px}}
-/* /agents: the same block as a card, then the examples and the hand-made configuration. */
-.agents-dir{max-width:1120px;margin:8px auto 0}
-.agents-dir>h2{font-size:clamp(21px,2.1vw,26px);font-weight:400;margin:24px 0 10px}
-.agents-dir>p{max-width:760px;color:var(--ink2);font-size:15.5px;line-height:1.8}
-.agents-dir .fine{margin-top:22px;font-size:14px;color:var(--mute)}
-.doc.wide .agents-dir{padding:0}
-.connect-one{display:flex;flex-direction:column;gap:14px;max-width:760px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 24px 20px;margin:0 0 34px}
-.doc .connect-one h2{font-size:clamp(21px,2.1vw,26px);font-weight:400;margin:0;padding:0;border:0}
-.doc .connect-one ol{margin:0;padding:0}
-.cfg{position:relative;display:flex;align-items:flex-start;gap:8px;max-width:760px;margin-top:12px;background:#1B2B2C;color:#E9E4DC;border-radius:12px;padding:12px 12px 12px 14px}
-.cfg pre{flex:1;min-width:0;margin:0;font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:break-word}
-@media(max-width:760px){.connect-one{padding:16px 16px 14px;border-radius:18px}}
+.rel li{margin:4px 0}
 
 /* Fixed Apple artwork; screen-only, touch and keyboard controls. */
 .dev .bez{pointer-events:none}
@@ -310,57 +249,18 @@ html:has(.connect-dlg[open]){overflow:hidden}
 .tapscr{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;border-radius:22%}
 
 .amark{flex:none;color:#000}
-
-/* Outcome cards share their exact prompts with /agents. */
-.outcomes{padding:88px 0;border-top:1px solid var(--line);background:#e9e6df}
-.outcomes-head{max-width:760px;margin-bottom:40px}
-.eyebrow{font-size:14px;color:var(--ink2);margin-bottom:12px}
-.home .outcomes h2,.outcomes h2{font-size:clamp(32px,3.5vw,48px);line-height:1.2;margin:0 0 20px}
-.outcomes-head>p:not(.eyebrow){font-size:17px;line-height:1.7;color:var(--ink2)}
-.outcomes-head .outcomes-tools{margin-top:18px;font-size:14px!important}
-.outcomes-head small{display:block;font-size:14px;color:var(--ink2);margin-top:10px}
-.outcome-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.outcome{min-width:0;display:flex;flex-direction:column;background:var(--card);border:1px solid #fff9;border-radius:24px;padding:28px}
-.outcome header{display:flex;align-items:baseline;gap:14px}
-.case-number{font:14px var(--mono);color:var(--ink2)}
-.outcome h3{font-size:22px;font-weight:400;line-height:1.4;letter-spacing:-.02em}
-.outcome blockquote{margin:24px 0 18px;padding:0 0 0 16px;border-left:2px solid #bcb9b1}
-.outcome time{display:block;font:14px var(--mono);color:var(--ink2);margin-bottom:6px}
-.outcome blockquote p{font-size:19px;line-height:1.6}
-.outcome .agent-action{font-size:15px;line-height:1.8;color:var(--ink2);margin-bottom:20px}
-.deliverable{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fff;min-height:154px;margin-top:auto;display:flex;flex-direction:column;justify-content:center;gap:16px}
-.prompt{display:flex;align-items:flex-start;gap:16px;padding-top:20px;margin-top:20px;border-top:1px solid var(--line)}
-.prompt p,.doc .prompt p{min-width:0;flex:1;font-size:14px;line-height:1.8;color:var(--ink);margin:0;overflow-wrap:anywhere}
-.prompt .pre{opacity:1;color:var(--ink2)}
-.prompt .copy{font-size:14px;line-height:1.5;min-height:44px;min-width:60px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);background:transparent}
-.prompt .copy:hover{background:#e9e6df}
-.prompt .copy.done{background:var(--ink);color:var(--paper)}
-.outcomes>.wrap>.pill{margin-top:32px}
-.outcomes.compact{padding:0 0 48px;background:none;border:0}
-.doc .outcomes h2{border:0;padding:0;margin:0 0 16px}
-.compact .outcomes-head{margin-bottom:24px}
-.compact .outcome{padding:20px;border:1px solid var(--line);border-radius:16px}
-.compact .outcome h3{font-size:18px}
-.compact .outcome p{font-size:14px}
-.compact .outcome header{justify-content:flex-start}
-.compact .prompt{margin-top:auto;padding-top:16px;border:0}
-.compact .outcomes-tools,.compact .outcomes-head small{display:none}
 @media(max-width:760px){
-.outcomes{padding:56px 0}.outcome-grid{grid-template-columns:1fr;gap:18px}
-.outcomes-head{margin-bottom:28px}.outcome{padding:22px}.outcome h3{font-size:21px}
-.outcome blockquote p{font-size:18px}.deliverable{padding:16px;min-height:148px}
-.prompt{gap:12px}.agent-files{gap:8px}.agent-files>span{font-size:14px;padding:8px}
 /* Page copy stays legible; the small type inside device illustrations is their UI at scale. */
-.lang,.sc-intro .pill,.scene .fine,.req-line,footer,.legal,.req div,.feat p,.feat h3,.viz small,.legend,.viz-call li b,.ui-h,.ui-sum,.ui-todo,.doc th,.code{font-size:14px}
+.lang,footer,.legal,.req div,.feat p,.viz small,.legend,.viz-call li b,.doc th{font-size:14px}
 .feat .watch{--ww:200px}.feat .vis{min-height:330px}
 .req div{grid-template-columns:6em 1fr}
 }
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
-/* Home hero: one figure drawn after the code. Your iCloud spans the top with its three stores (audio backup, synced
-   text, the Markdown folder); under it the Apple Watch (sound), the iPhone (text) and the agent. Rails are measured
-   by site-client/main.mjs: amber = audio, sage = text, blue = Markdown and the agent's read-only access.
+/* Home hero: one figure drawn after the code. Your iCloud spans the top with its two stores (the audio; the text,
+   which is also the Markdown folder); under it the Apple Watch (sound), the iPhone (text) and the agent. Rails are
+   measured by site-client/main.mjs: amber = audio, sage = text, dotted blue = the agent's read-only access.
    Device sizes follow the viewport height (--ph is the phone's height) so the figure fits the first screen. */
 .vendor-mark{display:inline-block;object-fit:contain;vertical-align:middle}
 .journey{--reserve:432px;--ph:min(clamp(400px,calc(100vh - var(--reserve)),600px),40vw);--pw:calc(var(--ph) * .489);--ww:calc(var(--pw) * .8);--sage:#4f7462;--sage2:#a9bbaf;--tint:#e4ece5;--audio:#d97a00;--blue:#2f7fe6;--band:#e7eff7;--band-line:#d3e1ef;max-width:calc(var(--page) + var(--pad) * 2);margin:0 auto;padding:14px var(--pad) 30px}
@@ -369,27 +269,28 @@ html:has(.connect-dlg[open]){overflow:hidden}
 .j-head h1{font-size:clamp(30px,3.2vw,46px);line-height:1.15;letter-spacing:-.03em}
 :lang(zh-Hans) .j-head h1{letter-spacing:.01em}
 .j-head h1 span{display:inline-block;white-space:pre}
-.j-sub{margin-top:6px;max-width:46em;font-size:16px;line-height:1.6;color:var(--ink2)}
+.j-sub{margin-top:8px;font-size:16px;line-height:1.5;letter-spacing:.01em;color:var(--ink2)}
 .j-cta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-bottom:4px}
 .j-cta small{font-size:14px;color:var(--ink2);white-space:nowrap}
 .j-cta .pill{padding:9px 18px;white-space:nowrap}
 
-.stage{--gap:clamp(52px,5.6vw,104px);--zone:42px;position:relative;display:grid;grid-template-columns:calc(var(--ww) + clamp(100px,9vw,170px)) var(--pw) minmax(0,1fr);grid-template-areas:"head head head" "a b c" "watch phone agent";column-gap:var(--gap)}
+.stage{--gap:clamp(52px,5.6vw,104px);--zone:42px;position:relative;display:grid;grid-template-columns:calc(var(--ww) + clamp(100px,9vw,170px)) var(--pw) minmax(0,1fr);grid-template-areas:"head head head" "a bc bc" "watch phone agent";column-gap:var(--gap)}
 .band-bg{grid-area:1/1/3/-1;margin:0 -14px;border-radius:22px;background:var(--band);border:1px solid var(--band-line)}
 .rails{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
 .rail{fill:none;stroke-width:1.5;stroke-linecap:round;opacity:.38}
 .rail-on{fill:none;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s ease}
 .rail-on.is-on{stroke-dashoffset:0}
-.r0,.r1{stroke:var(--audio);--c:var(--audio)}.r2{stroke:var(--sage);--c:var(--sage)}.r3,.r4{stroke:var(--blue);--c:var(--blue)}
-.rail.r4{stroke-dasharray:2 5}
+.r0,.r1{stroke:var(--audio);--c:var(--audio)}.r2{stroke:var(--sage);--c:var(--sage)}.r3{stroke:var(--blue);--c:var(--blue)}
+.rail.r3{stroke-dasharray:2 5}
 .rails circle{stroke:#fff;stroke-width:1.5}
 .rail-tags{position:absolute;inset:0;z-index:1;pointer-events:none}
 .rail-tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;font-size:12.5px;line-height:1;color:var(--ink2);white-space:nowrap;stroke:none;visibility:hidden}
 .rail-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
-.no-js .rail-tags,.no-js .rails,.no-js .simulate,.no-js .copy{display:none}
+.rail-tag i{font-style:normal;margin-left:-5px;white-space:pre}
+.no-js .rail-tags,.no-js .rails,.no-js .simulate,.no-js .copy,.no-js .st-hint{display:none}
 .icloud{display:block}
 
-/* Your iCloud, across the top: audio backup · synced text · the Markdown folder the agent reads. */
+/* Your iCloud, across the top: the audio, and the text with its Markdown folder, which the agent reads. */
 .band-head{grid-area:head;position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:9px 4px 8px;font-size:14px;line-height:1.3;color:var(--ink2);white-space:nowrap}
 .band-head .icloud{width:24px;flex:none}
 .band-head b{font-size:15px;font-weight:500;color:var(--ink)}
@@ -398,24 +299,25 @@ html:has(.connect-dlg[open]){overflow:hidden}
 .band-sync::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .journey[data-stage=recording] .band-sync::before,.journey[data-stage=saving] .band-sync::before{animation:pulse .6s ease-in-out infinite alternate}
 .slot{position:relative;z-index:1;min-width:0;display:flex;align-items:center;gap:10px;margin-bottom:12px;background:#fff;border:1px solid var(--band-line);border-radius:14px;padding:9px 12px;transition:border-color .3s,box-shadow .3s}
-.slot-a{grid-area:a;--c:var(--audio)}.slot-b{grid-area:b;--c:var(--sage)}.slot-c{grid-area:c;--c:var(--blue)}
+.slot-a{grid-area:a;--c:var(--audio)}.slot-bc{grid-area:bc;--c:var(--sage)}
 .slot-ico{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
 .slot-ico svg{width:18px;height:18px}
 .slot p{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .slot b{font-size:14px;font-weight:500;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot small{font-size:12.5px;line-height:1.35;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slot-c small{display:flex;align-items:center;gap:7px;white-space:nowrap;min-width:0}
-.slot-c small span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* On a desktop the text store is one line: what it holds, then where it lives. */
+.slot-bc p{flex-direction:row;align-items:center;gap:6px 14px}
+.slot-bc small{display:flex;align-items:center;gap:7px;min-width:0}
+.slot-bc small span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.slot-bc small span:first-child{flex:none;color:var(--ink);font-size:13.5px}
 .slot code{flex:none;font:12px/1.2 var(--mono);color:var(--ink);background:var(--card);border-radius:5px;padding:2px 6px}
-.slot-via{flex:none;display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink2)}
-.slot-via b{font:500 12px/1 var(--mono);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
-.slot-via i{font-style:normal;display:none}
-.journey.hit-a .slot-a,.journey.hit-b .slot-b,.journey[data-stage=saving] .slot-c,.journey[data-stage=reading] .slot-c{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent)}
+.journey.hit-a .slot-a,.journey.hit-bc .slot-bc,.journey[data-stage=saving] .slot-bc{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent)}
+.journey[data-stage=reading] .slot-bc{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}
 
 .st{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0;margin-top:var(--zone)}
 .st-watch{grid-area:watch;align-items:center;justify-content:center;padding-left:30px}
 .st-phone{grid-area:phone;align-items:center;justify-content:center}
-.st-agent{grid-area:agent;container-type:inline-size}
+.st-agent{grid-area:agent;justify-content:center;container-type:inline-size}
 
 /* Watch: what it hears is sound. The bubble is the day's audio so far, never text. */
 .bubble{position:relative;width:100%;background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px 12px 9px;margin-bottom:14px}
@@ -447,137 +349,248 @@ html:has(.connect-dlg[open]){overflow:hidden}
 .journey .watch{margin:0 auto}
 .journey .crown{left:93.93%;top:31.82%;width:6.07%;height:11.82%;min-width:0;min-height:0;z-index:3;overflow:visible}
 .journey .crown::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
-.journey .crown::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:1.5px solid var(--sage);opacity:0;pointer-events:none;animation:crown-hint 3.6s ease-out 2.4s infinite}
+/* What can be pressed says so: a ring leaves the crown, then each round button of the iPhone in turn, until used. */
+.journey .crown::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:1.5px solid var(--sage);opacity:0;pointer-events:none;animation:tap-hint 4.2s ease-out 2.4s infinite}
 .journey .crown.pressed::after{animation:none}
-@keyframes crown-hint{0%{opacity:.75;transform:scale(.5)}35%,100%{opacity:0;transform:scale(1.5)}}
+@keyframes tap-hint{0%{opacity:.8;transform:scale(.55)}30%,100%{opacity:0;transform:scale(1.5)}}
 .journey .crown picture,.journey .crown img{width:100%;height:100%;object-fit:contain}
 .simulate{display:inline-flex;align-items:center;gap:8px;margin-top:10px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font:500 15px/1.3 var(--sans);padding:11px 20px 11px 16px;min-height:44px;cursor:pointer;box-shadow:0 6px 18px rgba(27,43,44,.18);transition:transform .15s;white-space:nowrap}
 .simulate svg{width:18px;height:18px;transition:color .2s}
 .simulate:hover{transform:translateY(-1px)}
 .simulate:active{transform:scale(.97)}
 .journey[data-stage=recording] .simulate svg{color:#FF9F0A}
-.st-hint{margin-top:7px;font-size:13px;line-height:1.4;color:var(--mute);text-align:center}
+.st-hint{max-width:17em;margin-top:8px;font-size:13px;line-height:1.4;color:var(--mute);text-align:center}
 
-/* iPhone: the app's Today screen (DayView), drawn in em so it scales with the screen (1em ≈ 17 pt). */
+/* iPhone: the app in small, drawn in em so it scales with the screen (1em ≈ 17 pt). Today (DayView) is where the
+   transcript arrives; its buttons open the other pages. Everything that can be pressed is a real button. */
 .st-phone .iphone{width:var(--pw)}
 .journey .iphone .scr{border-radius:13%/6.2%;background:#f2f2f7;container-type:inline-size}
 .pui{position:relative;height:100%;display:flex;flex-direction:column;font-size:5.1cqw;line-height:1.3;color:#000;font-family:-apple-system,BlinkMacSystemFont,var(--sans)}
+:where(.pui) button{appearance:none;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:where(.pui) a{color:inherit;text-decoration:none}
+:where(.pui) p{margin:0}
+.pui :focus-visible{outline:2px solid #0a7aff;outline-offset:1px}
 .pui-status{flex:none;display:flex;justify-content:space-between;align-items:center;height:3.3em;padding:1em 2em 0 2.3em;font-weight:600}
 .pui-batt{width:1.6em;height:.75em;border-radius:.25em;background:#000}
+.pv{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.pv[hidden]{display:none}
+.pui.used .pv{animation:pv-in .22s ease-out}
+.pui.used .pv[data-pview=today]{animation-name:pv-back}
+@keyframes pv-in{from{opacity:0;transform:translateX(5%)}}
+@keyframes pv-back{from{opacity:0;transform:translateX(-5%)}}
+.pv-body{flex:1;min-height:0;overflow-y:auto;padding:0 1em 1.8em;scrollbar-width:none;overscroll-behavior:contain}
+.pv-body::-webkit-scrollbar,.pui-list::-webkit-scrollbar{display:none}
 .pui-nav{flex:none;display:flex;align-items:center;gap:.25em;padding:.45em .85em .7em}
 .pui-nav p{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
 .pui-nav b{font-size:1.05em;font-weight:600;line-height:1.2}
 .pui-nav small{max-width:100%;font-size:.63em;letter-spacing:-.01em;color:#6d6d72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.pui-round{flex:none;display:grid;place-items:center;width:2.6em;height:2.6em;border-radius:50%;background:#fff;box-shadow:0 .1em .7em rgba(0,0,0,.09);color:#000}
+.pui-gap{flex:none;width:2.6em}
+.pui-round{position:relative;flex:none;display:grid;place-items:center;width:2.6em;height:2.6em;border-radius:50%;background:#fff;box-shadow:0 .1em .7em rgba(0,0,0,.09);color:#000;transition:transform .15s,background .15s}
+.pui-round:hover{background:#ececf0}
+.pui-round:active{transform:scale(.9)}
 .pui-round svg{width:1.3em;height:1.3em}
-.pui-list{flex:1;min-height:0;overflow:hidden;padding:0 1em}
-.pui-card{background:#fff;border-radius:1.5em;padding:0 .95em}
-.pui-tabs .pui-agent svg{width:1.9em;height:1.9em;color:#000}
-.pui-label{margin:.8em .95em .5em;font-size:.86em;font-weight:600;color:#8a8a8e}
-.pui-para{padding:.75em 0 .7em}
-.pui-para+.pui-para,.pui-mark+.pui-para{padding-top:.5em}
-.pui-mark{display:flex;align-items:center;gap:.7em;padding:.35em 0 .3em;font-size:.76em;font-variant-numeric:tabular-nums;color:#000}
+.pui-round::before{content:"";position:absolute;inset:-.45em}
+.pui-round.tap::after{content:"";position:absolute;inset:-.2em;border-radius:50%;border:1.5px solid var(--sage);opacity:0;pointer-events:none;animation:tap-hint 4.2s ease-out 2.9s infinite}
+.pui-nav .tap:last-child::after{animation-delay:3.4s}
+.pui-tabs .tap::after{animation-delay:3.9s}
+.pui-tabs .pui-agent::after{animation-delay:4.4s}
+.pui.used .tap::after,.no-js .tap::after{display:none}
+.pui-label{margin:.8em .6em .5em;font-size:.86em;font-weight:600;color:#8a8a8e}
+.pui-card{background:#fff;border-radius:1.5em;padding:.35em}
+.pui-card+.pui-card{margin-top:.9em}
+/* Today: the transcript in the order it was said, newest at the bottom, where the page rests (a reversed column
+   keeps the bottom in view as text arrives and still scrolls up; a short day sits at the top). */
+.pui-list{flex:1;min-height:0;display:flex;flex-direction:column-reverse;overflow-y:auto;padding:0 1em;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 .55em);mask-image:linear-gradient(to bottom,transparent,#000 .55em)}
+.pui-flow{flex:none;margin-bottom:auto;padding-bottom:6.4em}
+.pui[data-playing] .pui-flow{padding-bottom:10.9em}
+.pui-para{display:block;width:100%;padding:.5em .6em .55em;border-radius:1.15em;transition:background .2s}
+.pui-para:hover{background:#f4f4f6}
+.pui-para.playing{background:#e9e9ee}
+.pui-para.flash{animation:para-flash 1.8s ease-out}
+@keyframes para-flash{0%,35%{background:#dfe8f6}}
+.pui-when{display:flex;align-items:center;gap:.45em;margin-bottom:.1em;font-size:.72em;color:#8a8a8e;font-variant-numeric:tabular-nums}
+.pui-when svg{width:1.2em;height:1.2em;opacity:.5;transition:opacity .2s,color .2s}
+.pui-para:hover .pui-when svg,.pui-para.playing .pui-when svg{opacity:1;color:#000}
+.pui-p{display:block;font-size:.94em;line-height:1.36}
+.pui-now .pui-p{min-height:2.72em}
+.pui-mark{display:flex;align-items:center;gap:.7em;padding:.4em .6em .05em;font-size:.76em;font-variant-numeric:tabular-nums;color:#000}
 .pui-mark svg{width:1.25em;height:1.25em}
-.pui-para time{display:block;font-size:.72em;color:#8a8a8e;font-variant-numeric:tabular-nums;margin-bottom:.1em}
-.pui-para p{font-size:.94em;line-height:1.36}
-.pui-now p{min-height:2.72em}
 .pui-para .seg-in{animation:seg-in .7s ease-out both}
 @keyframes seg-in{from{opacity:0;color:#8a8a8e}to{opacity:1}}
-@keyframes caret{50%{opacity:0}}
-.pui-tabs{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:.7em;padding:2.2em 1.3em 1.5em;background:linear-gradient(to bottom,rgba(242,242,247,0),#f2f2f7 42%)}
-.pui-search{flex:1;min-width:0;display:flex;align-items:center;gap:.45em;height:3.3em;padding:0 .95em;background:rgba(255,255,255,.92);border-radius:2em;box-shadow:0 .1em .9em rgba(0,0,0,.1);color:#8a8a8e}
+.pui-tabs{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:.7em;padding:2.2em 1.3em 1.5em;background:linear-gradient(to bottom,rgba(242,242,247,0),#f2f2f7 42%);pointer-events:none}
+.pui-tabs>*{pointer-events:auto}
+.pui-search{flex:1;min-width:0;display:flex;align-items:center;gap:.45em;height:3.3em;padding:0 .95em;background:rgba(255,255,255,.92);border-radius:2em;box-shadow:0 .1em .9em rgba(0,0,0,.1);color:#8a8a8e;transition:background .15s}
+.pui-search:hover{background:#fff;color:#3c3c43}
 .pui-search svg{flex:none;width:1.3em;height:1.3em;color:#3c3c43}
 .pui-search i{min-width:0;font-style:normal;font-size:.86em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pui-tabs .pui-round{width:3.3em;height:3.3em}
+.pui-tabs .pui-agent svg{width:1.9em;height:1.9em;color:#000}
+/* The bar that plays a paragraph (DayPlaybackBar), over the bottom bar. */
+.pui-play{position:absolute;left:1em;right:1em;bottom:6.1em;z-index:2;display:flex;align-items:center;gap:.6em;padding:.55em .6em .95em .65em;background:rgba(255,255,255,.97);border-radius:1.3em;box-shadow:0 .2em 1.2em rgba(0,0,0,.14);overflow:hidden}
+.pui-play[hidden]{display:none}
+.pui-play-btn{flex:none;display:grid;place-items:center;width:2.3em;height:2.3em;border-radius:50%;background:#000;color:#fff}
+.pui-play-btn svg{width:1.1em;height:1.1em}
+.pui-play-btn svg:last-child,.pui-play.paused .pui-play-btn svg:first-child{display:none}
+.pui-play.paused .pui-play-btn svg:last-child{display:block}
+.pui-play p{flex:1;min-width:0;display:flex;flex-direction:column}
+.pui-play p span{font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pui-play p time{font-size:.68em;color:#8a8a8e;font-variant-numeric:tabular-nums}
+.pui-play-x{flex:none;display:grid;place-items:center;width:2em;height:2em;border-radius:50%;color:#6d6d72}
+.pui-play-x:hover{background:#ececf0}
+.pui-play-x svg{width:1em;height:1em}
+.pui-prog{position:absolute;left:1.1em;right:1.1em;bottom:.42em;height:.17em;border-radius:1em;background:#e5e5ea;overflow:hidden}
+.pui-prog i{display:block;height:100%;background:#000;transform-origin:0 50%;transform:scaleX(0)}
+/* Calendar */
+.pc-month{display:flex;align-items:baseline;justify-content:space-between;gap:.6em;margin:.5em .6em .7em}
+.pc-month b{font-size:1.2em;font-weight:700}
+.pc-month small{font-size:.74em;color:#6d6d72;font-variant-numeric:tabular-nums}
+.pc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:.3em;padding:.8em .4em .9em}
+.pc-grid em{padding-bottom:.4em;font-style:normal;font-size:.66em;color:#8a8a8e;text-align:center}
+.pc-day{display:flex;flex-direction:column;align-items:center;height:3.1em;color:#c2c2c7}
+.pc-day b{display:grid;place-items:center;width:1.9em;height:1.9em;font-size:.9em;font-weight:400;line-height:1}
+.pc-day.has{color:#000}
+.pc-day.has b{font-weight:600}
+.pc-day small{font-size:.5em;color:#8a8a8e;font-variant-numeric:tabular-nums}
+.pc-today{width:100%;color:#000;border-radius:.9em}
+.pc-today:hover{background:#f4f4f6}
+.pc-today b{border-radius:50%;background:#000;color:#fff;font-weight:600}
+.pc-today i{width:.3em;height:.3em;margin-top:.25em;border-radius:50%;background:#000}
+/* To-dos */
+.pt-row{display:flex;align-items:flex-start;gap:.7em;padding:.7em .6em}
+.pt-row+.pt-row,.pe-row+.pe-row,.pg-row{border-top:1px solid #ececf0}
+.pt-check{position:relative;flex:none;display:grid;place-items:center;width:1.5em;height:1.5em;margin-top:.02em;border-radius:50%;border:1.5px solid #c2c2c7;color:transparent;transition:background .15s,border-color .15s}
+.pt-check::before{content:"";position:absolute;inset:-.6em}
+.pt-check:hover{border-color:#000}
+.pt-check svg{width:1em;height:1em}
+.pt-row.done .pt-check{background:#000;border-color:#000;color:#fff}
+.pt-row p{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.25em}
+.pt-row b{font-size:.92em;font-weight:400;line-height:1.3}
+.pt-row.done b{color:#8a8a8e;text-decoration:line-through}
+.pt-row small{display:inline-flex;align-items:center;gap:.35em;padding:.15em .65em;border-radius:1em;background:#f2f2f7;font-size:.68em;color:#6d6d72}
+.pt-row small svg{width:1.1em;height:1.1em}
+.pt-row.done small{display:none}
+/* Search */
+.ps-top{flex:none;display:flex;align-items:center;gap:.6em;padding:.45em .85em .8em}
+.ps-field{flex:1;min-width:0;display:flex;align-items:center;gap:.45em;height:2.7em;padding:0 .4em 0 .9em;background:#fff;border-radius:2em;box-shadow:0 .1em .7em rgba(0,0,0,.09)}
+.ps-field>svg{flex:none;width:1.2em;height:1.2em;color:#3c3c43}
+.ps-field span{flex:1;min-width:0;font-size:.94em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-field span.empty{color:#8a8a8e}
+.ps-field button{flex:none;display:grid;place-items:center;width:1.9em;height:1.9em;color:#bbbbc0}
+.ps-field button:hover{color:#8a8a8e}
+.ps-field button[hidden],.ps-hits[hidden],.ps-empty[hidden],.pg-pre[hidden],.pg-clip[hidden]{display:none}
+.ps-field button svg{width:1.3em;height:1.3em}
+.ps-group{padding:.7em .6em .15em;font-size:.76em;font-weight:600;color:#8a8a8e}
+.ps-hit{display:flex;flex-direction:column;gap:.1em;width:100%;padding:.5em .6em .55em;border-radius:1.15em}
+.ps-hit:hover{background:#f4f4f6}
+.ps-hit time{font-size:.7em;color:#8a8a8e;font-variant-numeric:tabular-nums}
+.ps-hit span{font-size:.9em;line-height:1.36}
+.ps-hit b{font-weight:700}
+.ps-todo{flex-direction:row;align-items:flex-start;gap:.6em}
+.ps-todo i{flex:none;width:1.3em;height:1.3em;border-radius:50%;border:1.5px solid #c2c2c7}
+.ps-empty{display:flex;flex-direction:column;align-items:center;gap:1em;padding:3em .6em;font-size:.86em;line-height:1.45;color:#8a8a8e;text-align:center}
+.ps-empty button{padding:.5em 1.1em;border-radius:2em;background:#fff;box-shadow:0 .1em .7em rgba(0,0,0,.09);color:#000}
+/* Agent (AgentsView): where the agent runs, and the tasks to copy */
+.pg-card{padding-top:.5em}
+.pg-seg{display:grid;grid-template-columns:1fr 1fr;gap:.15em;margin:0 .25em;padding:.15em;border-radius:.8em;background:#ececf0}
+.pg-seg button{padding:.42em .2em;border-radius:.65em;font-size:.8em;text-align:center;white-space:nowrap}
+.pg-seg button[aria-pressed=true]{background:#fff;box-shadow:0 .05em .3em rgba(0,0,0,.16);font-weight:600}
+.pg-intro{padding:.7em .6em .65em;font-size:.74em;line-height:1.42;color:#6d6d72}
+.pg-row{padding:.65em .6em .7em}
+.pg-title{display:flex;align-items:center;justify-content:space-between;gap:.6em}
+.pg-title b{min-width:0;font-size:.88em;font-weight:600;line-height:1.3}
+.pg-copy{position:relative;flex:none;padding:.3em .95em;border-radius:2em;background:#ececf0;font-size:.78em;font-weight:600;transition:background .15s,color .15s}
+.pg-copy::before{content:"";position:absolute;inset:-.5em -.2em}
+.pg-copy:hover{background:#dedee3}
+.pg-copy.done{background:#000;color:#fff}
+.pg-task{margin-top:.3em;font-size:.8em;line-height:1.42;color:#3c3c43;overflow-wrap:anywhere}
+.pg-pre{color:#1a5fc4}
+.pg-clip{display:flex;align-items:center;gap:.35em;margin-top:.35em;font-size:.7em;color:#8a8a8e}
+.pg-clip svg{width:1.15em;height:1.15em}
+.pg-foot{padding:.7em .6em 0;font-size:.68em;line-height:1.42;color:#8a8a8e}
+.pg-foot+.pui-card{margin-top:.9em}
+/* Settings */
+.pe-row{display:flex;align-items:center;gap:.6em;width:100%;padding:.7em .6em;font-size:.9em}
+.pe-row span{flex:1;min-width:0}
+.pe-row em{flex:none;font-style:normal;color:#8a8a8e}
+.pe-row svg{flex:none;width:1em;height:1em;color:#bbbbc0}
+a.pe-row:hover,button.pe-row:hover{background:#f4f4f6;border-radius:1.15em}
 
-/* The agent: the one sentence to send, the outcomes that swap its task, the agents it works with and three notes.
-   The page's only place for the prompt, so the links to /agents point here. */
-.panel{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 14px 40px rgba(27,43,44,.06);scroll-margin:84px 0;transition:border-color .3s}
+/* The agent: the one sentence to send, the tasks that swap its end, and the agents it works with. The page's only
+   place for the prompt, so links to #agent land here. */
+.panel{min-width:0;display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 14px 40px rgba(27,43,44,.06);scroll-margin:84px 0;transition:border-color .3s}
 .journey[data-stage=reading] .panel{border-color:var(--blue)}
-.panel.pointed{animation:pointed 1.8s ease-out}
+.panel:target{animation:pointed 1.8s ease-out}
 @keyframes pointed{0%,40%{box-shadow:0 0 0 3px var(--ink),0 14px 40px rgba(27,43,44,.06)}100%{box-shadow:0 0 0 3px transparent,0 14px 40px rgba(27,43,44,.06)}}
-.tile{display:grid;place-items:center;aspect-ratio:1;padding:0;border-radius:26%;background:#fff;border:1px solid var(--line);overflow:hidden}
-.tile img{width:66%;height:66%}
-.pa-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px}
-.home .pa-top h2{font-size:18px;font-weight:500;line-height:1.35;letter-spacing:0;margin:0}
-.pa-top a{font-size:14px;line-height:1.5;color:var(--ink2);text-decoration:none;white-space:nowrap}
-.pa-top a:hover{color:var(--ink);text-decoration:underline}
-.pa-prompt{flex:1;display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:16px;padding:14px 14px 12px 16px}
-.pa-prompt p{margin:auto 0;font-size:16px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
-.pa-prompt .pre{opacity:1;color:var(--ink2)}
-.pa-prompt .copy{align-self:flex-end;min-width:76px;min-height:38px;padding:8px 18px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:500 14px/1.3 var(--sans);cursor:pointer}
-.pa-prompt .copy:hover{background:#2b3d3e}
-.pa-prompt .copy.done{background:transparent;color:var(--ink)}
+.panel h2{font-size:16px;font-weight:500;line-height:1.35;letter-spacing:0}
+.pa-prompt{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 12px 12px 14px}
+.pa-prompt p{flex:1;min-width:0;font-size:15px;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+/* The part that never changes, and that sets the agent up, reads as the code it is. */
+.pre{font-family:var(--mono);font-size:.88em;color:#1a5fc4;background:#e3ecf8;border-radius:6px;padding:2px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.copy{flex:none;min-width:72px;min-height:38px;padding:8px 18px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:500 14px/1.3 var(--sans);cursor:pointer;transition:background .15s,color .15s}
+.copy:hover{background:#2b3d3e}
+.copy.done{background:transparent;color:var(--ink)}
 .pa-cases{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.pa-cases span{font-size:14px;color:var(--ink2);margin-right:2px}
 .pa-cases button{appearance:none;min-height:32px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:14px/1.3 var(--sans);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .pa-cases button:hover{border-color:var(--ink)}
 .pa-cases button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.pa-works{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
-.wall{display:grid;grid-template-columns:repeat(10,minmax(0,32px));gap:6px}
-.pa-works p,.pa-notes{font-size:14px;line-height:1.5;color:var(--ink2)}
-.pa-notes{list-style:none;counter-reset:n;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
-.pa-notes li{counter-increment:n;display:flex;align-items:baseline;gap:9px}
-.pa-notes li::before{content:counter(n);flex:none;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1px solid var(--faint);color:var(--ink2);font:500 11.5px/1 var(--sans);transform:translateY(-1px)}
-/* A wide panel has room for the sentence in display size, the marks beside their line and the notes in a row. */
+/* Who it works with: two rows of marks, the reader's own market first, each in order of use. */
+.pa-works{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.wall-row{display:flex;align-items:flex-start;gap:10px}
+.wall-label{flex:none;min-width:3.3em;font-size:12.5px;line-height:30px;color:var(--mute)}
+.wall{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.tile{position:relative;flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:26%;background:#fff;border:1px solid var(--line)}
+.tile img{width:66%;height:66%}
+.tile::after{content:attr(data-name);position:absolute;z-index:5;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);padding:4px 8px;border-radius:7px;background:var(--ink);color:var(--paper);font-size:12px;line-height:1.2;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s}
+.tile:hover::after{opacity:1;visibility:visible}
+@container (max-width:430px){
+.pa-prompt{flex-direction:column;align-items:stretch;gap:10px}
+.pa-prompt .copy{align-self:flex-end}
+}
 @container (min-width:780px){
 .panel{gap:16px;padding:22px 24px}
-.home .pa-top h2{font-size:22px}
-.pa-prompt{gap:14px;padding:22px 22px 18px 26px;border-radius:20px}
-.pa-prompt p{font-size:clamp(20px,2.5cqw,24px);line-height:1.5}
-.pa-prompt .copy{min-width:92px;min-height:44px;font-size:15px}
-.pa-cases{gap:8px}
-.pa-cases button{min-height:34px;padding:6px 14px}
-.pa-works{flex-direction:row;align-items:center;gap:14px;padding-top:16px}
-.wall{flex:none}
-.pa-notes{flex-direction:row;gap:28px}
-.pa-notes li{flex:1 1 0}
+.panel h2{font-size:18px}
+.pa-prompt{padding:16px 16px 16px 20px}
+.pa-prompt p{font-size:16px}
+.tile{width:34px;height:34px}
+.wall-label{line-height:34px}
 }
 
 /* Short screens (laptops): a lower header and tighter chrome leave the height to the devices. */
 @media (max-height:920px) and (min-width:1200px){
 .home .top .wrap{height:56px}.home main{padding-top:56px}
 .journey{--reserve:380px;padding-top:6px;padding-bottom:16px}
-.j-head{margin-bottom:10px}.j-head h1{font-size:clamp(26px,2.7vw,38px)}.j-sub{margin-top:3px;font-size:15px}
+.j-head{margin-bottom:10px}.j-head h1{font-size:clamp(26px,2.7vw,38px)}.j-sub{margin-top:4px;font-size:15px}
 .stage{--zone:36px}
 .band-head{padding:7px 4px 6px}
 .slot{padding:7px 9px;margin-bottom:10px;gap:8px}.slot-ico{width:26px;height:26px}
-.st-hint{display:none}
-.panel{gap:8px;padding:12px 14px}
-.pa-prompt{gap:6px;padding:10px 12px 10px 14px}
-.pa-prompt p{font-size:15px;line-height:1.5}
-.pa-prompt .copy{min-height:34px;padding:6px 16px}
-.pa-cases button{min-height:30px;padding:4px 11px}
-.pa-works{padding-top:8px}
-.pa-notes{gap:3px}
-.pa-cases button{height:28px}
 }
 @media (max-height:720px) and (min-width:1200px){
 .journey{--reserve:318px;padding-bottom:8px}
-.j-sub{display:none}
 .j-cta{flex-direction:row-reverse;align-items:center;gap:14px;padding:0}
-.bub-ctx{display:none}
+.bub-ctx,.st-hint{display:none}
 .bubble{margin-bottom:11px}
+.panel{gap:9px;padding:12px 14px}
+.pa-prompt{padding:9px 10px 9px 12px}
+.pa-works{padding-top:9px;gap:6px}
 }
-/* Narrow: iCloud's audio and text stores over the watch and the phone; the Markdown folder and the agent below. */
+/* Narrow: iCloud's two stores over the watch and the phone, the agent below; its rail runs down past the iPhone. */
 @media (max-width:1199px){
-.slot-via i{display:inline}
 .journey{--ph:440px;max-width:720px}
 .j-head{flex-direction:column;align-items:flex-start;gap:12px}
 .j-cta{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:0}
-.stage{--gap:20px;--zone:40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "a b" "watch phone" "c c" "agent agent"}
-.st-hint{display:none}
+.stage{--gap:20px;--zone:40px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "a bc" "watch phone" "agent agent"}
 .st-watch{padding-left:26px}
-.slot-c{margin:var(--zone) 0 0;background:var(--band);border-color:var(--band-line);padding:12px}
-.slot-c .slot-ico{background:#fff}
-.slot-c code{background:#fff}
+.st-agent{margin-top:calc(var(--zone) + 8px)}
+.slot{align-items:flex-start}
+.slot-bc p{flex-direction:column;align-items:flex-start;gap:2px}
+.slot-bc small{flex-wrap:wrap;gap:3px 7px}
 }
 @media (max-width:760px){
 .home .top .wrap{height:52px}.home main{padding-top:52px}
-.journey{--ph:400px;--ww:102px;padding:6px 14px 18px}
+.journey{--ph:380px;--ww:102px;padding:6px 14px 18px}
 .j-head{gap:8px;margin-bottom:10px}
 .j-head h1{font-size:25px;line-height:1.25}
-.j-sub{display:none}
+.j-sub{margin-top:5px;font-size:14px}
 .j-cta .pill{padding:5px 12px;font-size:14px}
 .brand .wordmark{height:30px}
 .stage{--gap:10px;--zone:34px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
@@ -585,13 +598,13 @@ html:has(.connect-dlg[open]){overflow:hidden}
 .band-head{padding:7px 2px 6px;gap:6px}
 .band-head small,.band-sync{font-size:13px}
 .band-head small{display:none}
-.slot{align-items:flex-start;gap:7px;padding:7px 8px;border-radius:12px;margin-bottom:8px}
+.slot{gap:7px;padding:7px 8px;border-radius:12px;margin-bottom:8px}
 .slot-ico{width:24px;height:24px;border-radius:7px}.slot-ico svg{width:15px;height:15px}
 .slot b{font-size:13px;white-space:normal}
 .slot small{font-size:12px;white-space:normal}
-.slot-c{flex-wrap:wrap;margin-top:var(--zone)}
-.slot-c small{flex-wrap:wrap;gap:3px 6px;white-space:normal}
-.slot-via{flex-basis:100%;padding-left:31px}
+.slot-bc small span:first-child{font-size:12px}
+/* The iPhone keeps to the left of its column: the lane on its right is the agent's rail. */
+.st-phone{align-items:flex-start}
 .st-watch{padding-left:14px}
 .bubble{border-radius:14px;padding:7px 9px 8px;margin-bottom:12px}
 .bub-top b{font-size:13.5px;white-space:normal}
@@ -602,13 +615,15 @@ html:has(.connect-dlg[open]){overflow:hidden}
 .bub-ctx{font-size:12px;white-space:normal;flex-wrap:wrap;gap:0 6px}
 .simulate{min-height:40px;gap:6px;padding:8px 13px 8px 9px;font-size:13.5px}
 .simulate svg{width:16px;height:16px}
+.st-hint{font-size:12px}
 .rail-tag{font-size:11.5px;gap:4px}
+.rail-tag i{display:none}
 .panel{gap:10px;padding:14px;border-radius:18px}
-.pa-prompt{padding:12px 12px 12px 14px}
 .pa-cases{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
 .pa-cases::-webkit-scrollbar{display:none}
-.pa-cases span,.pa-cases button{flex:none}
-.wall{grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.pa-cases button{flex:none}
+.wall-row{flex-direction:column;gap:4px}
+.wall-label{line-height:1.4}
 }
 @media (prefers-reduced-motion:reduce){.journey *,.journey *::before,.journey *::after{animation:none!important;transition:none!important}}
 `;

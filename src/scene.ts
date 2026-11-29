@@ -1,16 +1,19 @@
 /**
  * The home hero: one figure for the whole product, drawn after the code.
- * Your iCloud spans the top with its three stores: the audio the watch uploads (CloudKit), the synced text
- * (CloudKit), and the Markdown folder in iCloud Drive. Under it the Apple Watch hears sound (the bubble shows the
- * day's audio, no text) and saves it straight to iCloud; the iPhone fetches it from there and turns it into text a
- * stretch at a time; the agent reads the Markdown through the skill or MCP. Five measured rails carry the three
- * kinds of data: audio (up from the watch, down to the iPhone), text, read-only access.
+ * Your iCloud spans the top with its two stores: the audio the watch uploads (CloudKit), and the text, marks and
+ * to-dos, which are also the Markdown folder in iCloud Drive. Under it the Apple Watch hears sound (the bubble shows
+ * the day's audio, no text) and saves it straight to iCloud; the iPhone fetches it from there and turns it into text
+ * a stretch at a time; the agent reads the Markdown through the skill or MCP, which are the agent's way in and so
+ * sit on its rail, outside iCloud. Four measured rails carry the three kinds of data: audio (up from the watch,
+ * down to the iPhone), text, read-only access.
+ * The iPhone is the app itself in small (src/phone.ts): its buttons open the app's pages.
  * The agent panel is the page's one place for the prompt: the complete sentence for the outcome being played (it
- * also sets the agent up) with its copy button, the outcomes to pick from, the agents it works with and three notes.
+ * also sets the agent up) with its copy button, the outcomes to pick from and the agents it works with.
  * Rendered in its final state (works without JavaScript); site-client/main.mjs replays it on demand.
  */
 import { AGENT_COPY, agentMarks } from "./agents";
 import { liveWatch } from "./live";
+import { ICON, phone, phoneData } from "./phone";
 import { USE_CASES, fullPrompt, promptHtml } from "./usecases";
 
 type Lang = "zh" | "en";
@@ -21,39 +24,29 @@ const FILE = "2026-11-28.md";
 const COPY = {
   zh: {
     h1: ["一日万言，", "句句有着落。"],
-    sub: "Apple Watch 从早录到晚，iPhone 本地转写，只存进你自己的 iCloud；你已经在用的 agent 读得到每一天，把事办完。",
-    soon: "即将上架 App Store", fine: "无 Phemo 服务器 · 无账号 · 免费",
+    sub: "无 Phemo 服务器 · 无账号",
+    soon: "即将上架 App Store", fine: "免费 · TestFlight 内测中",
     label: "演示：手表把声音直接存进你的 iCloud，iPhone 取回转成文字，再由你的 agent 读取并完成工作",
     cloud: "你的 iCloud", account: "只在你的账户里，全程同步", syncing: "同步中…", synced: "已同步",
-    a: ["录音", "手表直传"], b: ["文字 · 标记 · 待办", "同步到你的每台设备"],
-    c: ["iCloud 云盘 › Phemo", "每天一份"], readonly: "只读",
-    tags: ["录音", "取回转写", "文字", "Markdown", "只读"],
+    a: ["录音", "手表直传"], bc: ["文字 · 标记 · 待办", "iCloud 云盘 › Phemo", "每天一份"],
+    tags: ["录音", "取回转写", "文字<i> · Markdown</i>", "Skill · MCP · 只读"],
     recorded: "今天已录", segs: (n: number) => `${n} 段对话 · 只录人声`, ctx: (label: string, n: number) => `${label} · 已录 ${n} 分钟`,
-    simulate: "模拟说一段话", again: "换一段再说", hint: "轻点手表也能开始 · 按表冠回表盘",
-    today: "今天", date: "11月28日 周六", dur: (h: number, m: number) => `${h}小时${m}分钟`, marks: "2 个标记", min: (n: number) => `${n}分钟`,
-    transcript: "转写", allDays: "所有日期", settings: "设置", agentBtn: "Agent",
-    old: ["08:40", 6, "08:42", "记得给车续保险，保单这个月底到期，顺便问问能不能加上划痕险。"] as const,
-    search: "搜索说过的话", todos: "待办",
-    copy: "复制", cases: "换一件事",
-    notes: ["发给在你 Mac 上运行的 agent，它要读得到你的 iCloud 云盘", "第一次它会自己装好 Phemo 的 skill 和只读 MCP", "之后直接说事，不用再带链接"],
+    simulate: "模拟说一段话", again: "换一段再说", hint: "手表、表冠和手机上的按钮都能点",
+    date: "11月28日 周六", dur: (h: number, m: number) => `${h}小时${m}分钟`, marks: "2 个标记",
+    old: ["08:42", "记得给车续保险，保单这个月底到期，顺便问问能不能加上划痕险。"] as const,
   },
   en: {
-    h1: ["Every word you say, ", "put to work."],
-    sub: "Apple Watch records morning to night. iPhone transcribes on device, into your own iCloud. Your own agent does the rest.",
-    soon: "Coming to the App Store", fine: "No Phemo server · No account · Free",
+    h1: ["Make every ", "word count."],
+    sub: "No Phemo server · No account",
+    soon: "Coming to the App Store", fine: "Free · in TestFlight beta",
     label: "Demo: the watch saves sound straight to your iCloud, the iPhone fetches it and turns it into text, and your agent reads it and does the work",
     cloud: "Your iCloud", account: "Only in your account, in sync all the way", syncing: "Syncing…", synced: "In sync",
-    a: ["Audio", "From the watch"], b: ["Text · marks · to-dos", "On all your devices"],
-    c: ["iCloud Drive › Phemo", "a file a day"], readonly: "Read-only",
-    tags: ["audio", "to transcribe", "text", "Markdown", "read-only"],
+    a: ["Audio", "From the watch"], bc: ["Text · marks · to-dos", "iCloud Drive › Phemo", "a file a day"],
+    tags: ["audio", "to transcribe", "text<i> · Markdown</i>", "Skill · MCP · read-only"],
     recorded: "Recorded today", segs: (n: number) => `${n} conversations · speech only`, ctx: (label: string, n: number) => `${label} · ${n} min in`,
-    simulate: "Try speaking", again: "Say another", hint: "Tap the watch · Crown shows your watch face",
-    today: "Today", date: "Sat, Nov 28", dur: (h: number, m: number) => `${h} hr, ${m} min`, marks: "2 marks", min: (n: number) => `${n} min`,
-    transcript: "Transcript", allDays: "All days", settings: "Settings", agentBtn: "Agent",
-    old: ["08:40", 6, "08:42", "Remember to renew the car insurance, the policy runs out this month. Ask if scratch cover can be added."] as const,
-    search: "Search", todos: "To-dos",
-    copy: "Copy", cases: "Or another task",
-    notes: ["Send it to an agent on your Mac that can read your iCloud Drive", "The first time, it sets up the Phemo skill and read-only MCP by itself", "After that, just ask. No link needed"],
+    simulate: "Try speaking", again: "Say another", hint: "Tap the watch, its crown, or any button on the phone",
+    date: "Sat, Nov 28", dur: (h: number, m: number) => `${h} hr, ${m} min`, marks: "2 marks",
+    old: ["08:42", "Remember to renew the car insurance, the policy runs out this month. Ask if scratch cover can be added."] as const,
   },
 };
 
@@ -91,27 +84,13 @@ function wave(talk: boolean) {
   return `<svg viewBox="0 0 ${BARS} 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
 }
 /** The iCloud glyph (drawing: Simple Icons 16.38.1, CC0), in iCloud's blue. See NOTICE.md. */
-let cloudId = 0;
-const icloud = () => { const id = `icg${++cloudId}`; return `<svg class="icloud" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc5fb"/><stop offset="1" stop-color="#1c7ff5"/></linearGradient></defs><path fill="url(#${id})" d="M13.762 4.29a6.51 6.51 0 0 0-5.669 3.332 3.571 3.571 0 0 0-1.558-.36 3.571 3.571 0 0 0-3.516 3A4.918 4.918 0 0 0 0 14.796a4.918 4.918 0 0 0 4.92 4.914 4.93 4.93 0 0 0 .617-.045h14.42c2.305-.272 4.041-2.258 4.043-4.589v-.009a4.594 4.594 0 0 0-3.727-4.508 6.51 6.51 0 0 0-6.511-6.27z"/></svg>`; };
-const svg = (body: string, box = 24) => `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const ICLOUD = '<svg class="icloud" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="icg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc5fb"/><stop offset="1" stop-color="#1c7ff5"/></linearGradient></defs><path fill="url(#icg)" d="M13.762 4.29a6.51 6.51 0 0 0-5.669 3.332 3.571 3.571 0 0 0-1.558-.36 3.571 3.571 0 0 0-3.516 3A4.918 4.918 0 0 0 0 14.796a4.918 4.918 0 0 0 4.92 4.914 4.93 4.93 0 0 0 .617-.045h14.42c2.305-.272 4.041-2.258 4.043-4.589v-.009a4.594 4.594 0 0 0-3.727-4.508 6.51 6.51 0 0 0-6.511-6.27z"/></svg>';
 const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-/** The marked-moment flag of the app's transcript (SF Symbols `flag.fill`, redrawn). */
-const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.2a1 1 0 0 1 1 1v.5c1.5-.7 3-.9 4.600-.5 1.200.3 2.200.9 3.300 1.200 1.300.4 2.600.3 4.100-.3a.75.75 0 0 1 1 .7v8.200a.75.75 0 0 1-.45.69c-2 .87-3.700 1-5.300.5-1.100-.34-2.100-.9-3.200-1.200-1.300-.3-2.600-.1-4.050.6V20a1 1 0 0 1-2 0V4.200a1 1 0 0 1 1-1z"/></svg>';
-const ICON = {
-  audio: svg('<path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/>'),
-  text: svg('<path d="M5 7h14M5 12h14M5 17h9"/>'),
-  folder: svg('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
-  calendar: svg('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/>'),
-  todo: svg('<path d="M3.5 7.3l1.7 1.7 3-3.6M3.5 16.3l1.7 1.7 3-3.6M12.5 7.2h8M12.5 16.2h8"/>'),
-  gear: svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
-  search: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="m15.2 15.2 4.8 4.8"/>'),
-};
 const bars = (n: number) => Array.from({ length: n }, (_, i) => `<i style="--i:${i};--h:${35 + ((i * 37) % 65)}%"></i>`).join("");
+const RAILS = [0, 1, 2, 3];
 
 export function scene(lang: Lang) {
   const c = COPY[lang], shared = AGENT_COPY[lang], l = lang === "zh" ? 0 : 1, zh = lang === "zh";
-  const agentsHref = zh ? "/agents" : "/en/agents";
-  cloudId = 0;
   const cases = USE_CASES.map((u) => {
     const x = DEPTH[u.id]!, at = minutes(x.at), since = at - DAY[0], total = Math.round(since * .62), conv = at - minutes(x.start);
     const elapsed = at - STARTED;
@@ -124,8 +103,7 @@ export function scene(lang: Lang) {
   });
   const first = cases[0]!;
   const full = (u: typeof first) => u.sentences.join(zh ? "" : " ");
-  const data = { cases, join: zh ? "" : " ", copy: { simulate: c.simulate, again: c.again, syncing: c.syncing, synced: c.synced } };
-  const slot = (key: "a" | "b", icon: string, text: string[]) => `<div class="slot slot-${key}" data-anchor="${key}"><span class="slot-ico">${icon}</span><p><b>${text[0]}</b><small>${text[1]}</small></p></div>`;
+  const data = { cases, join: zh ? "" : " ", copy: { simulate: c.simulate, again: c.again, syncing: c.syncing, synced: c.synced }, phone: phoneData(lang, c.old) };
 
   return `<section class="journey" data-journey data-stage="done" aria-label="${c.label}">
 <div class="j-head">
@@ -134,15 +112,13 @@ export function scene(lang: Lang) {
 </div>
 <div class="stage">
 <div class="band-bg" aria-hidden="true"></div>
-<svg class="rails" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<path class="rail r${i}" data-rail="${i}"/><path class="rail-on r${i} is-on" data-rail-on="${i}" pathLength="1"/>`).join("")}<g data-packets></g></svg>
+<svg class="rails" aria-hidden="true">${RAILS.map((i) => `<path class="rail r${i}" data-rail="${i}"/><path class="rail-on r${i} is-on" data-rail-on="${i}" pathLength="1"/>`).join("")}<g data-packets></g></svg>
 <div class="rail-tags" aria-hidden="true">${c.tags.map((t, i) => `<span class="rail-tag r${i}" data-tag="${i}">${t}</span>`).join("")}</div>
 
-<div class="band-head">${icloud()}<b>${c.cloud}</b><small>${c.account}</small><span class="band-sync" data-cloud-status>${c.synced}</span></div>
-${slot("a", ICON.audio, c.a)}
-${slot("b", ICON.text, c.b)}
-<div class="slot slot-c" data-anchor="c"><span class="slot-ico">${ICON.folder}</span>
-<p><b>${c.c[0]}</b><small><code>${FILE}</code><span>${c.c[1]}</span></small></p>
-<span class="slot-via"><b>Skill</b><b>MCP</b><i>${c.readonly}</i></span></div>
+<div class="band-head">${ICLOUD}<b>${c.cloud}</b><small>${c.account}</small><span class="band-sync" data-cloud-status>${c.synced}</span></div>
+<div class="slot slot-a" data-anchor="a"><span class="slot-ico">${ICON.audio}</span><p><b>${c.a[0]}</b><small>${c.a[1]}</small></p></div>
+<div class="slot slot-bc" data-anchor="bc"><span class="slot-ico">${ICON.text}</span>
+<p><b>${c.bc[0]}</b><small><span>${c.bc[1]}</span><code>${FILE}</code><span>${c.bc[2]}</span></small></p></div>
 
 <div class="st st-watch">
 <div class="bubble">
@@ -156,29 +132,15 @@ ${slot("b", ICON.text, c.b)}
 </div>
 
 <div class="st st-phone">
-<figure class="dev iphone" data-anchor="phone"><div class="scr"><div class="pui">
-<div class="pui-status" aria-hidden="true"><span data-clock>${first.at}</span><span class="pui-batt"></span></div>
-<header class="pui-nav"><span class="pui-round" title="${c.settings}">${ICON.gear}</span><p><b>${c.today}</b><small data-phone-sub>${first.sub}</small></p><span class="pui-round" title="${c.allDays}">${ICON.calendar}</span></header>
-<div class="pui-list">
-<p class="pui-label">${c.transcript}</p>
-<div class="pui-card">
-<div class="pui-para pui-now"><time data-phone-time>${first.at}</time><p data-phone-final>${esc(full(first))}</p></div>
-<div class="pui-para"><time data-phone-before-time>${first.beforeTime}</time><p data-phone-before>${esc(first.before)}</p></div>
-<p class="pui-mark">${FLAG}<time data-phone-before-time>${first.beforeTime}</time></p>
-<div class="pui-para"><time>${c.old[2]}</time><p>${esc(c.old[3])}</p></div>
-</div>
-</div>
-<nav class="pui-tabs" aria-hidden="true"><span class="pui-search">${ICON.search}<i>${c.search}</i></span><span class="pui-round" title="${c.todos}">${ICON.todo}</span><span class="pui-round pui-agent" title="${c.agentBtn}"><svg data-mark data-role="phone-mark" data-state="still" data-weight="1.3" viewBox="0 0 120 120" aria-hidden="true"></svg></span></nav>
-</div></div><picture class="bez"><source type="image/webp" srcset="/bezels/iphone-17-pro-silver.webp"><img src="/bezels/iphone-17-pro-silver.png" alt="" width="600" height="1227" decoding="async"></picture></figure>
+<figure class="dev iphone" data-anchor="phone"><div class="scr">${phone(lang, { at: first.at, sub: first.sub, text: full(first), before: first.before, beforeTime: first.beforeTime }, c.old)}</div><picture class="bez"><source type="image/webp" srcset="/bezels/iphone-17-pro-silver.webp"><img src="/bezels/iphone-17-pro-silver.png" alt="" width="600" height="1227" decoding="async"></picture></figure>
 </div>
 
 <div class="st st-agent">
-<div class="panel" data-anchor="agent" data-agent-panel>
-<header class="pa-top"><h2>${shared.title}</h2><a href="${agentsHref}">${shared.more} <span aria-hidden="true">→</span></a></header>
-<div class="pa-prompt"><p>${promptHtml(lang, first.task, "data-prompt-task")}</p><button class="copy" type="button" data-copy="${esc(first.prompt)}" data-prompt-copy>${c.copy}</button></div>
-<nav class="pa-cases" aria-label="${c.cases}"><span>${c.cases}</span>${cases.map((u, i) => `<button type="button" data-play-case="${i}" title="${esc(u.title)}" aria-pressed="${i === 0}">${esc(u.short)}</button>`).join("")}</nav>
-<div class="pa-works"><div class="wall">${agentMarks(lang, 24)}</div><p>${shared.works}</p></div>
-<ol class="pa-notes">${c.notes.map((n) => `<li>${n}</li>`).join("")}</ol>
+<div class="panel" id="agent" data-anchor="agent" data-agent-panel>
+<h2>${shared.title}</h2>
+<div class="pa-prompt"><p>${promptHtml(lang, first.task, "data-prompt-task")}</p><button class="copy" type="button" data-copy="${esc(first.prompt)}" data-prompt-copy>${shared.copy}</button></div>
+<nav class="pa-cases" aria-label="${shared.tasks}">${cases.map((u, i) => `<button type="button" data-play-case="${i}" title="${esc(u.title)}" aria-pressed="${i === 0}">${esc(u.short)}</button>`).join("")}</nav>
+<div class="pa-works">${agentMarks(lang, 20)}</div>
 </div>
 </div>
 </div>

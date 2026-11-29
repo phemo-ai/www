@@ -1,5 +1,6 @@
-// Website behaviour: the animated Echo marks, the home hero (Watch → iPhone → your iCloud → agent), copy buttons,
-// the way to the agent prompt (the home panel, or a dialog on other pages) and the header backdrop on scroll. Bundled into dist/site.js by build.mjs (mark geometry from brand/phemo-mark.mjs).
+// Website behaviour: the animated Echo marks, the home hero (Watch → iPhone → your iCloud → agent) with the small
+// app in its iPhone, copy buttons, the dialogs (the policy, the terms, what's new) and the header backdrop on scroll.
+// Bundled into dist/site.js by build.mjs (mark geometry from brand/phemo-mark.mjs).
 import { frame } from "../brand/phemo-mark.mjs";
 document.documentElement.classList.remove("no-js");
 
@@ -67,17 +68,113 @@ const onScroll = () => document.documentElement.classList.toggle("scrolled", scr
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
+/* The iPhone of the home figure is the app in small (src/phone.ts): its buttons open the app's pages, a paragraph
+   plays when tapped, to-dos tick, and on the Agent page "This iPhone / My Mac" and Copy work as in the app: on the
+   iPhone, Copy takes the task and what was said; on the Mac, the one sentence. */
+function phoneUI(ph, data) {
+  const q = (s) => ph.querySelector(s), qa = (s) => [...ph.querySelectorAll(s)];
+  const views = qa("[data-pview]"), list = q("[data-phone-list]"), player = q("[data-player]");
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  let day = null, audio = null;
+
+  const refresh = () => {
+    const place = ph.dataset.place, mac = place === "mac";
+    qa("[data-place]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.place === place)));
+    q("[data-place-intro]").textContent = data.intro[place];
+    q("[data-place-foot]").textContent = data.foot[place];
+    qa("[data-place-only]").forEach((n) => { n.hidden = n.dataset.placeOnly !== place; });
+    const said = day ? [[data.old[0], data.old[1]], [day.beforeTime, day.before], [day.at, day.text]].map(([t, s]) => `- ${t} ${s}`).join("\n") : "";
+    qa("[data-agent-copy]").forEach((b) => {
+      const task = b.dataset.task;
+      b.closest(".pg-row").querySelector("[data-task-text]").textContent = mac ? task : cap(task);
+      b.dataset.copy = mac ? data.prefix + task : `${cap(task)}\n\n${data.lead}\n\n# ${data.day}\n\n## Transcript\n${said}`;
+    });
+  };
+
+  const setPaused = (paused) => {
+    player.classList.toggle("paused", paused);
+    q("[data-play-toggle]").setAttribute("aria-label", paused ? data.resume : data.pause);
+    if (audio) paused ? audio.pause() : audio.play();
+  };
+  const stopAudio = () => {
+    const a = audio; audio = null; a?.cancel();
+    player.hidden = true; player.classList.remove("paused");
+    delete ph.dataset.playing;
+    qa(".pui-para.playing").forEach((p) => p.classList.remove("playing"));
+  };
+  const hear = (para) => {
+    if (para.classList.contains("playing")) { setPaused(!player.classList.contains("paused")); return; }
+    stopAudio();
+    para.classList.add("playing"); ph.dataset.playing = "1";
+    q("[data-play-text]").textContent = para.querySelector(".pui-p").textContent;
+    q("[data-play-time]").textContent = para.querySelector("time").textContent;
+    player.hidden = false; setPaused(false);
+    const bar = q("[data-play-bar]");
+    bar.style.transform = reduce ? "scaleX(.35)" : "";
+    if (reduce) return;
+    const mine = audio = bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 8000, easing: "linear", fill: "forwards" });
+    mine.onfinish = () => { if (audio === mine) stopAudio(); };
+  };
+
+  const go = (name, flash) => {
+    const moved = ph.contains(document.activeElement);
+    const view = views.find((v) => v.dataset.pview === name);
+    for (const v of views) v.hidden = v !== view;
+    ph.dataset.view = name;
+    view.querySelector(".pv-body")?.scrollTo(0, 0);
+    const para = name === "today" && flash ? q(`[data-para="${flash}"]`) : null;
+    if (name === "today") list.scrollTop = para ? -list.scrollHeight : 0;   // column-reverse: 0 is the latest text
+    else stopAudio();
+    if (para) {
+      para.classList.remove("flash"); void para.offsetWidth; para.classList.add("flash");
+      para.addEventListener("animationend", () => para.classList.remove("flash"), { once: true });
+    }
+    if (name === "agent") refresh();
+    if (moved) (para || view.querySelector("button, a"))?.focus({ preventScroll: true });
+  };
+  const search = (on) => {
+    const field = q("[data-search-q]");
+    field.textContent = on ? field.dataset.query : field.dataset.empty;
+    field.classList.toggle("empty", !on);
+    q("[data-search-clear]").hidden = !on;
+    q("[data-search-hits]").hidden = !on; q("[data-search-empty]").hidden = on;
+    q(on ? "[data-search-clear]" : "[data-search-fill]").focus({ preventScroll: true });
+  };
+
+  ph.addEventListener("click", (e) => {
+    const b = e.target.closest("button, a");
+    if (!b || !ph.contains(b)) return;
+    ph.classList.add("used");
+    if (b.dataset.go) go(b.dataset.go, b.dataset.flash);
+    else if (b.dataset.place) { ph.dataset.place = b.dataset.place; refresh(); }
+    else if (b.matches("[data-todo]")) b.setAttribute("aria-pressed", String(b.closest(".pt-row").classList.toggle("done")));
+    else if (b.matches("[data-search-clear]")) search(false);
+    else if (b.matches("[data-search-fill]")) search(true);
+    else if (b.matches("[data-para]")) hear(b);
+    else if (b.matches("[data-play-toggle]")) setPaused(!player.classList.contains("paused"));
+    else if (b.matches("[data-play-close]")) stopAudio();
+  });
+  refresh();
+  return {
+    /** Back to Today with nothing playing: a new stretch of speech is about to arrive there. */
+    home() { stopAudio(); if (ph.dataset.view !== "today") go("today"); else list.scrollTop = 0; },
+    /** The day on the page changed: what Copy takes on the Agent page follows it. */
+    day(d) { day = d; refresh(); },
+  };
+}
+
 /* The home hero, drawn after the code: the watch saves each stretch of speech straight to iCloud; the iPhone fetches
-   it, turns it into text on the device, syncs the text and writes the day's Markdown; the agent reads that folder,
-   read-only. Each press plays one finite run and puts that outcome's task into the prompt; the markup is rendered
+   it, turns it into text on the device and writes it to iCloud (synced text and the day's Markdown in iCloud Drive);
+   the agent reads that folder through the skill or MCP, read-only. Each press plays one finite run and puts that outcome's task into the prompt; the markup is rendered
    in its final state, so without JavaScript (or with reduced motion) it reads complete. */
 for (const el of document.querySelectorAll("[data-journey]")) {
-  const { cases, join, copy } = JSON.parse(el.querySelector("[data-journey-data]").textContent);
+  const { cases, join, copy, phone } = JSON.parse(el.querySelector("[data-journey-data]").textContent);
   const q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
   const zh = document.documentElement.lang.startsWith("zh");
   const stage = q(".stage"), packets = q("[data-packets]");
   const watch = q("[data-watch]"), face = q(".wface"), app = q(".wapp"), crownBtn = q(".crown");
   const fin = q("[data-phone-final]");
+  const app5 = phoneUI(q("[data-phone]"), phone);
   const markOf = (role) => marks.find((m) => m.svg === q(`[data-role="${role}"]`));
   const watchMark = markOf("watch-mark");
   const setMark = (m, state) => { if (!m) return; m.state = state; m.start = now(); m.drawn = false; m.draw(now()); };
@@ -88,7 +185,7 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     timers.forEach(clearTimeout); timers = [];
     running.forEach((a) => a.cancel()); running.clear();
     packets.replaceChildren();
-    el.classList.remove("hit-a", "hit-b");
+    el.classList.remove("hit-a", "hit-bc");
   };
 
   const showWatch = (state) => {
@@ -100,10 +197,10 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     if (refocus) (state === "app" ? app : face).querySelector("button")?.focus({ preventScroll: true });
   };
 
-  /* Five rails, measured from the anchors so they follow any layout:
-     0 audio up (watch → iCloud), 1 audio down (iCloud → iPhone), 2 text (iPhone → iCloud),
-     3 Markdown (iPhone → the iCloud Drive folder), 4 read-only (folder → agent). */
-  const rails = [0, 1, 2, 3, 4].map((i) => [q(`[data-rail="${i}"]`), q(`[data-rail-on="${i}"]`), q(`[data-tag="${i}"]`)]);
+  /* Four rails, measured from the anchors so they follow any layout:
+     0 audio up (watch → iCloud), 1 audio down (iCloud → iPhone), 2 text and Markdown (iPhone → iCloud),
+     3 read-only through the skill or MCP (the iCloud Drive folder → agent). */
+  const rails = [0, 1, 2, 3].map((i) => [q(`[data-rail="${i}"]`), q(`[data-rail-on="${i}"]`), q(`[data-tag="${i}"]`)]);
   const layout = () => {
     const base = stage.getBoundingClientRect();
     const rect = (node) => {
@@ -111,35 +208,31 @@ for (const el of document.querySelectorAll("[data-journey]")) {
       return { l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top, cx: r.left - base.left + r.width / 2, cy: r.top - base.top + r.height / 2, w: r.width, h: r.height };
     };
     const box = (name) => rect(q(`[data-anchor="${name}"]`));
-    const w = box("watch"), p = box("phone"), g = box("agent"), a = box("a"), b = box("b"), c = box("c");
-    const band = rect(q(".band-bg")), tagBox = rails.map(([, , tag]) => rect(tag));
+    const w = box("watch"), p = box("phone"), g = box("agent"), a = box("a"), bc = box("bc");
+    const band = rect(q(".band-bg")), ws = rect(q(".st-watch")), tagBox = rails.map(([, , tag]) => rect(tag));
     const d = [], at = [];
-    const zone = (band.b + Math.min(p.t, rect(q(".st-watch")).t)) / 2;       // the middle of the lane under iCloud
+    const zone = (band.b + Math.min(p.t, ws.t)) / 2;                         // the middle of the lane under iCloud
     const y0 = Math.min(Math.max(w.cy, p.t + 40), p.b - 40);                 // the height of the watch's screen
     // 0: out of the watch's left side, up a free lane into the recordings in iCloud.
     const lane = a.l + Math.min(13, Math.max(7, w.l - a.l - 12));
     d[0] = `M${w.l - 3},${y0} L${lane + 14},${y0} Q${lane},${y0} ${lane},${y0 - 14} L${lane},${a.b + 3}`;
     at[0] = [lane + 9, zone - tagBox[0].h / 2];
     // 1: out of the recordings, down the gap beside them and into the iPhone's side.
-    const x1 = (a.r + b.l) / 2, r1 = Math.max(2, Math.min(12, x1 - a.r - 2, p.l - x1 - 2));
+    const x1 = (a.r + bc.l) / 2, r1 = Math.max(2, Math.min(12, x1 - a.r - 2, p.l - x1 - 2));
     d[1] = `M${a.r + 1},${a.cy} L${x1 - r1},${a.cy} Q${x1},${a.cy} ${x1},${a.cy + r1} L${x1},${y0 - r1} Q${x1},${y0} ${x1 + r1},${y0} L${p.l - 1},${y0}`;
     at[1] = [x1 + 9, zone - tagBox[1].h / 2];
-    // 2: straight up from the iPhone into the synced text.
-    d[2] = `M${p.cx},${p.t - 2} L${p.cx},${b.b + 3}`;
+    // 2: straight up from the iPhone into the text and its Markdown folder.
+    d[2] = `M${p.cx},${p.t - 2} L${p.cx},${bc.b + 3}`;
     at[2] = [p.cx + 9, zone - tagBox[2].h / 2];
-    if (c.t < p.b) {
-      // 3: out of the iPhone's side, up the gap and into the Markdown folder. 4: down from the folder to the agent.
-      const x = (p.r + c.l) / 2, y = p.t + Math.min(64, p.h * .14), r = Math.min(12, (c.l - p.r) / 2 - 2);
-      d[3] = `M${p.r + 1},${y} L${x - r},${y} Q${x},${y} ${x},${y - r} L${x},${c.cy + r} Q${x},${c.cy} ${x + r},${c.cy} L${c.l - 3},${c.cy}`;
+    // 3: down from the folder to the agent. Beside the iPhone when the agent is there, past the iPhone when below.
+    if (g.t < p.b) {
+      const x = g.l + g.w * .62;
+      d[3] = `M${x},${bc.b + 3} L${x},${g.t - 2}`;
       at[3] = [x + 9, zone - tagBox[3].h / 2];
-      const x4 = g.l + g.w * .62;
-      d[4] = `M${x4},${c.b + 3} L${x4},${g.t - 2}`;
-      at[4] = [x4 + 9, zone - tagBox[4].h / 2];
     } else {
-      d[3] = `M${p.cx},${p.b + 2} L${p.cx},${c.t - 3}`;
-      at[3] = [p.cx + 9, (p.b + c.t) / 2 - tagBox[3].h / 2];
-      d[4] = `M${c.cx},${c.b + 3} L${c.cx},${g.t - 2}`;
-      at[4] = [c.cx + 9, (c.b + g.t) / 2 - tagBox[4].h / 2];
+      const x = Math.min(bc.r - 8, Math.max(p.r + 8, (p.r + bc.r) / 2));
+      d[3] = `M${x},${bc.b + 3} L${x},${g.t - 2}`;
+      at[3] = [x - tagBox[3].w - 9, (Math.max(p.b, ws.b) + g.t) / 2 - tagBox[3].h / 2];
     }
     rails.forEach(([dotted, solid, tag], i) => {
       dotted.setAttribute("d", d[i]); solid.setAttribute("d", d[i]);
@@ -181,6 +274,7 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     set("[data-phone-before]", u.before); set("[data-phone-before-time]", u.beforeTime);
     set("[data-prompt-task]", u.task);
     q("[data-prompt-copy]").dataset.copy = u.prompt;
+    app5.day({ at: u.at, before: u.before, beforeTime: u.beforeTime, text: u.sentences.join(join) });
     qa("[data-play-case]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.playCase === index)));
     const pill = q(`[data-play-case="${index}"]`);
     if (pill.parentElement.scrollWidth > pill.parentElement.clientWidth) pill.parentElement.scrollTo({ left: pill.offsetLeft - 12, behavior: reduce ? "auto" : "smooth" });
@@ -195,7 +289,7 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     setMark(watchMark, "idle");
   };
   const play = (i) => {
-    stop(); started = true; index = i; meta();
+    stop(); started = true; index = i; meta(); app5.home();
     watch.dataset.rec = "1"; showWatch("app");
     if (reduce) { finish(); return; }
     const u = cases[index];
@@ -222,19 +316,19 @@ for (const el of document.querySelectorAll("[data-journey]")) {
         const seg = document.createElement("span");
         seg.className = "seg-in"; seg.textContent = (k ? join : "") + text;
         fin.appendChild(seg);
-        light(2, true); packet(2, 520); later(() => hit("b"), 440);
+        light(2, true); packet(2, 520); later(() => hit("bc"), 440);
       }, saved + 980);
       t += d + 240;
     });
     t += 1400;
     const heard = t + 380;
     // The stretch is done: the iPhone writes the day's Markdown into the iCloud Drive folder.
-    later(() => { el.dataset.stage = "saving"; setMark(watchMark, "idle"); light(3, true); packet(3, 760); }, heard);
+    later(() => { el.dataset.stage = "saving"; setMark(watchMark, "idle"); packet(2, 760); }, heard);
     later(() => { q("[data-cloud-status]").textContent = copy.synced; }, heard + 760);
     // You send the sentence; the agent reads the folder.
     later(() => {
       el.dataset.stage = "reading";
-      light(4, true); packet(4, 520); later(() => packet(4, 520), 260); later(() => packet(4, 520), 520);
+      light(3, true); packet(3, 520); later(() => packet(3, 520), 260); later(() => packet(3, 520), 520);
     }, heard + 1250);
     later(finish, heard + 2450);
   };
@@ -257,7 +351,7 @@ for (const el of document.querySelectorAll("[data-journey]")) {
 
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button");
-    if (!b || b.matches("[data-copy]")) return;
+    if (!b || b.matches("[data-copy]") || b.closest("[data-phone]")) return;
     if (b.matches("[data-simulate]") || b.dataset.act === "screen") play(started ? (index + 1) % cases.length : 0);
     else if (b.matches("[data-play-case]")) play(+b.dataset.playCase);
     else if (b.dataset.act === "crown") pressCrown();
@@ -287,7 +381,7 @@ document.addEventListener("click", async (e) => {
   let copied = false;
   try { await navigator.clipboard.writeText(b.dataset.copy); copied = true; }
   catch {
-    const text = b.parentElement.querySelector("p, code, pre");
+    const text = b.closest(".pg-row")?.querySelector(".pg-task") || b.parentElement.querySelector("p, code, pre");
     if (text) {
       const range = document.createRange(); range.selectNodeContents(text);
       const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
@@ -304,35 +398,32 @@ document.addEventListener("click", async (e) => {
   }, 1600);
 });
 
-/* The links to /agents (header, footer, the FAQ) stay on the page. The home page has the prompt in the agent panel
-   of its figure, so there they bring that panel into view and point it out; other pages open the prompt dialog,
-   whose chips swap the task of the one sentence (the default and the eight use cases). A modified click, a browser
-   without <dialog>, and no JavaScript all follow the link to /agents. */
-const connectDialog = document.querySelector("[data-connect-dialog]");
-const agentPanel = document.querySelector("[data-agent-panel]");
-function pickTask(chip) {
-  connectDialog.querySelectorAll("[data-cn-case]").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
-  const box = connectDialog.querySelector("[data-cn-prompt]");
-  box.querySelector("[data-cn-task]").textContent = chip.dataset.task;
-  box.querySelector("[data-copy]").dataset.copy = box.dataset.prefix + chip.dataset.task;
+/* The policy, the terms and what's new open in a dialog over the page. The address names the open dialog, so a link
+   to /#terms opens it, Back closes it and it can be shared. A modified click and a browser without <dialog> follow
+   the link to the same text shown in the page (dialog:target in the stylesheet); so does no JavaScript. */
+const dialogs = [...document.querySelectorAll("dialog.dlg")];
+if (dialogs.length && dialogs[0].showModal) {
+  const sync = () => {
+    const want = dialogs.find((d) => location.hash === `#${d.id}`);
+    for (const d of dialogs) if (d !== want && d.open) d.close();
+    if (want && !want.open) { want.showModal(); want.scrollTop = 0; }
+  };
+  document.addEventListener("click", (e) => {
+    if (dialogs.includes(e.target)) { e.target.close(); return; }             // the backdrop
+    const a = e.target.closest?.("a[data-dialog]");
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!dialogs.some((d) => `#${d.id}` === a.hash)) return;
+    e.preventDefault();
+    // From one dialog to another the entry is replaced, so closing never brings the first one back.
+    if (location.hash !== a.hash) history[history.state?.dialog ? "replaceState" : "pushState"]({ dialog: true }, "", a.hash);
+    sync();
+  });
+  for (const d of dialogs) d.addEventListener("close", () => {
+    if (location.hash !== `#${d.id}`) return;                                  // Back, or another dialog took over
+    if (history.state?.dialog) history.back();
+    else history.replaceState(null, "", location.pathname + location.search);
+  });
+  addEventListener("popstate", sync);
+  addEventListener("hashchange", sync);
+  sync();
 }
-function showPrompt() {
-  if (agentPanel) {
-    agentPanel.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-    agentPanel.querySelector("[data-prompt-copy]").focus({ preventScroll: true });
-    agentPanel.classList.remove("pointed");
-    void agentPanel.offsetWidth;
-    agentPanel.classList.add("pointed");
-    return true;
-  }
-  if (!connectDialog?.showModal) return false;
-  if (!connectDialog.open) connectDialog.showModal();
-  return true;
-}
-document.addEventListener("click", (e) => {
-  if (connectDialog && e.target === connectDialog) { connectDialog.close(); return; } // the backdrop
-  const chip = e.target.closest?.("[data-cn-case]");
-  if (chip) { pickTask(chip); return; }
-  const link = e.target.closest?.("[data-connect-open]");
-  if (link && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && showPrompt()) e.preventDefault();
-});

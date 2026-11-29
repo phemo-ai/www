@@ -1,6 +1,6 @@
 /** Page content, zh-Hans and en. Bodies are trusted HTML; {{BASE}} is replaced with the site origin at render time, {{CONNECT}} with the attribute that makes a link open the agent prompt dialog. */
 import { agentsDirectory } from "./agents";
-import { CHANGELOG, changelogBody, liveWatch } from "./live";
+import { CHANGELOG, changelogBody, liveWatch, watchFace } from "./live";
 import { scene } from "./scene";
 export type Lang = "zh" | "en";
 export type PageId = "home" | "privacy" | "terms" | "support" | "agents" | "changelog";
@@ -11,22 +11,8 @@ export interface PageText {
   body: string;
 }
 
-/** A picture with a WebP source and a PNG fallback. */
-function pic(src: string, alt: string, cls: string, lazy = true) {
-  return `<picture class="${cls}"><source type="image/webp" srcset="${src}.webp"><img src="${src}.png" alt="${alt}" width="${src.includes("bezels") ? 560 : 416}" height="${src.includes("bezels") ? 880 : 496}" decoding="async"></picture>`;
-}
-
-/**
- * Apple product bezels (Apple Design Resources) shown "as is", with the app's screen in the transparent screen area.
- * Screen areas measured on the original PNGs: iPhone 17 Pro 1350×2760, screen 1206×2622 at (72, 69);
- * Apple Watch Series 11 46 mm 560×880, screen 416×496 at (72, 192).
- */
-function watch(screen: string, alt: string, opts: { mark?: string; lazy?: boolean } = {}) {
-  const mark = opts.mark ? `<svg class="wmark" data-mark ${opts.mark} data-weight="1.15" viewBox="0 0 120 120" aria-hidden="true"></svg>` : "";
-  return `<figure class="dev watch"><div class="scrwrap">${pic(`/screens/${screen}`, alt, "scr", opts.lazy ?? true)}${mark}</div>${pic("/bezels/watch-s11-46-natural", "", "bez", opts.lazy ?? true)}</figure>`;
-}
-
-interface Feature { title: string; text: string; visual: string }
+/** `wide` cards take two columns of the four and put the words beside the picture. */
+interface Feature { title: string; text: string; visual: string; wide?: boolean }
 interface HomeCopy {
   title: string; description: string;
  
@@ -99,12 +85,12 @@ const HOME: Record<Lang, HomeCopy> = {
     description: "戴上就录，表盘照常；只录人声，在 iPhone 本地转写，全部存在你自己的 iCloud，交给你的 agent。",
     featH: "它能做什么",
     features: [
-      { title: "一键开始，表盘照常", text: "表盘上点一下 Phemo 就开始录，放下手腕仍是你的表盘。", visual: watch("watch-face-zh", "表盘上的 Phemo 复杂功能，顶部是麦克风使用标志") },
+      { title: "一键开始，表盘照常", text: "点一下开始录。回到表盘或放下手腕，录音在后台继续，顶部有麦克风标志。", visual: watchFace("zh") },
       { title: "轻点标记，长按停止", text: "说到要紧处轻点一下手表，iPhone 时间线上会插一面小旗，整理时优先看这一段。", visual: liveWatch("zh") },
       { title: "只录人声，撑一整天", text: "手表自己判断有没有人说话，安静时什么都不做。", visual: dayTimeline(true) },
       { title: "来电后自动续录", text: "通话、Siri 结束后自己接着录，接不上会轻震提醒。", visual: callStrip(true) },
-      { title: "点一下文字，回听原声", text: "转写按说话的段落排好。点任何一段，就从那一句开始播放录音，文字跟着声音亮起。", visual: playViz(true) },
-      { title: "每天的要点和待办", text: "支持的 iPhone 用 Apple 智能在本机整理，内容长了自动折叠。没有 Apple 智能时，交给你的 agent。", visual: todosCard(true) },
+      { title: "点一下文字，回听原声", text: "转写按说话的段落排好。点任何一段，就从那一句开始播放录音，文字跟着声音亮起。", visual: playViz(true), wide: true },
+      { title: "每天的要点和待办", text: "支持的 iPhone 用 Apple 智能在本机整理，内容长了自动折叠。没有 Apple 智能时，交给你的 agent。", visual: todosCard(true), wide: true },
     ],
     reqH: "需要什么",
     req: [["手表", "Apple Watch，watchOS 26 或更新"], ["手机", "iPhone，iOS 27 或更新"], ["iCloud", "登录 Apple 账户并打开 iCloud 云盘"], ["要点和待办", "支持并启用 Apple 智能的 iPhone（中国区版本不提供），或者你自己的 agent"], ["agent", "一台登录同一 Apple 账户的 Mac，用来让 agent 读取 iCloud 云盘"]],
@@ -122,12 +108,12 @@ const HOME: Record<Lang, HomeCopy> = {
     description: "Wear it and it records, with your watch face as usual. Speech only, transcribed on your iPhone and stored in your own iCloud for your agent.",
     featH: "What it does",
     features: [
-      { title: "One tap, your watch face stays", text: "Tap Phemo on your watch face to start; lower your wrist and it's still your face.", visual: watch("watch-face-en", "The Phemo complication on a watch face, with the microphone indicator at the top") },
+      { title: "One tap, your watch face stays", text: "One tap starts it. Press the crown for your watch face or lower your wrist: it keeps recording, with the microphone indicator at the top.", visual: watchFace("en") },
       { title: "Tap to mark, hold to stop", text: "Tap the watch when something matters; a flag lands on the iPhone timeline and that part is looked at first.", visual: liveWatch("en") },
       { title: "Speech only, morning to night", text: "The watch decides whether anyone is talking and does nothing in silence.", visual: dayTimeline(false) },
       { title: "Picks up again after calls", text: "After a call or Siri it resumes on its own, and taps your wrist if it can't.", visual: callStrip(false) },
-      { title: "Tap any paragraph to hear it", text: "The transcript is laid out in spoken paragraphs. Tap one and the recording plays from that sentence, the words lighting up as you hear them.", visual: playViz(false) },
-      { title: "Highlights and to-dos, daily", text: "Apple Intelligence organises these on supported iPhones, on device, and long ones fold away. Without it, your agent does it.", visual: todosCard(false) },
+      { title: "Tap any paragraph to hear it", text: "The transcript is laid out in spoken paragraphs. Tap one and the recording plays from that sentence, the words lighting up as you hear them.", visual: playViz(false), wide: true },
+      { title: "Highlights and to-dos, daily", text: "Apple Intelligence organises these on supported iPhones, on device, and long ones fold away. Without it, your agent does it.", visual: todosCard(false), wide: true },
     ],
     reqH: "What you need",
     req: [["Watch", "Apple Watch on watchOS 26 or later"], ["Phone", "iPhone on iOS 27 or later"], ["iCloud", "Signed in, with iCloud Drive on"], ["Highlights and to-dos", "A supported iPhone with Apple Intelligence enabled (unavailable in the China storefront), or your own agent"], ["Agent", "A Mac signed in to the same Apple Account, where your agent reads iCloud Drive"]],
@@ -151,7 +137,7 @@ function home(lang: Lang): PageText {
 
 <section class="features" id="features"><div class="wrap">
 <h2>${c.featH}</h2>
-<div class="fgrid">${c.features.map((f) => `<div class="feat"><div class="vis">${f.visual}</div><h3>${f.title}</h3><p>${f.text}</p></div>`).join("")}</div>
+<div class="fgrid">${c.features.map((f) => `<div class="feat${f.wide ? " wide" : ""}"><div class="vis">${f.visual}</div><div class="ftxt"><h3>${f.title}</h3><p>${f.text}</p></div></div>`).join("")}</div>
 </div></section>
 
 <section class="more"><div class="wrap more-grid">

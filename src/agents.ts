@@ -2,8 +2,9 @@
  * Using Phemo with an agent. Every agent takes the same kind of sentence: "Read and install https://phemo.app/skill.md, then
  * <task>". The agent reads the skill (always the current one), sets itself up the first time (it adds the read-only
  * local MCP server `npx -y @phemo/mcp@latest`, the newest release at every start, or reads the files directly) and
- * does the task in the same turn. So the site never asks anyone to connect first: it shows complete prompts, in a
- * dialog on every page and on /agents, and names a few mainstream agents by their marks.
+ * does the task in the same turn. So the site never asks anyone to connect first: it shows complete prompts and
+ * names a few mainstream agents by their marks. The prompt has one place per page: the agent panel of the home
+ * figure (scene.ts), the card on /agents, and a dialog on the remaining pages.
  */
 import { AGENT_MARKS } from "./icons";
 import { DEFAULT_SHORT, DEFAULT_TASK, USE_CASES, fullPrompt, promptHtml, useCases } from "./usecases";
@@ -30,12 +31,12 @@ export const AGENTS: Agent[] = [
 ];
 
 /** The reader's own market first. */
-export const agentsFor = (lang: Lang) => {
+const agentsFor = (lang: Lang) => {
   const home = lang === "zh" ? "cn" : "intl";
   return [...AGENTS].sort((a, b) => Number(a.group !== home) - Number(b.group !== home));
 };
 
-const COPY = {
+export const AGENT_COPY = {
   zh: {
     title: "一句话，交给你的 agent", lead: "把这句话发给在你 Mac 上运行的 agent。第一次它会自己装好 Phemo 的 skill 和只读 MCP，然后直接把事办完。", copy: "复制", close: "关闭",
     tasks: "换一件事",
@@ -61,7 +62,7 @@ const COPY = {
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const copyBtn = (text: string, lang: Lang, focus = false) => `<button type="button" class="copy" data-copy="${esc(text)}"${focus ? " autofocus" : ""}>${COPY[lang].copy}</button>`;
+const copyBtn = (text: string, lang: Lang, focus = false) => `<button type="button" class="copy" data-copy="${esc(text)}"${focus ? " autofocus" : ""}>${AGENT_COPY[lang].copy}</button>`;
 
 /** Factual compatibility marks. Vendor ownership and the source of every asset are in NOTICE.md. */
 export function agentMark(id: string, size = 20) {
@@ -69,26 +70,34 @@ export function agentMark(id: string, size = 20) {
   return file ? `<img class="amark vendor-mark" src="/agent-marks/${file}" width="${size}" height="${size}" alt="" aria-hidden="true">` : "";
 }
 
+/** The agents as a row of marks: a picture of who the sentence works with, nothing to press. */
+export function agentMarks(lang: Lang, size = 22) {
+  return agentsFor(lang).map((a) => `<span class="tile" role="img" aria-label="${esc(a.name)}" title="${esc(a.name)}">${agentMark(a.id, size)}</span>`).join("");
+}
+
 /**
  * The prompt and who it works with. In the dialog the task can be swapped (the default and the eight use cases);
  * /agents lists every prompt below, so there it says what the agent does with the sentence instead.
  */
 function promptBody(lang: Lang, inDialog = false) {
-  const c = COPY[lang], l = lang === "zh" ? 0 : 1, task = DEFAULT_TASK[lang];
+  const c = AGENT_COPY[lang], l = lang === "zh" ? 0 : 1, task = DEFAULT_TASK[lang];
   const chip = (id: string, label: string, t: string, on: boolean) => `<button type="button" data-cn-case="${id}" data-task="${esc(t)}" aria-pressed="${on}">${esc(label)}</button>`;
   const chips = `<div class="cn-chips" role="group" aria-label="${c.tasks}"><span>${c.tasks}</span>${chip("today", DEFAULT_SHORT[lang], task, true)}${USE_CASES.map((u) => chip(u.id, u.short[l]!, u.task[l]!, false)).join("")}</div>`;
   return `<div class="cn-prompt" data-cn-prompt data-prefix="${esc(fullPrompt(lang, ""))}"><p>${promptHtml(lang, task, "data-cn-task")}</p>${copyBtn(fullPrompt(lang, task), lang, inDialog)}</div>
 ${inDialog ? chips : `<ol class="cn-steps">${c.steps.map((s) => `<li>${s}</li>`).join("")}</ol><p class="cn-fine">${c.after}</p>`}
-<div class="cn-works"><div class="cn-marks">${agentsFor(lang).map((a) => `<span class="tile" title="${esc(a.name)}">${agentMark(a.id, 22)}</span>`).join("")}</div><p>${c.works}</p></div>
+<div class="cn-works"><div class="cn-marks">${agentMarks(lang)}</div><p>${c.works}</p></div>
 <p class="cn-fine">${c.need}${lang === "zh" ? "" : " "}${c.fresh}</p>
 <p class="cn-fine">${c.phone}</p>`;
 }
 
-/** On every page: the links to /agents open this instead of leaving the page. Without JavaScript they go to /agents. */
+/**
+ * On the pages without the prompt of their own (not the home page, not /agents): the links to /agents open this
+ * instead of leaving the page. Without JavaScript they go to /agents.
+ */
 export function connectDialog(lang: Lang, agentsHref: string) {
-  const c = COPY[lang];
+  const c = AGENT_COPY[lang];
   return `<dialog class="connect-dlg" id="connect-dialog" aria-labelledby="connect-title" data-connect-dialog><div class="cn-box">
-<div class="cn-head"><h2 id="connect-title" data-connect-title data-default="${c.title}">${c.title}</h2><form method="dialog"><button class="cn-close" aria-label="${c.close}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></div>
+<div class="cn-head"><h2 id="connect-title">${c.title}</h2><form method="dialog"><button class="cn-close" aria-label="${c.close}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></div>
 <p class="cn-lead">${c.lead}</p>
 ${promptBody(lang, true)}
 <p class="cn-more"><a href="${agentsHref}">${c.more} <span aria-hidden="true">→</span></a></p>
@@ -96,7 +105,7 @@ ${promptBody(lang, true)}
 }
 
 export function agentsDirectory(lang: Lang) {
-  const zh = lang === "zh", c = COPY[lang];
+  const zh = lang === "zh", c = AGENT_COPY[lang];
   return `<div class="agents-dir">
 <section class="connect-one" id="prompt"><h2>${zh ? "一句话就够" : "One prompt is all it takes"}</h2>
 <p class="cn-lead">${c.lead}</p>

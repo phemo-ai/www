@@ -5,12 +5,13 @@
  * day's audio, no text) and saves it straight to iCloud; the iPhone fetches it from there and turns it into text a
  * stretch at a time; the agent reads the Markdown through the skill or MCP. Five measured rails carry the three
  * kinds of data: audio (up from the watch, down to the iPhone), text, read-only access.
- * The agent panel shows the complete prompt of the outcome being played: one sentence that also sets the agent up.
+ * The agent panel is the page's one place for the prompt: the complete sentence for the outcome being played (it
+ * also sets the agent up) with its copy button, the outcomes to pick from, the agents it works with and three notes.
  * Rendered in its final state (works without JavaScript); site-client/main.mjs replays it on demand.
  */
-import { AGENTS, agentMark, agentsFor } from "./agents";
+import { AGENT_COPY, agentMarks } from "./agents";
 import { liveWatch } from "./live";
-import { USE_CASES, fullPrompt, preview, promptHtml } from "./usecases";
+import { USE_CASES, fullPrompt, promptHtml } from "./usecases";
 
 type Lang = "zh" | "en";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -28,15 +29,13 @@ const COPY = {
     c: ["iCloud 云盘 › Phemo", "每天一份"], readonly: "只读",
     tags: ["录音", "取回转写", "文字", "Markdown", "只读"],
     recorded: "今天已录", segs: (n: number) => `${n} 段对话 · 只录人声`, ctx: (label: string, n: number) => `${label} · 已录 ${n} 分钟`,
-    simulate: "模拟说一段话", again: "换一段再说", hint: "轻点表盘也能开始 · 表冠可以按",
+    simulate: "模拟说一段话", again: "换一段再说", hint: "轻点手表也能开始 · 按表冠回表盘",
     today: "今天", date: "11月28日 周六", dur: (h: number, m: number) => `${h}小时${m}分钟`, marks: "2 个标记", min: (n: number) => `${n}分钟`,
     transcript: "转写", allDays: "所有日期", settings: "设置", agentBtn: "Agent",
     old: ["08:40", 6, "08:42", "记得给车续保险，保单这个月底到期，顺便问问能不能加上划痕险。"] as const,
     search: "搜索说过的话", todos: "待办",
-    how: "怎么用", ask: "你对它说", sample: "示意", read: "读了",
-    wait: "等你说完…", reading: "正在通过 Phemo 读取…", working: "正在完成工作…", done: "交付已备好",
-    copy: "复制", cases: "场景", wall: "各家 agent 都是这一句话，点一个看看", pick: "发给",
-    send: (name: string) => `把这句话发给 ${name}`,
+    copy: "复制", cases: "换一件事",
+    notes: ["发给在你 Mac 上运行的 agent，它要读得到你的 iCloud 云盘", "第一次它会自己装好 Phemo 的 skill 和只读 MCP", "之后直接说事，不用再带链接"],
   },
   en: {
     h1: ["Every word you say, ", "put to work."],
@@ -48,38 +47,30 @@ const COPY = {
     c: ["iCloud Drive › Phemo", "a file a day"], readonly: "Read-only",
     tags: ["audio", "to transcribe", "text", "Markdown", "read-only"],
     recorded: "Recorded today", segs: (n: number) => `${n} conversations · speech only`, ctx: (label: string, n: number) => `${label} · ${n} min in`,
-    simulate: "Try speaking", again: "Say another", hint: "Tap the watch · Press the crown",
+    simulate: "Try speaking", again: "Say another", hint: "Tap the watch · Crown shows your watch face",
     today: "Today", date: "Sat, Nov 28", dur: (h: number, m: number) => `${h} hr, ${m} min`, marks: "2 marks", min: (n: number) => `${n} min`,
     transcript: "Transcript", allDays: "All days", settings: "Settings", agentBtn: "Agent",
     old: ["08:40", 6, "08:42", "Remember to renew the car insurance, the policy runs out this month. Ask if scratch cover can be added."] as const,
     search: "Search", todos: "To-dos",
-    how: "How to use", ask: "You ask", sample: "Example", read: "Read",
-    wait: "Waiting for you…", reading: "Reading through Phemo…", working: "Working…", done: "Ready for review",
-    copy: "Copy", cases: "Scenarios", wall: "One prompt, every agent. Tap one.", pick: "Send to",
-    send: (name: string) => `Send this to ${name}`,
+    copy: "Copy", cases: "Or another task",
+    notes: ["Send it to an agent on your Mac that can read your iCloud Drive", "The first time, it sets up the Phemo skill and read-only MCP by itself", "After that, just ask. No link needed"],
   },
-};
-
-/** The agent that performs each outcome by default, per language. */
-const CASE_AGENT: Record<Lang, string[]> = {
-  zh: ["workbuddy", "trae", "workbuddy", "kimi-code", "qwen-code", "kimi-code", "workbuddy", "qoder"],
-  en: ["claude-code", "cursor", "claude-code", "codex", "gemini-cli", "claude-code", "gemini-cli", "codex"],
 };
 
 /**
  * Where each outcome sits in a long day: the time the passage is said (`at`), when its conversation began
- * (`start`), what the conversation is, the paragraph said just before it (`before`, already transcribed on the
- * iPhone), and what the agent later reads for the outcome.
+ * (`start`), what the conversation is, and the paragraph said just before it (`before`, already transcribed on
+ * the iPhone).
  */
-const DEPTH: Record<string, { at: string; start: string; label: [string, string]; before: [string, string]; reads: [string, string] }> = {
-  proposal: { at: "14:32", start: "14:05", label: ["客户会", "Meeting"], before: ["我们三个仓现在都是纸质单据加 Excel，月底盘点要关仓两天，差异率一直在百分之三上下。", "All three warehouses still run on paper slips and Excel. The month-end count closes us for two days, and the variance stays around three percent."], reads: ["今天 52 分钟的客户会全文 · 此前 3 次相关对话", "Today's 52-min client meeting · 3 earlier talks"] },
-  bugfix: { at: "09:41", start: "09:30", label: ["站会", "Standup"], before: ["支付回调的重试已经合进主干了，今天灰度到百分之十，我盯一下错误率。", "The payment callback retry is merged. It goes to ten percent today, and I'll watch the error rate."], reads: ["今天 18 分钟的站会 · 上周两次提到同一问题", "Today's 18-min standup · 2 earlier mentions"] },
-  crm: { at: "11:05", start: "10:41", label: ["销售电话", "Sales call"], before: ["我们一共两百多个账号，财务、仓储、销售三个部门都在用，最怕的就是月底对不上账。", "We have a bit over two hundred seats across finance, warehousing and sales. What we dread most is the books not matching at month end."], reads: ["今天 37 分钟的销售电话 · 这位客户的 4 次通话", "Today's 37-min sales call · 4 earlier calls"] },
-  research: { at: "17:30", start: "17:02", label: ["用户访谈", "Interview"], before: ["我是做运营的，每天第一件事就是看昨天的数据，看板上没有的就得自己导出来算。", "I'm in operations. The first thing I do every day is check yesterday's numbers, and whatever the dashboard lacks I export and work out myself."], reads: ["本周 8 场访谈的全文 · 共 6 小时 40 分", "All 8 interviews this week · 6 h 40 min"] },
-  doctor: { at: "16:20", start: "16:11", label: ["门诊", "Clinic"], before: ["最近睡得怎么样？上次说的每天走半小时，坚持下来了吗？", "How have you been sleeping? And the half-hour walk every day we talked about, have you kept it up?"], reads: ["今天 14 分钟的门诊对话 · 上次复诊的医嘱", "Today's 14-min visit · notes from the last one"] },
-  lecture: { at: "10:15", start: "09:40", label: ["线性代数", "Lecture"], before: ["先回顾一下上节课：特征向量就是被矩阵作用以后方向不变的向量，只是长度乘了一个倍数。", "A quick recap of last time: an eigenvector keeps its direction when the matrix acts on it; only its length is scaled."], reads: ["今天 90 分钟的整堂课 · 本学期前 11 讲", "Today's 90-min lecture · 11 earlier lectures"] },
-  family: { at: "20:10", start: "19:58", label: ["晚饭后", "After dinner"], before: ["下周末大家都在家吗？小姨说她周六一早到，住一晚再走。", "Is everyone home next weekend? Auntie says she'll arrive early on Saturday and stay one night."], reads: ["这周家里的 5 段对话 · 3 件待办", "5 talks at home this week · 3 to-dos"] },
-  weekly: { at: "18:00", start: "17:41", label: ["周会", "Weekly sync"], before: ["先过一下各组的进展，每组两分钟，卡住的事情单独拿出来说。", "Let's go through each team's progress, two minutes each, and take anything blocked separately."], reads: ["本周 5 天的录音 · 31 小时 · 12 场会议", "This week's 5 days · 31 h · 12 meetings"] },
+const DEPTH: Record<string, { at: string; start: string; label: [string, string]; before: [string, string] }> = {
+  proposal: { at: "14:32", start: "14:05", label: ["客户会", "Meeting"], before: ["我们三个仓现在都是纸质单据加 Excel，月底盘点要关仓两天，差异率一直在百分之三上下。", "All three warehouses still run on paper slips and Excel. The month-end count closes us for two days, and the variance stays around three percent."] },
+  bugfix: { at: "09:41", start: "09:30", label: ["站会", "Standup"], before: ["支付回调的重试已经合进主干了，今天灰度到百分之十，我盯一下错误率。", "The payment callback retry is merged. It goes to ten percent today, and I'll watch the error rate."] },
+  crm: { at: "11:05", start: "10:41", label: ["销售电话", "Sales call"], before: ["我们一共两百多个账号，财务、仓储、销售三个部门都在用，最怕的就是月底对不上账。", "We have a bit over two hundred seats across finance, warehousing and sales. What we dread most is the books not matching at month end."] },
+  research: { at: "17:30", start: "17:02", label: ["用户访谈", "Interview"], before: ["我是做运营的，每天第一件事就是看昨天的数据，看板上没有的就得自己导出来算。", "I'm in operations. The first thing I do every day is check yesterday's numbers, and whatever the dashboard lacks I export and work out myself."] },
+  doctor: { at: "16:20", start: "16:11", label: ["门诊", "Clinic"], before: ["最近睡得怎么样？上次说的每天走半小时，坚持下来了吗？", "How have you been sleeping? And the half-hour walk every day we talked about, have you kept it up?"] },
+  lecture: { at: "10:15", start: "09:40", label: ["线性代数", "Lecture"], before: ["先回顾一下上节课：特征向量就是被矩阵作用以后方向不变的向量，只是长度乘了一个倍数。", "A quick recap of last time: an eigenvector keeps its direction when the matrix acts on it; only its length is scaled."] },
+  family: { at: "20:10", start: "19:58", label: ["晚饭后", "After dinner"], before: ["下周末大家都在家吗？小姨说她周六一早到，住一晚再走。", "Is everyone home next weekend? Auntie says she'll arrive early on Saturday and stay one night."] },
+  weekly: { at: "18:00", start: "17:41", label: ["周会", "Weekly sync"], before: ["先过一下各组的进展，每组两分钟，卡住的事情单独拿出来说。", "Let's go through each team's progress, two minutes each, and take anything blocked separately."] },
 };
 /** The day runs 07:00–23:00; recording started at 07:05. Speech comes in stretches; silence is not recorded. */
 const DAY = [7 * 60, 23 * 60] as const;
@@ -118,32 +109,25 @@ const ICON = {
 const bars = (n: number) => Array.from({ length: n }, (_, i) => `<i style="--i:${i};--h:${35 + ((i * 37) % 65)}%"></i>`).join("");
 
 export function scene(lang: Lang) {
-  const c = COPY[lang], l = lang === "zh" ? 0 : 1, zh = lang === "zh";
+  const c = COPY[lang], shared = AGENT_COPY[lang], l = lang === "zh" ? 0 : 1, zh = lang === "zh";
   const agentsHref = zh ? "/agents" : "/en/agents";
-  const name = (id: string) => AGENTS.find((a) => a.id === id)!.name;
   cloudId = 0;
-  const cases = USE_CASES.map((u, i) => {
+  const cases = USE_CASES.map((u) => {
     const x = DEPTH[u.id]!, at = minutes(x.at), since = at - DAY[0], total = Math.round(since * .62), conv = at - minutes(x.start);
     const elapsed = at - STARTED;
     return {
-      id: u.id, title: u.title[l]!, short: u.short[l]!, task: u.task[l]!, prompt: fullPrompt(lang, u.task[l]!), agent: CASE_AGENT[lang][i]!, deliverable: preview(u.id, lang),
+      id: u.id, title: u.title[l]!, short: u.short[l]!, task: u.task[l]!, prompt: fullPrompt(lang, u.task[l]!),
       at: x.at, now: +(since / (DAY[1] - DAY[0]) * 100).toFixed(2), ctx: c.ctx(x.label[l]!, conv), total: span(total, zh), segs: c.segs(Math.round(since / 11)),
       sub: `${c.date} · ${c.dur(Math.floor(total / 60), total % 60)} · ${c.marks}`,
-      sentences: u.speech[l]!, before: x.before[l]!, beforeTime: hm(at - 3), timer: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}:14`, reads: x.reads[l]!,
+      sentences: u.speech[l]!, before: x.before[l]!, beforeTime: hm(at - 3), timer: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}:14`,
     };
   });
   const first = cases[0]!;
   const full = (u: typeof first) => u.sentences.join(zh ? "" : " ");
-  const wall = agentsFor(lang);
-  const data = {
-    cases,
-    agents: Object.fromEntries(wall.map((a) => [a.id, { name: a.name, mark: agentMark(a.id, 24), send: c.send(a.name) }])),
-    join: zh ? "" : " ",
-    copy: { simulate: c.simulate, again: c.again, syncing: c.syncing, synced: c.synced, wait: c.wait, reading: c.reading, working: c.working, done: c.done },
-  };
+  const data = { cases, join: zh ? "" : " ", copy: { simulate: c.simulate, again: c.again, syncing: c.syncing, synced: c.synced } };
   const slot = (key: "a" | "b", icon: string, text: string[]) => `<div class="slot slot-${key}" data-anchor="${key}"><span class="slot-ico">${icon}</span><p><b>${text[0]}</b><small>${text[1]}</small></p></div>`;
 
-  return `<section class="journey s-heard s-saved s-asked s-done" data-journey data-stage="done" aria-label="${c.label}">
+  return `<section class="journey" data-journey data-stage="done" aria-label="${c.label}">
 <div class="j-head">
 <div><h1>${c.h1.map((p) => `<span>${p}</span>`).join("")}</h1><p class="j-sub">${c.sub}</p></div>
 <div class="j-cta"><span class="pill store">${c.soon}</span><small>${c.fine}</small></div>
@@ -189,15 +173,12 @@ ${slot("b", ICON.text, c.b)}
 </div>
 
 <div class="st st-agent">
-<div class="panel" data-anchor="agent">
-<nav class="pa-cases" aria-label="${c.cases}">${cases.map((u, i) => `<button type="button" data-play-case="${i}" title="${esc(u.title)}" aria-pressed="${i === 0}">${esc(u.short)}</button>`).join("")}</nav>
-<header class="pa-head"><span class="tile" data-active-mark>${agentMark(first.agent, 24)}</span><div><b data-active-agent>${esc(name(first.agent))}</b><span class="pa-status" data-agent-status>${c.done}</span></div><a class="pa-how" href="${agentsHref}" data-connect-open>${c.how}</a></header>
-<div class="pa-run" data-run>
-<div class="pa-ask"><button class="copy" type="button" data-copy="${esc(first.prompt)}" data-prompt-copy>${c.copy}</button><p><span class="pa-tag">${c.ask}</span><span class="pa-prompt" data-prompt-text>${promptHtml(lang, first.task, "data-prompt-task")}</span></p></div>
-<p class="pa-trace"><svg data-mark data-state="still" data-weight="1.3" viewBox="0 0 120 120" aria-hidden="true"></svg><span>${c.read}</span><span data-reads>${esc(first.reads)}</span></p>
-<div class="pa-result"><div class="pa-result-top"><h2 data-case-title>${esc(first.title)}</h2><span>${c.sample}</span></div><div class="pa-skel" aria-hidden="true"><i></i><i></i><i></i></div><div class="pa-result-body" data-deliverable>${first.deliverable}</div></div>
-</div>
-<div class="pa-wall"><p>${c.wall}</p><div class="wall">${wall.map((a) => `<button type="button" class="tile" data-pick-agent="${a.id}" title="${esc(a.name)}" aria-label="${c.pick} ${esc(a.name)}" aria-pressed="${a.id === first.agent}">${agentMark(a.id, 24)}</button>`).join("")}</div></div>
+<div class="panel" data-anchor="agent" data-agent-panel>
+<header class="pa-top"><h2>${shared.title}</h2><a href="${agentsHref}">${shared.more} <span aria-hidden="true">→</span></a></header>
+<div class="pa-prompt"><p>${promptHtml(lang, first.task, "data-prompt-task")}</p><button class="copy" type="button" data-copy="${esc(first.prompt)}" data-prompt-copy>${c.copy}</button></div>
+<nav class="pa-cases" aria-label="${c.cases}"><span>${c.cases}</span>${cases.map((u, i) => `<button type="button" data-play-case="${i}" title="${esc(u.title)}" aria-pressed="${i === 0}">${esc(u.short)}</button>`).join("")}</nav>
+<div class="pa-works"><div class="wall">${agentMarks(lang, 24)}</div><p>${shared.works}</p></div>
+<ol class="pa-notes">${c.notes.map((n) => `<li>${n}</li>`).join("")}</ol>
 </div>
 </div>
 </div>

@@ -18,7 +18,10 @@ function markSvg(publicDir: string) {
   return `<svg viewBox="0 0 120 120" aria-hidden="true">${still.replace(/fill="#[0-9A-Fa-f]{6}"/, 'fill="currentColor"')}</svg>`;
 }
 
-/** Links to /agents open the agent prompt dialog instead (site-client/main.mjs), except on /agents itself, which shows the same thing. */
+/**
+ * Links to /agents stay on the page instead (site-client/main.mjs): on the home page they lead to the agent panel
+ * of the figure, on other pages they open the prompt dialog. /agents itself shows the same thing.
+ */
 const opensConnect = (current: PageId) => (current === "agents" ? "" : " data-connect-open");
 
 function nav(lang: Lang, current: PageId, mark: string) {
@@ -75,7 +78,7 @@ export function renderPage(origin: string, id: PageId, lang: Lang, mark: string)
 ${nav(lang, id, mark)}
 <main>${body}</main>
 ${footer(lang, id)}
-${id === "agents" ? "" : connectDialog(lang, href(lang, "agents"))}
+${id === "agents" || id === "home" ? "" : connectDialog(lang, href(lang, "agents"))}
 </body></html>`;
 }
 

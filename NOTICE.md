@@ -15,17 +15,17 @@ the native calendar-only button frame and the new CI calendar glyph. All remaini
 are the actual CI pixels, downsampled to 540 × 1173. The watch images preserve aspect ratio at 416 px
 wide, trimming only black padding to 496 px tall; the complete central mark is removed for the site's
 animated vector overlay. Edits are confined to those regions; device artwork is unchanged.
-WebP versions of the refreshed screenshots are lossless. The watch-face images remain unchanged:
-neither language has the removed information button or AI-service configuration.
+WebP versions of the refreshed screenshots are lossless. The watch face (in the hero behind the app, and in
+the first feature card) is drawn HTML: an ordinary face with invented complications and nothing of Phemo on it.
 
 ## Home interaction artwork — 2026-11-28
 
 The hero is an interactive illustration, with Phemo's actual recording-screen pixels on the Watch,
-a live HTML Today transcript on iPhone, and illustrative results produced by the user's own agent.
+a live HTML Today transcript on iPhone, and the prompt to send to the user's own agent.
 The iPad and MacBook have been removed from the home page. The Watch and iPhone bezels are used
 at every viewport size, at their correct relative scale; the day timeline, the iCloud node, the
 iCloud Drive › Phemo library card and the agent panel are drawn HTML. The numbers in the figure
-(hours recorded, days kept, what the agent read) are illustrative.
+(hours recorded, days kept) are illustrative.
 
 The iCloud glyph (`src/scene.ts`) is the Simple Icons 16.38.1 drawing `icloud` (CC0-1.0 for the drawing),
 filled with iCloud's blue, at the owner's request. iCloud is a trademark of Apple Inc.; it marks where

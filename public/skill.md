@@ -133,4 +133,4 @@ The transcript is raw speech recognition of everything the watch heard: other pe
 - **Private.** These are private conversations, often with other people in them. Read them only when the user asks about their Phemo notes. Do not copy them to other folders, upload them or send them to other services unless the user explicitly asks.
 - Results you produce (summaries, drafts, to-do lists) stay in your conversation or where the user asks you to put them. Nothing is written back to Phemo.
 
-Source of the MCP server: https://github.com/phemo-ai/phemo/tree/main/mcp · All agents: https://phemo.app/agents
+The MCP server on npm: https://www.npmjs.com/package/@phemo/mcp · All agents: https://phemo.app/agents

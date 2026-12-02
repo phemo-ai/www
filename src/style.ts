@@ -625,5 +625,9 @@ a.pe-row:hover,button.pe-row:hover{background:#f4f4f6;border-radius:1.15em}
 .wall-row{flex-direction:column;gap:4px}
 .wall-label{line-height:1.4}
 }
+@media (max-width:380px){
+.nav{gap:8px;font-size:12px}.brand{gap:4px}.brand .wordmark{height:26px}
+.journey{--ph:340px}
+}
 @media (prefers-reduced-motion:reduce){.journey *,.journey *::before,.journey *::after{animation:none!important;transition:none!important}}
 `;

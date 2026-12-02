@@ -4,6 +4,7 @@
  * Bodies are trusted HTML.
  */
 import { VERSION, liveWatch, releaseNotes, watchFace } from "./live";
+import { intelligence, pricing } from "./intelligence";
 import { scene } from "./scene";
 export type Lang = "zh" | "en";
 
@@ -85,7 +86,7 @@ const HOME: Record<Lang, HomeCopy> = {
     ],
     policy: "隐私政策全文", terms: "使用条款",
     reqH: "需要什么",
-    req: [["手表", "Apple Watch，watchOS 26 或更新"], ["手机", "iPhone，iOS 27 或更新"], ["iCloud", "登录 Apple 账户并打开 iCloud 云盘"], ["要点和待办", "支持并启用 Apple 智能的 iPhone（中国区版本不提供），或者你自己的 agent"], ["agent", "iPhone 上任意 agent app（在 Phemo 里复制后粘贴），或一台登录同一 Apple 账户的 Mac 上的 agent"]],
+    req: [["手表", "Apple Watch，watchOS 26 或更新"], ["手机", "iPhone，iOS 27 或更新"], ["iCloud", "登录 Apple 账户并打开 iCloud 云盘"], ["要点和待办", "支持并启用 Apple 智能的 iPhone（受设备、语言和地区可用性限制），或者你自己的 agent"], ["agent", "iPhone 上任意 agent app（在 Phemo 里复制后粘贴），或一台登录同一 Apple 账户的 Mac 上的 agent"]],
     faqH: "常见问题",
     faq: [
       ["会很耗电吗？", "安静时手表只在判断有没有人说话，不编码也不上传；有人说话时才处理。实际续航取决于机型、电池状况和说话多少，建议先戴一个工作日试试。"],
@@ -126,7 +127,7 @@ const HOME: Record<Lang, HomeCopy> = {
     ],
     policy: "Full privacy policy", terms: "Terms of use",
     reqH: "What you need",
-    req: [["Watch", "Apple Watch on watchOS 26 or later"], ["Phone", "iPhone on iOS 27 or later"], ["iCloud", "Signed in, with iCloud Drive on"], ["Highlights and to-dos", "A supported iPhone with Apple Intelligence enabled (unavailable in the China storefront), or your own agent"], ["Agent", "Any agent app on your iPhone (copy in Phemo, then paste), or an agent on a Mac signed in to the same Apple Account"]],
+    req: [["Watch", "Apple Watch on watchOS 26 or later"], ["Phone", "iPhone on iOS 27 or later"], ["iCloud", "Signed in, with iCloud Drive on"], ["Highlights and to-dos", "A supported iPhone with Apple Intelligence enabled (subject to device, language and regional availability), or your own agent"], ["Agent", "Any agent app on your iPhone (copy in Phemo, then paste), or an agent on a Mac signed in to the same Apple Account"]],
     faqH: "Questions",
     faq: [
       ["Does it drain the battery?", "In silence the watch only checks whether someone is talking; nothing is encoded or uploaded. Real battery life depends on the model, battery health and how much is said; try it for a working day."],
@@ -147,6 +148,8 @@ const HOME: Record<Lang, HomeCopy> = {
 function home(lang: Lang): string {
   const c = HOME[lang];
   return `${scene(lang)}
+${intelligence(lang)}
+${pricing(lang)}
 
 <section class="features" id="features"><div class="wrap">
 <h2>${c.featH}</h2>
@@ -175,7 +178,7 @@ function home(lang: Lang): string {
 </div></section>`;
 }
 
-const UPDATED = { zh: "生效日期：2026 年 11 月 28 日", en: "Effective 28 November 2026" };
+const UPDATED = { zh: "生效日期：2026 年 12 月 2 日", en: "Effective 2 December 2026" };
 
 interface Doc { title: string; body: string }
 
@@ -184,12 +187,12 @@ function privacyPolicy(lang: Lang): Doc {
     return {
       title: "隐私政策",
       body: `<p class="updated">${UPDATED.zh}</p>
-<p>Phemo 由 Benchyard Co., Limited（香港，下称「我们」）提供。Phemo 会录下你身边的人声，这是非常私密的数据，所以我们的设计是：<strong>你的录音、文字、要点和待办只存在你自己的设备和 iCloud 里。Phemo 没有处理你数据的服务器，我们看不到也拿不到这些内容。</strong>下面用平实的语言说明数据怎么流转。</p>
+<p>Phemo 由 Benchyard Co., Limited（香港，下称「我们」）提供。Phemo 会录下你身边的人声，这是非常私密的数据，所以我们的设计是：<strong>你的录音、文字、要点和待办保存在你自己的设备和 iCloud 里；可选分享与系统集成见下文。Phemo 没有处理你数据的服务器，我们看不到也拿不到这些内容。</strong>下面用平实的语言说明数据怎么流转。</p>
 
 <h2>存在你自己 iCloud 里的数据</h2>
 <div class="tablewrap"><table>
 <tr><th>数据</th><th>内容</th></tr>
-<tr><td>录音片段</td><td>Apple Watch 检测到有人说话时录下的音频（AAC，单声道 16 kHz）。安静的部分不录。可能包含你和身边其他人的声音。</td></tr>
+<tr><td>录音片段</td><td>Apple Watch 检测到有人说话时录下的音频。安静的部分不录。可能包含你和身边其他人的声音。</td></tr>
 <tr><td>转写文字</td><td>录音转成的文字和每句话的时间</td></tr>
 <tr><td>要点和待办</td><td>根据当天文字生成的总结、要点和待办，以及你的修改</td></tr>
 <tr><td>Markdown 文件</td><td>iPhone 把每天的内容写进 iCloud 云盘的 Phemo 文件夹，方便你和你自己的 agent 读取</td></tr>
@@ -199,18 +202,22 @@ function privacyPolicy(lang: Lang): Doc {
 <h2>在你设备上完成的处理</h2>
 <ul>
 <li><strong>转写</strong>：录音在你的 iPhone 上用 Apple 的语音识别转成文字，音频不会发给我们或任何语音识别服务。</li>
-<li><strong>要点和待办（Apple 智能）</strong>：内置总结、要点和待办仅由支持并启用 Apple 智能的 iPhone 上的 Apple 模型生成，文字不离开设备。中国区版本不提供此功能。</li>
+<li><strong>要点和待办（Apple 智能）</strong>：内置总结、要点和待办仅由支持并启用 Apple 智能的 iPhone 上的 Apple 模型生成，自动每日总结在设备上完成；功能受设备、语言和地区可用性限制。</li>
 </ul>
 
+<h2>可选智能功能与系统集成</h2>
+<p>在获准启用 Apple 私有云计算的版本中，只有经你开启，复杂问答的相关文字才会发送至 Apple，受可用性与使用额度限制。自动每日摘要始终在设备上处理，Phemo 不运营 AI 服务器。</p>
+<p>聚焦搜索与 Siri 内容发现默认关闭。开启后，会将转写文字写入这台设备的系统索引，关闭后移除索引。小组件文字预览另设开关。添加提醒事项或日历事件需要你确认并授予相应权限。这些副本属于对应应用，删除 Phemo 数据不会删除它们。</p>
+<p>图片笔记只处理你选择的照片。你核对后，可将描述与缩小后的图片保存到导出文件夹。翻译与写作工具遵循 Apple 的系统设置和条款。分享给个人 agent 时，会将你选择的内容交给对应应用。</p>
 <h2>你自己的 agent</h2>
-<p>没有 Apple 智能时，以及在中国区版本中，Phemo 仍会在 iPhone 本地转写并将原话写成 iCloud 云盘里的 Markdown。你可以让自己的 agent 读取这些文件，由它总结、提取待办并使用它自己的工具完成工作。读取范围由你的授权决定；它如何处理数据、是否传到境外，适用该 agent 和所用工具的条款与隐私政策。内容不经过 Phemo 服务器。</p>
+<p>没有 Apple 智能时，Phemo 仍会在 iPhone 本地转写并将原话写成 iCloud 云盘里的 Markdown。你可以让自己的 agent 读取这些文件，由它总结、提取待办并使用它自己的工具完成工作。读取范围由你的授权决定；它如何处理数据、是否传到境外，适用该 agent 和所用工具的条款与隐私政策。内容不经过 Phemo 服务器。</p>
 
 <h2>我们收集的数据</h2>
 <p>无。Phemo 不需要注册账号，不收集位置、通讯录或健康数据，不使用广告标识符，不接入任何第三方统计或广告 SDK。如果你给我们写信，我们只用你提供的信息回复你。</p>
 
 <h2>其他会接触数据的一方</h2>
 <ul>
-<li><strong>Apple</strong>：iCloud 存储你的数据；语音识别和 Apple 智能在你的设备上运行。</li>
+<li><strong>Apple</strong>：iCloud 存储你的数据；语音识别和每日总结在设备上运行。可选私有云计算由 Apple 处理。</li>
 <li><strong>你自己的 agent</strong>：只有你自己在电脑上把 agent 指向 iCloud 云盘里的 Phemo 文件夹，它才能读取这些文件。它如何处理数据，适用它自己的隐私政策。</li>
 </ul>
 <p>我们不会出售数据，也不会用你的录音或文字训练 AI 模型。</p>
@@ -238,12 +245,12 @@ function privacyPolicy(lang: Lang): Doc {
   return {
     title: "Privacy Policy",
     body: `<p class="updated">${UPDATED.en}</p>
-<p>Phemo is provided by Benchyard Co., Limited, Hong Kong ("we"). Phemo records voices around you, which is very personal data, so it is designed this way: <strong>your audio, transcripts, highlights and to-dos live only on your devices and in your own iCloud. Phemo has no server that handles your data, so we cannot see or get to any of it.</strong> Here is how data moves, in plain words.</p>
+<p>Phemo is provided by Benchyard Co., Limited, Hong Kong ("we"). Phemo records voices around you, which is very personal data, so it is designed this way: <strong>your audio, transcripts, highlights and to-dos are stored on your devices and in your own iCloud; optional sharing and integrations are described below. Phemo has no server that handles your data, so we cannot see or get to any of it.</strong> Here is how data moves, in plain words.</p>
 
 <h2>Data in your own iCloud</h2>
 <div class="tablewrap"><table>
 <tr><th>Data</th><th>What it is</th></tr>
-<tr><td>Audio chunks</td><td>Audio your Apple Watch records while it detects speech (AAC, mono 16 kHz). Silence is not recorded. It may contain your voice and the voices of people near you.</td></tr>
+<tr><td>Audio chunks</td><td>Audio your Apple Watch records while it detects speech. Silence is not recorded. It may contain your voice and the voices of people near you.</td></tr>
 <tr><td>Transcripts</td><td>The text of the audio and the time of each sentence</td></tr>
 <tr><td>Highlights and to-dos</td><td>Summaries, highlights and to-dos made from the day's text, and your edits</td></tr>
 <tr><td>Markdown files</td><td>Your iPhone writes each day into the Phemo folder in iCloud Drive, so you and your own agents can read it</td></tr>
@@ -253,18 +260,22 @@ function privacyPolicy(lang: Lang): Doc {
 <h2>Processing on your devices</h2>
 <ul>
 <li><strong>Transcription</strong>: audio is turned into text on your iPhone with Apple's speech recognition. It is never sent to us or to any speech recognition service.</li>
-<li><strong>Highlights and to-dos (Apple Intelligence)</strong>: built-in summaries, highlights and to-dos use only Apple's on-device model on supported iPhones with Apple Intelligence enabled. The text stays on the device. This feature is unavailable in the China storefront.</li>
+<li><strong>Highlights and to-dos (Apple Intelligence)</strong>: built-in summaries, highlights and to-dos use Apple's on-device model on supported iPhones with Apple Intelligence enabled. The text stays on the device. This feature is subject to device, language and regional availability.</li>
 </ul>
 
+<h2>Optional intelligence and system integrations</h2>
+<p>In builds enabled for Apple Private Cloud Compute, you can opt in before relevant text is sent to Apple for complex questions. Apple availability and usage limits apply. Automatic daily summaries remain on device. Phemo does not operate an AI server.</p>
+<p>Spotlight and Siri discovery is off until you enable it. This donates transcript text to the device's system index; turning it off removes that index. Widget text previews have a separate choice. Adding a reminder or calendar event requires your confirmation and the applicable system permission. These copies belong to those apps and remain there if you delete Phemo data.</p>
+<p>Photo notes process only a photo you select. Reviewed descriptions and a resized copy can be saved in your exports. Translation and Writing Tools follow Apple's system settings and terms. Sharing to your own agent transfers the content you select to that app.</p>
 <h2>Your own agent</h2>
-<p>Without Apple Intelligence, and in the China storefront, Phemo still transcribes on your iPhone and writes what was said as Markdown in iCloud Drive. You can have your own agent read these files, summarise them, extract to-dos and work with its own tools. Your permissions determine what it can read. Its data handling and processing locations are governed by the agent’s and tools’ terms and privacy policies. Nothing passes through a Phemo server.</p>
+<p>Without Apple Intelligence, Phemo still transcribes on your iPhone and writes what was said as Markdown in iCloud Drive. You can have your own agent read these files, summarise them, extract to-dos and work with its own tools. Your permissions determine what it can read. Its data handling and processing locations are governed by the agent’s and tools’ terms and privacy policies. Nothing passes through a Phemo server.</p>
 
 <h2>Data we collect</h2>
 <p>None. Phemo needs no account, collects no location, contacts or health data, uses no advertising identifier and includes no third-party analytics or advertising SDK. If you email us, we use what you send only to reply.</p>
 
 <h2>Others who handle data</h2>
 <ul>
-<li><strong>Apple</strong>: iCloud stores your data; speech recognition and Apple Intelligence run on your devices.</li>
+<li><strong>Apple</strong>: iCloud stores your data; speech recognition and daily summaries run on your devices. Apple handles optional Private Cloud Compute requests.</li>
 <li><strong>Your own agents</strong> can read the files only if you point them at the Phemo folder in iCloud Drive on your computer. Their own privacy policies govern what they do with it.</li>
 </ul>
 <p>We never sell data and do not train AI models on your recordings or transcripts.</p>
@@ -297,13 +308,13 @@ function terms(lang: Lang): Doc {
       body: `<p class="updated">${UPDATED.zh}</p>
 <p>欢迎使用 Phemo。Phemo 由 Benchyard Co., Limited（下称「我们」）提供。下载或使用 Phemo，即表示你同意本条款和<a href="#privacy-policy" data-dialog>隐私政策</a>。</p>
 <h2>1. 服务内容</h2>
-<p>Phemo 在 Apple Watch 上录下人声，在你的 iPhone 本地转写，并把内容存进你自己的 iCloud。内置要点和待办只由支持并启用 Apple 智能的 iPhone 生成，中国区版本不提供。没有 Apple 智能时，以及在中国区版本中，你可以让自己的 agent 读取 Markdown 并总结。语音识别和 AI 生成的结果可能有错误或遗漏，请勿将其作为唯一依据做出重要决定。</p>
+<p>Phemo 在 Apple Watch 上录下人声，在你的 iPhone 本地转写，并把内容存进你自己的 iCloud。内置要点和待办只由支持并启用 Apple 智能的 iPhone 生成，并受设备、语言和地区可用性限制。没有 Apple 智能时，你可以让自己的 agent 读取 Markdown 并总结。语音识别和 AI 生成的结果可能有错误或遗漏，请勿将其作为唯一依据做出重要决定。</p>
 <h2>2. 合法使用</h2>
 <p>你对使用 Phemo 录下的内容负责。你承诺遵守所在地关于录音、隐私和个人信息保护的法律，在需要时告知被录音的人并取得同意；不在法律或场所规定禁止录音的地方使用；不将 Phemo 用于偷录、跟踪、骚扰或其他侵害他人权益的行为。</p>
 <h2>3. 你的内容</h2>
 <p>你录下的音频、文字和由此生成的总结归你所有。内容存放在你自己的设备和 iCloud 中，我们不接触也不处理你的内容。你自己使用的 agent 及其工具如何读取和处理文件，适用各自的条款和隐私政策。</p>
 <h2>4. 设备与账户</h2>
-<p>Phemo 不需要注册账号。请妥善保管你的设备和 Apple 账户；你授权 agent 读取 Phemo 文件及使用其工具，视为你的操作，相关费用由你和该提供方结算。Phemo 目前免费提供。</p>
+<p>Phemo 不需要注册账号。请妥善保管你的设备和 Apple 账户；你授权 agent 读取 Phemo 文件及使用其工具，视为你的操作，相关费用由你和该提供方结算。Phemo 计划以一次性付费下载形式发售，不收取 Phemo 订阅费。实际售价与退款政策以你所在地区的 App Store 为准。</p>
 <h2>5. 系统限制</h2>
 <p>Phemo 受 watchOS 的限制：通话、Siri 等会暂时中断录音；系统可能因电量、内存或更新结束 App；录音需要在 App 前台开始。我们会尽力自动恢复，但不能保证录下所有内容。</p>
 <h2>6. 服务变更与中止</h2>
@@ -323,13 +334,13 @@ function terms(lang: Lang): Doc {
     body: `<p class="updated">${UPDATED.en}</p>
 <p>Welcome to Phemo, provided by Benchyard Co., Limited ("we"). By downloading or using Phemo you agree to these terms and our <a href="#privacy-policy" data-dialog>Privacy Policy</a>.</p>
 <h2>1. The service</h2>
-<p>Phemo records speech on your Apple Watch, transcribes it on your iPhone and stores it in your own iCloud. Built-in highlights and to-dos use only Apple Intelligence on supported iPhones with it enabled, and are unavailable in the China storefront. Without Apple Intelligence, and in the China storefront, you can have your own agent read and summarise the Markdown. Transcripts and AI output can contain mistakes or omissions, so don't rely on them alone for important decisions.</p>
+<p>Phemo records speech on your Apple Watch, transcribes it on your iPhone and stores it in your own iCloud. Built-in highlights and to-dos use only Apple Intelligence on supported iPhones with it enabled, and are subject to device, language and regional availability. Without Apple Intelligence, you can have your own agent read and summarise the Markdown. Transcripts and AI output can contain mistakes or omissions, so don't rely on them alone for important decisions.</p>
 <h2>2. Lawful use</h2>
 <p>You are responsible for what you record with Phemo. You agree to follow the recording, privacy and data-protection laws that apply to you, to tell people and obtain their consent where required, not to use Phemo where recording is prohibited by law or by the venue, and not to use it for covert recording, stalking, harassment or anything that harms others.</p>
 <h2>3. Your content</h2>
 <p>The audio you record, its transcripts and the summaries made from them belong to you. They stay on your devices and in your own iCloud; we never receive or process them. Any agent you use and its tools handle the files under their own terms and privacy policies.</p>
 <h2>4. Devices and accounts</h2>
-<p>Phemo needs no account. Keep your devices and Apple Account safe; authorising an agent to read your Phemo files and use its tools counts as your own action, and any charges are between you and that provider. Phemo is currently free.</p>
+<p>Phemo needs no account. Keep your devices and Apple Account safe; authorising an agent to read your Phemo files and use its tools counts as your own action, and any charges are between you and that provider. Phemo is planned as a one-time paid download with no Phemo subscription. Your local App Store displays the final price and applicable refund terms.</p>
 <h2>5. System limits</h2>
 <p>Phemo works within watchOS limits: calls and Siri interrupt recording for a while, the system may end the app for battery, memory or updates, and recording has to be started from the app. We resume automatically where we can but cannot guarantee that everything is recorded.</p>
 <h2>6. Changes and termination</h2>

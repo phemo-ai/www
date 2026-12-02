@@ -5,6 +5,7 @@ import { frame } from "../brand/phemo-mark.mjs";
 document.documentElement.classList.remove("no-js");
 
 const NS = "http://www.w3.org/2000/svg";
+const traditional = document.documentElement.lang === "zh-Hant";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const now = () => performance.now() / 1000;
 
@@ -389,8 +390,8 @@ document.addEventListener("click", async (e) => {
       if (copied) selection.removeAllRanges();
     }
   }
-  b.textContent = copied ? (zh ? "已复制" : "Copied") : (zh ? "已选中" : "Selected");
-  b.setAttribute("aria-label", copied ? (zh ? "已复制" : "Copied") : (zh ? "复制失败，文字已选中，请手动复制" : "Copy failed. Text selected; copy it manually."));
+  b.textContent = copied ? (zh ? (traditional ? "已複製" : "已复制") : "Copied") : (zh ? (traditional ? "已選取" : "已选中") : "Selected");
+  b.setAttribute("aria-label", copied ? (zh ? (traditional ? "已複製" : "已复制") : "Copied") : (zh ? (traditional ? "複製失敗，文字已選取，請手動複製" : "复制失败，文字已选中，请手动复制") : "Copy failed. Text selected; copy it manually."));
   b.classList.toggle("done", copied);
   setTimeout(() => {
     b.textContent = label; b.classList.remove("done");
@@ -426,4 +427,20 @@ if (dialogs.length && dialogs[0].showModal) {
   addEventListener("popstate", sync);
   addEventListener("hashchange", sync);
   sync();
+}
+
+// A fictional example illustrates the confirmation boundary without writing personal data.
+for (const demo of document.querySelectorAll('[data-memory-demo]')) {
+  const panel = demo.querySelector('[data-memory-action]');
+  const confirm = demo.querySelector('[data-memory-confirm]');
+  demo.querySelector('[data-memory-next]')?.addEventListener('click', () => {
+    panel.classList.add('active');
+    panel.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'nearest' });
+    confirm.focus({ preventScroll: true });
+  });
+  confirm?.addEventListener('click', () => {
+    const status = demo.querySelector('[data-memory-status]');
+    status.textContent = status.dataset.message;
+    confirm.disabled = true;
+  });
 }

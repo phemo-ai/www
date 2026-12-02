@@ -7,9 +7,11 @@ const browser = await chromium.launch({headless:true, ...(process.env.CHROMIUM_P
 try {
  for (const [locale,path] of [['en','/en/'],['zh','/'],['zh-Hant','/zh-Hant/']]) {
   for (const width of [1440,390]) {
-   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',locale:locale==='zh'?'zh-CN':locale==='zh-Hant'?'zh-TW':'en-US'});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(root+path,{waitUntil:'networkidle'});
+   const response=await page.goto(root+path,{waitUntil:'networkidle'});
+   if (!response.ok()) throw new Error('Page request failed: '+response.status());
+   if (await page.locator('html').getAttribute('lang') !== (locale==='zh'?'zh-Hans':locale)) throw new Error('Wrong document language');
    await page.screenshot({path:`${output}/home-${locale}-${width}.png`});
    await page.locator('#intelligence').scrollIntoViewIfNeeded();
    await page.locator('.memory-source summary').click();
@@ -29,7 +31,7 @@ try {
   }
  }
  for (const path of ['/en/','/','/zh-Hant/']) {
-  const page=await browser.newPage({viewport:{width:320,height:800},javaScriptEnabled:false});
+  const page=await browser.newPage({viewport:{width:320,height:800},javaScriptEnabled:false,locale:path==='/'?'zh-CN':path.includes('Hant')?'zh-TW':'en-US'});
   await page.goto(root+path+'#privacy-policy');
   if (!(await page.locator('#privacy-policy').isVisible())) throw new Error('No-JS privacy unavailable');
   if (await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw new Error('320px no-JS overflow');

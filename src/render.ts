@@ -1,7 +1,9 @@
 /** Renders the site to static files: the one page, zh at / and en at /en/, plus robots.txt and sitemap.xml. */
+import { Converter } from "opencc-js";
 import { readFileSync } from "node:fs";
 import { type Lang, dialogs, page } from "./content";
 import { VERSION } from "./live";
+import { MEMORY_CSS } from "./intelligence";
 import { SITE_CSS } from "./style";
 import { WORDMARK } from "./wordmark";
 
@@ -16,12 +18,11 @@ function markSvg(publicDir: string) {
 }
 
 function nav(lang: Lang, mark: string) {
-  const zh = lang === "zh", other: Lang = zh ? "en" : "zh";
+  const zh = lang === "zh";
   // /lang/<lang> remembers the choice in a cookie (worker/index.ts), then goes to the page in that language.
-  const switchTo = `/lang/${other}?next=${encodeURIComponent(href(other))}`;
   return `<header class="top"><div class="wrap">
 <a class="brand" href="${href(lang)}" aria-label="Phemo">${mark}${WORDMARK}</a>
-<nav class="nav"><a href="#privacy">${zh ? "隐私" : "Privacy"}</a><a class="lang" href="${switchTo}" hreflang="${other === "zh" ? "zh-Hans" : "en"}" lang="${other === "zh" ? "zh-Hans" : "en"}">${zh ? "English" : "中文"}</a></nav>
+<nav class="nav"><a href="#intelligence">${zh ? "智能" : "Intelligence"}</a><a href="#pricing">${zh ? "价格" : "Pricing"}</a><a href="/lang/en?next=/en/" lang="en">EN</a><a href="/lang/zh?next=/" lang="zh-Hans">简</a><a href="/lang/zh-Hant?next=/zh-Hant/" lang="zh-Hant">繁</a></nav>
 </div></header>`;
 }
 
@@ -47,7 +48,8 @@ export function renderPage(origin: string, lang: Lang, mark: string): string {
 <link rel="canonical" href="${esc(url)}">
 <link rel="alternate" hreflang="zh-Hans" href="${esc(origin + href("zh"))}">
 <link rel="alternate" hreflang="en" href="${esc(origin + href("en"))}">
-<link rel="alternate" hreflang="x-default" href="${esc(origin + href("zh"))}">
+<link rel="alternate" hreflang="zh-Hant" href="${esc(origin + "/zh-Hant/")}">
+<link rel="alternate" hreflang="x-default" href="${esc(origin + href("en"))}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
@@ -61,7 +63,7 @@ export function renderPage(origin: string, lang: Lang, mark: string): string {
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="${lang === "zh" ? "zh_CN" : "en_US"}">
 <meta name="twitter:card" content="summary_large_image">
-<style>${SITE_CSS}</style>
+<style>${SITE_CSS}${MEMORY_CSS}</style>
 </head><body class="home">
 ${nav(lang, mark)}
 <main>${text.body}</main>
@@ -75,8 +77,15 @@ export function renderSite(origin: string, publicDir: string): Map<string, strin
   const mark = markSvg(publicDir);
   const out = new Map<string, string>();
   for (const lang of LANGS) out.set(`${href(lang)}index.html`, renderPage(origin, lang, mark));
+  const traditional = Converter({ from: "cn", to: "twp" })(renderPage(origin, "zh", mark))
+    .replace('<html lang="zh-Hans"', '<html lang="zh-Hant"')
+    .replace('<a class="brand" href="/"', '<a class="brand" href="/zh-Hant/"')
+    .replace(`<link rel="canonical" href="${esc(origin)}/">`, `<link rel="canonical" href="${esc(origin)}/zh-Hant/">`)
+    .replace(`<meta property="og:url" content="${esc(origin)}/">`, `<meta property="og:url" content="${esc(origin)}/zh-Hant/">`)
+    .replace('content="zh_CN"', 'content="zh_TW"');
+  out.set("/zh-Hant/index.html", traditional);
   out.set("/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
-  const urls = LANGS.map((l) => `<url><loc>${esc(origin + href(l))}</loc></url>`).join("");
+  const urls = ["/", "/en/", "/zh-Hant/"].map((path) => `<url><loc>${esc(origin + path)}</loc></url>`).join("");
   out.set("/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
   return out;
 }

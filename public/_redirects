@@ -22,3 +22,15 @@
 /en/agents/ /en/#agent 302
 /en/changelog /en/#whats-new 302
 /en/changelog/ /en/#whats-new 302
+
+# Traditional Chinese deep links used in App Store metadata.
+/zh-Hant/privacy /zh-Hant/#privacy-policy 302
+/zh-Hant/privacy/ /zh-Hant/#privacy-policy 302
+/zh-Hant/terms /zh-Hant/#terms 302
+/zh-Hant/terms/ /zh-Hant/#terms 302
+/zh-Hant/support /zh-Hant/#faq 302
+/zh-Hant/support/ /zh-Hant/#faq 302
+/zh-Hant/agents /zh-Hant/#agent 302
+/zh-Hant/agents/ /zh-Hant/#agent 302
+/zh-Hant/changelog /zh-Hant/#whats-new 302
+/zh-Hant/changelog/ /zh-Hant/#whats-new 302

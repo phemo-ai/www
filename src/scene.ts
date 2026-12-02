@@ -25,7 +25,7 @@ const COPY = {
   zh: {
     h1: ["一日万言，", "句句有着落。"],
     sub: "无 Phemo 服务器 · 无账号",
-    soon: "即将上架 App Store", fine: "免费 · TestFlight 内测中",
+    soon: "即将上架 App Store", fine: "$9.90 计划首发价 · 一次买断",
     label: "演示：手表把声音直接存进你的 iCloud，iPhone 取回转成文字，再由你的 agent 读取并完成工作",
     cloud: "你的 iCloud", account: "只在你的账户里，全程同步", syncing: "同步中…", synced: "已同步",
     a: ["录音", "手表直传"], bc: ["文字 · 标记 · 待办", "iCloud 云盘 › Phemo", "每天一份"],
@@ -38,7 +38,7 @@ const COPY = {
   en: {
     h1: ["Make every ", "word count."],
     sub: "No Phemo server · No account",
-    soon: "Coming to the App Store", fine: "Free · in TestFlight beta",
+    soon: "Coming to the App Store", fine: "$9.90 planned launch price · pay once",
     label: "Demo: the watch saves sound straight to your iCloud, the iPhone fetches it and turns it into text, and your agent reads it and does the work",
     cloud: "Your iCloud", account: "Only in your account, in sync all the way", syncing: "Syncing…", synced: "In sync",
     a: ["Audio", "From the watch"], bc: ["Text · marks · to-dos", "iCloud Drive › Phemo", "a file a day"],

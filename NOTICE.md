@@ -36,8 +36,8 @@ https://lucide.dev/license); the figure's other glyphs are our own drawings.
 `src/wordmark.ts` — the first letter is a lowercase Greek φ drawn for Phemo as a single pen stroke of even
 weight (our own drawing); "hemo" is set in Borel by Rosalie Wagner (Copyright 2023 The Borel Project Authors,
 SIL Open Font License 1.1, https://github.com/google/fonts/tree/main/ofl/borel), shaped with its joining
-alternates, converted to outlines and merged with the φ into filled paths. No font file is served. The OFL
-permits commercial use of the outlines; the font itself is not redistributed.
+alternates, converted to outlines and merged with the φ into filled paths. The header headline uses the same Borel font, self-hosted as
+`public/fonts/borel-regular.ttf` with its SIL Open Font License in `public/fonts/BOREL-LICENSE.txt`.
 
 At the owner's explicit request, the hero restores the separate crown and crownless-watch assets
 from 2235e6a. Only the separate crown and screen feedback animate. This crown edit is a conscious

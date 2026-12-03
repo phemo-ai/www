@@ -7,7 +7,6 @@ import { VERSION, releaseNotes } from "./live";
 import { pricing } from "./intelligence";
 import { scene } from "./scene";
 import { watchFeatures } from "./watch-features";
-import { secondaryAgent } from "./agents";
 export type Lang = "zh" | "en";
 
 export interface PageText {
@@ -40,7 +39,7 @@ const HOME: Record<Lang, HomeCopy> = {
       ["没有 Apple 智能，怎么得到总结和待办？", "仍可录音、转写、搜索和回听。Apple 智能需要受支持的设备、语言和地区，并在系统设置中启用。"],
       ["怎样删除我的数据？", "在 iPhone 的 Phemo 中打开“信息 → 删除全部数据”，会删除你 iCloud 里的全部 Phemo 数据，无法恢复。我们这边没有你的数据。"],
     ],
-    ask: `还有问题？写信给 <a href="mailto:support@phemo.app">support@phemo.app</a>，附上手表型号、watchOS 版本和问题发生的大致时间。`,
+    ask: `还有问题？<a href="mailto:support@phemo.app">support@phemo.app</a>`,
   },
   en: {
     title: "Phemo · Always-on recording on Apple Watch that keeps only what was said",
@@ -59,28 +58,23 @@ const HOME: Record<Lang, HomeCopy> = {
       ["No Apple Intelligence: how do I get summaries and to-dos?", "Recording, transcription, search and playback still work. Apple Intelligence needs a supported device, language and region, and must be enabled in system settings."],
       ["How do I delete my data?", "In Phemo on your iPhone, open Info → Delete All Data. It deletes all Phemo data in your iCloud and cannot be undone. We hold none of your data."],
     ],
-    ask: `More questions? Email <a href="mailto:support@phemo.app">support@phemo.app</a> with your watch model, watchOS version and roughly when it happened.`,
+    ask: `Questions? <a href="mailto:support@phemo.app">support@phemo.app</a>`,
   },
 };
 
 function home(lang: Lang): string {
   const c = HOME[lang];
   return `${scene(lang)}
-${secondaryAgent(lang)}
 ${watchFeatures(lang)}
+${pricing(lang, c.reqH, c.req)}
 
-<section class="more"><div class="wrap more-grid">
-<div>
-<h2>${c.reqH}</h2>
-<dl class="req">${c.req.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-</div>
+<section class="more"><div class="wrap">
 <div id="faq">
 <h2>${c.faqH}</h2>
 <div class="faq">${c.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 <p class="ask">${c.ask}</p>
 </div>
-</div></section>
-${pricing(lang)}`;
+</div></section>`;
 }
 
 const UPDATED = { zh: "生效日期：2026 年 12 月 2 日", en: "Effective 2 December 2026" };

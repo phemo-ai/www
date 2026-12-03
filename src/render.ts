@@ -22,7 +22,7 @@ function nav(lang: Lang, mark: string) {
   // /lang/<lang> remembers the choice in a cookie (worker/index.ts), then goes to the page in that language.
   return `<header class="top"><div class="wrap">
 <a class="brand" href="${href(lang)}" aria-label="Phemo">${mark}${WORDMARK}</a>
-<nav class="nav"><a class="language-toggle" href="${zh ? "/lang/en?next=/en/" : "/lang/zh?next=/"}" lang="${zh ? "en" : "zh-Hans"}" aria-label="${zh ? "Switch to English" : "切换到简体中文"}">${zh ? "English" : "简体中文"}</a></nav>
+<nav class="nav"><details class="language-menu"><summary aria-label="${zh ? "选择语言" : "Choose language"}">${zh ? "ZH" : "EN"}</summary><div><a href="/lang/en?next=/en/" lang="en"${!zh ? ' aria-current="true"' : ''}>EN</a><a href="/lang/zh?next=/" lang="zh-Hans"${zh ? ' aria-current="true"' : ''}>ZH</a></div></details></nav>
 </div></header>`;
 }
 

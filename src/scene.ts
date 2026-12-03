@@ -11,6 +11,7 @@
  * also sets the agent up) with its copy button, the outcomes to pick from and the agents it works with.
  * Rendered in its final state (works without JavaScript); site-client/main.mjs replays it on demand.
  */
+import { secondaryAgent } from "./agents";
 import { liveWatch } from "./live";
 import { ICON, phone, phoneData } from "./phone";
 import { USE_CASES } from "./usecases";
@@ -42,7 +43,7 @@ const COPY = {
     sub: "Your words stay in your own iCloud.",
     privacy: "No Phemo server · No account · No data collected",
     availability: "Requires a supported iPhone with Apple Intelligence enabled. Language and regional availability apply.",
-    demos: [["today", "Daily highlights", "Apple Intelligence turns recordings into a summary."], ["playback", "Hear the original", "Tap a passage to return to the moment it was said."], ["search", "Ask Apple Intelligence", "Search and ask in one field. Answers link to the original."], ["todos", "To-dos", "Turn spoken commitments into things to do."]],
+    demos: [["today", "Daily highlights", "Summaries from your recordings."], ["playback", "Hear the original", "Tap the text to hear the original."], ["search", "Ask Apple Intelligence", "Search, ask, return to the source."], ["todos", "To-dos", "Your spoken commitments, organized."]],
     soon: "Coming to the App Store", fine: "$9.90 planned launch price · pay once",
     label: "Demo: the watch saves sound straight to your iCloud, the iPhone fetches it and turns it into text, and native Apple Intelligence creates summaries, answers and to-dos",
     cloud: "Your iCloud", account: "Only in your account, in sync all the way", syncing: "Syncing…", synced: "In sync",
@@ -118,15 +119,15 @@ export function scene(lang: Lang) {
 
   return `<section class="journey" id="intelligence" data-journey data-stage="done" aria-label="${c.label}">
 <div class="j-head">
-<div><h1>${c.h1.map((p) => `<span>${p}</span>`).join("")}</h1><div class="privacy-promise"><p class="j-sub">${c.sub}</p><ul class="j-privacy">${c.privacy.split(" · ").map(t => `<li><span aria-hidden="true">✓</span>${t}</li>`).join("")}</ul></div></div>
-<div class="j-cta"><span class="pill store">${c.soon}</span><small>${c.fine}</small></div>
+<div><h1>${c.h1.map((p) => `<span>${p}</span>`).join("")}</h1></div>
+<div class="j-cta"><span class="pill store">${c.soon}</span></div>
 </div>
 <div class="stage">
 <div class="band-bg" aria-hidden="true"></div>
 <svg class="rails" aria-hidden="true">${RAILS.map((i) => `<path class="rail r${i}" data-rail="${i}"/><path class="rail-on r${i} is-on" data-rail-on="${i}" pathLength="1"/>`).join("")}<g data-packets></g></svg>
 <div class="rail-tags" aria-hidden="true">${c.tags.map((t, i) => `<span class="rail-tag r${i}" data-tag="${i}">${t}</span>`).join("")}</div>
 
-<div class="band-head">${ICLOUD}<b>${c.cloud}</b><small>${c.account}</small><span class="band-sync" data-cloud-status>${c.synced}</span></div>
+<div class="band-head">${ICLOUD}<div class="cloud-promise"><b>${c.sub}</b><ul class="j-privacy">${c.privacy.split(" · ").map(t => `<li><span aria-hidden="true">✓</span>${t}</li>`).join("")}</ul></div><span class="band-sync" data-cloud-status>${c.synced}</span></div>
 <div class="slot slot-a" data-anchor="a"><span class="slot-ico">${ICON.audio}</span><p><b>${c.a[0]}</b><small>${c.a[1]}</small></p></div>
 <div class="slot slot-bc" data-anchor="bc"><span class="slot-ico">${ICON.text}</span>
 <p><b>${c.bc[0]}</b><small><span>${c.bc[1]}</span><code>${FILE}</code><span>${c.bc[2]}</span></small></p></div>
@@ -148,12 +149,11 @@ export function scene(lang: Lang) {
 
 <div class="st st-agent">
 <div class="panel intelligence-panel" data-anchor="agent">
-<p class="eyebrow">${zh ? "iPhone 原生智能" : "Native intelligence on iPhone"}</p>
 <h2>Apple Intelligence</h2>
 <nav class="demo-steps" aria-label="${zh ? "体验 Phemo" : "Explore Phemo"}">${c.demos.map(([view, title, body], i) => `<button type="button" data-demo-view="${view}" aria-pressed="${i === 0}"><span>0${i + 1}</span><div><b>${title}</b><p>${body}</p></div></button>`).join("")}</nav>
 <p class="demo-note">${zh ? "交互演示 · 示例内容" : "Interactive demo · sample content"}</p>
-<p class="demo-availability">${c.availability}</p>
 </div>
+${secondaryAgent(lang)}
 </div>
 </div>
 <script type="application/json" data-journey-data>${JSON.stringify(data).replace(/</g, "\\u003c")}</script>

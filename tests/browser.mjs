@@ -8,7 +8,7 @@ const browser = await chromium.launch({headless:true, ...(process.env.CHROMIUM_P
 try {
  for (const [locale,path] of [['en','/en/'],['zh','/'],['zh-Hant','/zh-Hant/']]) {
   for (const width of [1440,390]) {
-   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',locale:locale==='en'?'en-US':locale==='zh'?'zh-CN':'zh-TW'});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    const response=await page.goto(root+path,{waitUntil:'networkidle'});
    assert.ok(response.ok());
@@ -44,12 +44,35 @@ try {
    assert.equal(await page.locator('[data-phone]').getAttribute('data-view'),'search');
    assert.equal(await page.locator('[data-go="agent"]').count(),0);
    await page.locator('[data-demo-view="today"]').click();
+   for(const sheet of ['settings','calendar','search','todos']) {
+    await page.locator(`[data-pview="today"] [data-go="${sheet}"]`).click();
+    const drawer=page.locator(`[data-pview="${sheet}"]`);
+    assert.ok(await drawer.isVisible());
+    assert.equal(await drawer.getAttribute('role'),'dialog');
+    assert.ok(await page.locator('[data-pview="today"]').isVisible());
+    assert.ok(await page.locator('[data-sheet-backdrop]').isVisible());
+    if(sheet==='search') {
+     await drawer.locator('[data-look-back]').selectOption('7');
+     await drawer.locator('[data-review-period]').click();
+     assert.ok(await drawer.locator('[data-demo-review]').isVisible());
+    }
+    if(sheet==='settings') {
+     assert.ok((await drawer.innerText()).includes('https://phemo.app/skill.md'));
+     await drawer.screenshot({path:`${output}/info-${locale}-${width}.png`});
+    }
+    await drawer.locator('.pui-done').click();
+    assert.equal(await page.locator('[data-phone]').getAttribute('data-view'),'today');
+   }
+   assert.equal(await page.locator('.top h1').count(),1);
+   assert.equal(await page.locator('.top .store').count(),1);
+   assert.ok((await page.locator('[data-rail="4"]').getAttribute('d')).startsWith('M'));
+   assert.equal(await page.locator('.rail-tag.r3').evaluate(el=>getComputedStyle(el,'::before').flexShrink),'0');
    assert.equal(await page.locator('.memory-feature').count(),0);
    assert.equal(await page.locator('#features .feat').count(),4);
    assert.equal(await page.locator('.price-card .price-requirements').count(),1);
    assert.equal(await page.locator('.language-menu').count(),1);
    await page.locator('.language-menu summary').click();
-   assert.deepEqual(await page.locator('.language-menu a').allTextContents(),['EN','ZH']);
+   assert.deepEqual(await page.locator('.language-menu a').allTextContents(),['EN','中文']);
    assert.equal(await page.locator('.language-menu a[lang="zh-Hans"]').getAttribute('href'),'/lang/zh?next=/');
    await page.locator('.language-menu summary').click();
    assert.equal(await page.locator('.j-intelligence').count(),0);

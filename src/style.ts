@@ -285,7 +285,7 @@ details p{padding:0 0 20px}
 .rails circle{stroke:#fff;stroke-width:1.5}
 .rail-tags{position:absolute;inset:0;z-index:1;pointer-events:none}
 .rail-tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;font-size:12.5px;line-height:1;color:var(--ink2);white-space:nowrap;stroke:none;visibility:hidden}
-.rail-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+.rail-tag::before{content:"";flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:var(--c)}
 .rail-tag i{font-style:normal;margin-left:-5px;white-space:pre}
 .no-js .rail-tags,.no-js .rails,.no-js .simulate,.no-js .copy,.no-js .st-hint{display:none}
 .icloud{display:block}
@@ -650,4 +650,11 @@ a.pe-row:hover,button.pe-row:hover{background:#f4f4f6;border-radius:1.15em}
 @media(min-width:761px){.st-agent{align-self:center;justify-content:center;height:var(--ph)}.intelligence-panel{flex-shrink:0}.agent-secondary{flex-shrink:0}}
 @media(max-width:760px){.intelligence-panel .demo-steps p{display:none}.intelligence-panel .demo-steps button{min-height:44px}.j-head h1{font-size:clamp(17px,3.8vw,26px)}.j-head{gap:8px}.j-cta .pill{font-size:10px;padding:7px 9px}.j-privacy{font-size:10px;gap:3px 8px}.cloud-promise b{font-size:13px}.band-head .band-sync{font-size:10px}.features,.more{padding:24px 0}.features h2,.more h2{font-size:24px}.faq{grid-template-columns:1fr}}
 @media(max-width:360px){.agent-secondary h2{font-size:14px}.agent-secondary .wall{gap:4px}.agent-secondary .tile{width:16px;height:16px}.agent-secondary{gap:4px;padding-top:6px;margin-top:6px}.intelligence-panel{padding:10px}}
+/* Header and app-sheet parity. */
+.home .top{background:var(--paper)}.home .top .wrap{height:76px;gap:24px}.home main{padding-top:76px}.header-pitch{display:flex;align-items:center;justify-content:space-between;flex:1;gap:20px}.header-pitch h1{font-size:clamp(20px,2.2vw,32px);line-height:1.2}.header-pitch .pill{font-size:12px;padding:9px 16px;white-space:nowrap}.top .brand{flex:none}.top .nav{flex:none}
+.r4{stroke:var(--sage);--c:var(--sage)}.rail.r4{stroke-dasharray:3 5}.rail-tag.r4{font-size:10px}
+.pui-sheet-backdrop{position:absolute!important;inset:0;z-index:5;background:#0004!important;border-radius:inherit!important}.pui-sheet-backdrop[hidden]{display:none}.pui .pui-sheet{position:absolute;inset:3.4em 0 0;z-index:6;background:#f2f2f7;border-radius:2em 2em 0 0;box-shadow:0 -3px 16px #0001;overflow:hidden}.pui.used .pui-sheet{animation:pui-sheet-in .22s ease-out}.pui.used .pv[data-pview=today]{animation:none}.pui-handle{width:2.4em;height:.25em;border-radius:1em;background:#c4c4c8;margin:.6em auto .3em;flex:none}.pui-sheet .pui-nav p{align-items:flex-start}.pui .pui-done{padding:.65em .8em;border-radius:2em;background:#fff;font-weight:600}.pui-sheet .pui-nav{padding:.3em 1em .7em}.pui-ask-form{padding:.6em 1em;margin-bottom:1em}.pui-ask-form input{font:inherit;width:100%;padding:.7em 0;background:transparent;border:0;color:inherit;min-width:0}.pui-ask-form select{min-width:0;max-width:65%;border:0;background:transparent;font:inherit;color:inherit}.pui-ask-form>p{display:flex;justify-content:space-between;gap:8px;font-size:.85em}.pui-ask-form>p,.pui-ask-form>button{width:100%;border-top:1px solid #ddd;padding:.7em 0}.pui-agent-info{padding:1em}.pui-agent-info p{font-size:.85em;line-height:1.5;margin-bottom:.7em}.pui-agent-info button{color:#007aff;padding:.4em 0}.pui-sheet .pui-answer{font-size:1em}.pui-sheet .pg-foot{font-size:.8em}.pui[data-view=search] .pv-body{padding-top:0}
+@keyframes pui-sheet-in{from{transform:translateY(25%);opacity:.5}}
+@media(max-width:760px){.home .top .wrap{height:94px;display:grid;grid-template-columns:1fr auto;gap:0 8px}.header-pitch{grid-column:1/-1;grid-row:2;gap:8px;padding-bottom:10px}.top .nav{grid-column:2;grid-row:1}.top .brand{grid-column:1;grid-row:1}.header-pitch h1{font-size:clamp(15px,3.8vw,22px)}.header-pitch .pill{font-size:9px;padding:6px 8px}.home main{padding-top:94px}.home .top .brand .wordmark{height:26px}.language-menu summary{padding-top:7px;padding-bottom:7px}}
+@media(prefers-reduced-motion:reduce){.pui.used .pui-sheet{animation:none}}
 `;

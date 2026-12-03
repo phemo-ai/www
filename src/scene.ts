@@ -93,7 +93,7 @@ function wave(talk: boolean) {
 const ICLOUD = '<svg class="icloud" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="icg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc5fb"/><stop offset="1" stop-color="#1c7ff5"/></linearGradient></defs><path fill="url(#icg)" d="M13.762 4.29a6.51 6.51 0 0 0-5.669 3.332 3.571 3.571 0 0 0-1.558-.36 3.571 3.571 0 0 0-3.516 3A4.918 4.918 0 0 0 0 14.796a4.918 4.918 0 0 0 4.92 4.914 4.93 4.93 0 0 0 .617-.045h14.42c2.305-.272 4.041-2.258 4.043-4.589v-.009a4.594 4.594 0 0 0-3.727-4.508 6.51 6.51 0 0 0-6.511-6.27z"/></svg>';
 const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const bars = (n: number) => Array.from({ length: n }, (_, i) => `<i style="--i:${i};--h:${35 + ((i * 37) % 65)}%"></i>`).join("");
-const RAILS = [0, 1, 2, 3];
+const RAILS = [0, 1, 2, 3, 4];
 
 const summaries: Record<string, [string, string]> = {
   proposal: ["三仓试点先做入库与盘点，预算不超过四十万。周五前交方案与报价，下周二确认细节。", "Pilot receiving and stock counts in three warehouses, within a 400k budget. Proposal and quote due Friday; details next Tuesday."],
@@ -118,14 +118,10 @@ export function scene(lang: Lang) {
   const data = { cases, join: zh ? "" : " ", copy: { simulate: c.simulate, again: c.again, syncing: c.syncing, synced: c.synced }, phone: phoneData(lang, c.old) };
 
   return `<section class="journey" id="intelligence" data-journey data-stage="done" aria-label="${c.label}">
-<div class="j-head">
-<div><h1>${c.h1.map((p) => `<span>${p}</span>`).join("")}</h1></div>
-<div class="j-cta"><span class="pill store">${c.soon}</span></div>
-</div>
 <div class="stage">
 <div class="band-bg" aria-hidden="true"></div>
 <svg class="rails" aria-hidden="true">${RAILS.map((i) => `<path class="rail r${i}" data-rail="${i}"/><path class="rail-on r${i} is-on" data-rail-on="${i}" pathLength="1"/>`).join("")}<g data-packets></g></svg>
-<div class="rail-tags" aria-hidden="true">${c.tags.map((t, i) => `<span class="rail-tag r${i}" data-tag="${i}">${t}</span>`).join("")}</div>
+<div class="rail-tags" aria-hidden="true">${[...c.tags, "iCloud Drive"].map((t, i) => `<span class="rail-tag r${i}" data-tag="${i}">${t}</span>`).join("")}</div>
 
 <div class="band-head">${ICLOUD}<div class="cloud-promise"><b>${c.sub}</b><ul class="j-privacy">${c.privacy.split(" · ").map(t => `<li><span aria-hidden="true">✓</span>${t}</li>`).join("")}</ul></div><span class="band-sync" data-cloud-status>${c.synced}</span></div>
 <div class="slot slot-a" data-anchor="a"><span class="slot-ico">${ICON.audio}</span><p><b>${c.a[0]}</b><small>${c.a[1]}</small></p></div>

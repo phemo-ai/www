@@ -69,9 +69,7 @@ const onScroll = () => document.documentElement.classList.toggle("scrolled", scr
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-/* The iPhone of the home figure is the app in small (src/phone.ts): its buttons open the app's pages, a paragraph
-   plays when tapped, to-dos tick, and on the Agent page "This iPhone / My Mac" and Copy work as in the app: on the
-   iPhone, Copy takes the task and what was said; on the Mac, the one sentence. */
+/* The sample iPhone keeps Today behind the Info, Calendar, Ask and To-dos sheets. */
 function phoneUI(ph, data) {
   const q = (s) => ph.querySelector(s), qa = (s) => [...ph.querySelectorAll(s)];
   const views = qa("[data-pview]"), list = q("[data-phone-list]"), player = q("[data-player]");
@@ -106,7 +104,11 @@ function phoneUI(ph, data) {
   const go = (name, flash) => {
     const moved = ph.contains(document.activeElement);
     const view = views.find((v) => v.dataset.pview === name);
-    for (const v of views) v.hidden = v !== view;
+    for (const v of views) {
+      v.hidden = v !== view && v.dataset.pview !== "today";
+      v.inert = v.dataset.pview === "today" && name !== "today";
+    }
+    q("[data-sheet-backdrop]").hidden = name === "today";
     ph.dataset.view = name;
     view.querySelector(".pv-body")?.scrollTo(0, 0);
     const para = name === "today" && flash ? q(`[data-para="${flash}"]`) : null;
@@ -118,6 +120,7 @@ function phoneUI(ph, data) {
     }
     if (moved) (para || view.querySelector("button, a"))?.focus({ preventScroll: true });
   };
+  ph.addEventListener("keydown", e => { if(e.key === "Escape" && ph.dataset.view !== "today") { e.stopPropagation(); go("today"); } });
   const search = (submit = false) => {
     const field = q("[data-search-q]");
     const query = field.value.trim().toLowerCase();
@@ -125,7 +128,9 @@ function phoneUI(ph, data) {
     q("[data-search-hits]").hidden = !matches;
     q("[data-search-empty]").hidden = matches || !query;
     q("[data-demo-answer]").hidden = !submit || !matches;
+    q("[data-demo-review]").hidden = true;
   };
+  q("[data-review-period]").addEventListener("click", () => { q("[data-demo-review]").hidden = false; });
   q("[data-search-q]").addEventListener("input", () => search());
   q("[data-demo-ask]").addEventListener("submit", e => { e.preventDefault(); search(true); });
 
@@ -181,10 +186,9 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     if (refocus) (state === "app" ? app : face).querySelector("button")?.focus({ preventScroll: true });
   };
 
-  /* Four rails, measured from the anchors so they follow any layout:
-     0 audio up (watch → iCloud), 1 audio down (iCloud → iPhone), 2 text and Markdown (iPhone → iCloud),
-     3 read-only through the skill or MCP (the iCloud Drive folder → agent). */
-  const rails = [0, 1, 2, 3].map((i) => [q(`[data-rail="${i}"]`), q(`[data-rail-on="${i}"]`), q(`[data-tag="${i}"]`)]);
+  /* Five routes: watch→iCloud, iCloud→iPhone, iPhone→iCloud text,
+     iPhone→native intelligence, and optional iCloud Drive→personal agent. */
+  const rails = [0, 1, 2, 3, 4].map((i) => [q(`[data-rail="${i}"]`), q(`[data-rail-on="${i}"]`), q(`[data-tag="${i}"]`)]);
   const layout = () => {
     const base = stage.getBoundingClientRect();
     const rect = (node) => {
@@ -217,6 +221,9 @@ for (const el of document.querySelectorAll("[data-journey]")) {
       d[3] = `M${p.cx},${p.b + 2} L${p.cx},${g.t - 2}`;
       at[3] = [p.cx + 8, (p.b + g.t - tagBox[3].h) / 2];
     }
+    const external = box("external-agent"), lane4 = Math.max(bc.r, g.r) + 10;
+    d[4] = `M${bc.r - 6},${bc.b + 3} L${bc.r - 6},${zone} L${lane4},${zone} L${lane4},${external.cy} L${external.r + 2},${external.cy}`;
+    at[4] = [lane4 - tagBox[4].w - 8, zone - tagBox[4].h - 6];
     rails.forEach(([dotted, solid, tag], i) => {
       dotted.setAttribute("d", d[i]); solid.setAttribute("d", d[i]);
       tag.style.transform = `translate(${Math.round(at[i][0])}px,${Math.round(at[i][1])}px)`;
@@ -310,11 +317,12 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     // The stretch is done: the iPhone writes the day's Markdown into the iCloud Drive folder.
     later(() => { el.dataset.stage = "saving"; setMark(watchMark, "idle"); packet(2, 760); }, heard);
     later(() => { q("[data-cloud-status]").textContent = copy.synced; }, heard + 760);
-    // You send the sentence; the agent reads the folder.
+    // Native intelligence works on the iPhone; the optional agent reads the synced folder.
     later(() => {
       el.dataset.stage = "reading";
       light(3, true); packet(3, 520); later(() => packet(3, 520), 260); later(() => packet(3, 520), 520);
     }, heard + 1250);
+    later(() => { light(4, true); packet(4, 700); }, heard + 1750);
     later(finish, heard + 2450);
     later(() => demo("today"), heard + 2500);
     later(() => demo("playback"), heard + 5000);

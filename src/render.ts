@@ -22,7 +22,8 @@ function nav(lang: Lang, mark: string) {
   // /lang/<lang> remembers the choice in a cookie (worker/index.ts), then goes to the page in that language.
   return `<header class="top"><div class="wrap">
 <a class="brand" href="${href(lang)}" aria-label="Phemo">${mark}${WORDMARK}</a>
-<nav class="nav"><details class="language-menu"><summary aria-label="${zh ? "选择语言" : "Choose language"}">${zh ? "ZH" : "EN"}</summary><div><a href="/lang/en?next=/en/" lang="en"${!zh ? ' aria-current="true"' : ''}>EN</a><a href="/lang/zh?next=/" lang="zh-Hans"${zh ? ' aria-current="true"' : ''}>ZH</a></div></details></nav>
+<div class="header-pitch"><h1>${zh ? "一日万言，句句有着落。" : "Make every word count."}</h1><span class="pill store">${zh ? "即将上架 App Store" : "Coming to the App Store"}</span></div>
+<nav class="nav"><details class="language-menu"><summary aria-label="${zh ? "选择语言" : "Choose language"}">${zh ? "中文" : "EN"}</summary><div><a href="/lang/en?next=/en/" lang="en"${!zh ? ' aria-current="true"' : ''}>EN</a><a href="/lang/zh?next=/" lang="zh-Hans"${zh ? ' aria-current="true"' : ''}>中文</a></div></details></nav>
 </div></header>`;
 }
 

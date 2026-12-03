@@ -64,7 +64,8 @@ try {
      assert.ok(await page.locator('[data-pview="intelligence-settings"]').isVisible());
      await page.locator('[data-pview="intelligence-settings"] .pui-done').click();
      await drawer.locator('[data-image-file]').setInputFiles('public/apple-touch-icon.png');
-     assert.ok(await drawer.locator('[data-image-preview]').isVisible());
+     await drawer.locator('[data-image-preview]').waitFor({state:'visible'});
+     assert.ok(await drawer.locator('[data-attached-image]').evaluate(img=>img.src.startsWith('blob:')));
      await drawer.locator('[type="submit"]').click();
      assert.equal(await drawer.locator('[data-demo-answer]').isVisible(),false);
      await drawer.locator('[data-remove-image]').click();

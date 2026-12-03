@@ -11,10 +11,9 @@
  * also sets the agent up) with its copy button, the outcomes to pick from and the agents it works with.
  * Rendered in its final state (works without JavaScript); site-client/main.mjs replays it on demand.
  */
-import { AGENT_COPY, agentMarks } from "./agents";
 import { liveWatch } from "./live";
 import { ICON, phone, phoneData } from "./phone";
-import { USE_CASES, fullPrompt, promptHtml } from "./usecases";
+import { USE_CASES } from "./usecases";
 
 type Lang = "zh" | "en";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -24,12 +23,16 @@ const FILE = "2026-11-28.md";
 const COPY = {
   zh: {
     h1: ["一日万言，", "句句有着落。"],
-    sub: "无 Phemo 服务器 · 无账号",
+    sub: "你的话，只在你自己的 iCloud。",
+    privacy: "无 Phemo 服务器 · 无账号 · 不收集数据",
+    intelligence: "用原生 Apple 智能，理解你说过的话。",
+    availability: "在支持并启用 Apple 智能的 iPhone 上使用，受语言和地区可用性限制。",
+    demos: [["today", "每天的要点", "Apple 智能从录音中提炼摘要。"], ["playback", "回听原声", "点一段文字，回到说话的那一刻。"], ["search", "问 Apple 智能", "搜索和提问，一个输入框。回答附上原文。"], ["todos", "待办事项", "把说过的承诺整理为待办。"]],
     soon: "即将上架 App Store", fine: "$9.90 计划首发价 · 一次买断",
-    label: "演示：手表把声音直接存进你的 iCloud，iPhone 取回转成文字，再由你的 agent 读取并完成工作",
+    label: "演示：手表把声音直接存进你的 iCloud，iPhone 取回转成文字，再由原生 Apple 智能整理摘要、回答问题和提炼待办",
     cloud: "你的 iCloud", account: "只在你的账户里，全程同步", syncing: "同步中…", synced: "已同步",
     a: ["录音", "手表直传"], bc: ["文字 · 标记 · 待办", "iCloud 云盘 › Phemo", "每天一份"],
-    tags: ["录音", "取回转写", "文字<i> · Markdown</i>", "Skill · MCP · 只读"],
+    tags: ["录音", "取回转写", "文字<i> · Markdown</i>", "Apple 智能"],
     recorded: "今天已录", segs: (n: number) => `${n} 段对话 · 只录人声`, ctx: (label: string, n: number) => `${label} · 已录 ${n} 分钟`,
     simulate: "模拟说一段话", again: "换一段再说", hint: "手表、表冠和手机上的按钮都能点",
     date: "11月28日 周六", dur: (h: number, m: number) => `${h}小时${m}分钟`, marks: "2 个标记",
@@ -37,12 +40,16 @@ const COPY = {
   },
   en: {
     h1: ["Make every ", "word count."],
-    sub: "No Phemo server · No account",
+    sub: "Your words stay in your own iCloud.",
+    privacy: "No Phemo server · No account · No data collected",
+    intelligence: "Understand your words with native Apple Intelligence.",
+    availability: "Requires a supported iPhone with Apple Intelligence enabled. Language and regional availability apply.",
+    demos: [["today", "Daily highlights", "Apple Intelligence turns recordings into a summary."], ["playback", "Hear the original", "Tap a passage to return to the moment it was said."], ["search", "Ask Apple Intelligence", "Search and ask in one field. Answers link to the original."], ["todos", "To-dos", "Turn spoken commitments into things to do."]],
     soon: "Coming to the App Store", fine: "$9.90 planned launch price · pay once",
-    label: "Demo: the watch saves sound straight to your iCloud, the iPhone fetches it and turns it into text, and your agent reads it and does the work",
+    label: "Demo: the watch saves sound straight to your iCloud, the iPhone fetches it and turns it into text, and native Apple Intelligence creates summaries, answers and to-dos",
     cloud: "Your iCloud", account: "Only in your account, in sync all the way", syncing: "Syncing…", synced: "In sync",
     a: ["Audio", "From the watch"], bc: ["Text · marks · to-dos", "iCloud Drive › Phemo", "a file a day"],
-    tags: ["audio", "to transcribe", "text<i> · Markdown</i>", "Skill · MCP · read-only"],
+    tags: ["audio", "to transcribe", "text<i> · Markdown</i>", "Apple Intelligence"],
     recorded: "Recorded today", segs: (n: number) => `${n} conversations · speech only`, ctx: (label: string, n: number) => `${label} · ${n} min in`,
     simulate: "Try speaking", again: "Say another", hint: "Tap the watch, its crown, or any button on the phone",
     date: "Sat, Nov 28", dur: (h: number, m: number) => `${h} hr, ${m} min`, marks: "2 marks",
@@ -89,13 +96,19 @@ const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width
 const bars = (n: number) => Array.from({ length: n }, (_, i) => `<i style="--i:${i};--h:${35 + ((i * 37) % 65)}%"></i>`).join("");
 const RAILS = [0, 1, 2, 3];
 
+const summaries: Record<string, [string, string]> = {
+  proposal: ["三仓试点先做入库与盘点，预算不超过四十万。周五前交方案与报价，下周二确认细节。", "Pilot receiving and stock counts in three warehouses, within a 400k budget. Proposal and quote due Friday; details next Tuesday."],
+  bugfix: ["短信验证码返回时，iOS 27 登录页闪退。排查自动填充回调，今天下午发热修。", "The iOS 27 login screen crashes after SMS verification. Investigate the autofill callback and ship a hotfix this afternoon."],
+  family: ["整理晚饭后说过的家庭安排，保留每一项的原话。", "Keep the family plans from after dinner together, with the original passages."],
+};
+
 export function scene(lang: Lang) {
-  const c = COPY[lang], shared = AGENT_COPY[lang], l = lang === "zh" ? 0 : 1, zh = lang === "zh";
-  const cases = USE_CASES.map((u) => {
+  const c = COPY[lang], l = lang === "zh" ? 0 : 1, zh = lang === "zh";
+  const cases = USE_CASES.filter(u => ["proposal", "bugfix", "family"].includes(u.id)).map((u) => {
     const x = DEPTH[u.id]!, at = minutes(x.at), since = at - DAY[0], total = Math.round(since * .62), conv = at - minutes(x.start);
     const elapsed = at - STARTED;
     return {
-      id: u.id, title: u.title[l]!, short: u.short[l]!, task: u.task[l]!, prompt: fullPrompt(lang, u.task[l]!),
+      id: u.id, title: u.title[l]!, short: u.short[l]!, summary: summaries[u.id]![l]!,
       at: x.at, now: +(since / (DAY[1] - DAY[0]) * 100).toFixed(2), ctx: c.ctx(x.label[l]!, conv), total: span(total, zh), segs: c.segs(Math.round(since / 11)),
       sub: `${c.date} · ${c.dur(Math.floor(total / 60), total % 60)} · ${c.marks}`,
       sentences: u.speech[l]!, before: x.before[l]!, beforeTime: hm(at - 3), timer: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}:14`,
@@ -105,9 +118,9 @@ export function scene(lang: Lang) {
   const full = (u: typeof first) => u.sentences.join(zh ? "" : " ");
   const data = { cases, join: zh ? "" : " ", copy: { simulate: c.simulate, again: c.again, syncing: c.syncing, synced: c.synced }, phone: phoneData(lang, c.old) };
 
-  return `<section class="journey" data-journey data-stage="done" aria-label="${c.label}">
+  return `<section class="journey" id="intelligence" data-journey data-stage="done" aria-label="${c.label}">
 <div class="j-head">
-<div><h1>${c.h1.map((p) => `<span>${p}</span>`).join("")}</h1><p class="j-sub">${c.sub}</p></div>
+<div><h1>${c.h1.map((p) => `<span>${p}</span>`).join("")}</h1><p class="j-intelligence">${c.intelligence}</p><p class="j-sub">${c.sub}</p><p class="j-privacy">${c.privacy}</p></div>
 <div class="j-cta"><span class="pill store">${c.soon}</span><small>${c.fine}</small></div>
 </div>
 <div class="stage">
@@ -132,15 +145,16 @@ export function scene(lang: Lang) {
 </div>
 
 <div class="st st-phone">
-<figure class="dev iphone" data-anchor="phone"><div class="scr">${phone(lang, { at: first.at, sub: first.sub, text: full(first), before: first.before, beforeTime: first.beforeTime }, c.old)}</div><picture class="bez"><source type="image/webp" srcset="/bezels/iphone-17-pro-silver.webp"><img src="/bezels/iphone-17-pro-silver.png" alt="" width="600" height="1227" decoding="async"></picture></figure>
+<figure class="dev iphone" data-anchor="phone"><div class="scr">${phone(lang, { summary: first.summary, at: first.at, sub: first.sub, text: full(first), before: first.before, beforeTime: first.beforeTime }, c.old)}</div><picture class="bez"><source type="image/webp" srcset="/bezels/iphone-17-pro-silver.webp"><img src="/bezels/iphone-17-pro-silver.png" alt="" width="600" height="1227" decoding="async"></picture></figure>
 </div>
 
 <div class="st st-agent">
-<div class="panel" id="agent" data-anchor="agent" data-agent-panel>
-<h2>${shared.title}</h2>
-<div class="pa-prompt"><p>${promptHtml(lang, first.task, "data-prompt-task")}</p><button class="copy" type="button" data-copy="${esc(first.prompt)}" data-prompt-copy>${shared.copy}</button></div>
-<nav class="pa-cases" aria-label="${shared.tasks}">${cases.map((u, i) => `<button type="button" data-play-case="${i}" title="${esc(u.title)}" aria-pressed="${i === 0}">${esc(u.short)}</button>`).join("")}</nav>
-<div class="pa-works">${agentMarks(lang, 20)}</div>
+<div class="panel intelligence-panel" data-anchor="agent">
+<p class="eyebrow">${zh ? "iPhone 原生智能" : "Native intelligence on iPhone"}</p>
+<h2>Apple Intelligence</h2>
+<nav class="demo-steps" aria-label="${zh ? "体验 Phemo" : "Explore Phemo"}">${c.demos.map(([view, title, body], i) => `<button type="button" data-demo-view="${view}" aria-pressed="${i === 0}"><span>0${i + 1}</span><div><b>${title}</b><p>${body}</p></div></button>`).join("")}</nav>
+<p class="demo-note">${zh ? "交互演示 · 示例内容" : "Interactive demo · sample content"}</p>
+<p class="demo-availability">${c.availability}</p>
 </div>
 </div>
 </div>

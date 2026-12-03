@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
+import assert from 'node:assert/strict';
 const root = process.env.PREVIEW_URL || 'http://127.0.0.1:8876';
 const output = process.env.REVIEW_OUTPUT || 'build/browser';
 await mkdir(output, {recursive:true});
@@ -7,36 +8,73 @@ const browser = await chromium.launch({headless:true, ...(process.env.CHROMIUM_P
 try {
  for (const [locale,path] of [['en','/en/'],['zh','/'],['zh-Hant','/zh-Hant/']]) {
   for (const width of [1440,390]) {
-   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',locale:locale==='zh'?'zh-CN':locale==='zh-Hant'?'zh-TW':'en-US'});
+   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    const response=await page.goto(root+path,{waitUntil:'networkidle'});
-   if (!response.ok()) throw new Error('Page request failed: '+response.status());
-   if (await page.locator('html').getAttribute('lang') !== (locale==='zh'?'zh-Hans':locale)) throw new Error('Wrong document language');
-   await page.screenshot({path:`${output}/home-${locale}-${width}.png`});
-   await page.locator('#intelligence').scrollIntoViewIfNeeded();
-   await page.locator('.memory-source summary').click();
-   await page.locator('[data-memory-next]').click();
-   await page.locator('[data-memory-confirm]').click();
-   if (!(await page.locator('[data-memory-status]').innerText()).length) throw new Error('Missing confirmation');
-   if (await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw new Error(`${locale}/${width}: overflow`);
-   await page.locator('#intelligence').screenshot({path:`${output}/site-${locale}-${width}.png`});
+   assert.ok(response.ok());
+   await page.locator('[data-simulate]').click();
+   await page.waitForFunction(()=>document.querySelector('[data-journey]').dataset.stage==='done');
+   assert.ok((await page.locator('[data-phone-final]').innerText()).length>30);
+   for (const view of ['today','playback','search','todos']) {
+    await page.locator(`[data-demo-view="${view}"]`).click();
+    assert.equal(await page.locator('[data-phone]').getAttribute('data-view'),view==='playback'?'today':view);
+    if(view==='playback') assert.ok(await page.locator('[data-player]').isVisible());
+    if(view==='search') {
+     assert.ok(await page.locator('[data-demo-answer]').isVisible());
+     await page.locator('[data-search-q]').fill('no-such-phemo-recording');
+     await page.locator('[data-search-q]').press('Enter');
+     assert.ok(await page.locator('[data-search-empty]').isVisible());
+     assert.equal(await page.locator('[data-demo-answer]').isVisible(),false);
+     await page.locator('[data-search-q]').fill('');
+     assert.equal(await page.locator('[data-search-empty]').isVisible(),false);
+     await page.locator('[data-search-q]').fill(locale==='en'?'insurance':locale==='zh-Hant'?'保險':'保险');
+     await page.locator('[data-search-q]').press('Enter');
+     assert.ok(await page.locator('[data-demo-answer]').isVisible());
+     await page.locator('.ps-hit[data-flash]').click();
+     assert.equal(await page.locator('[data-phone]').getAttribute('data-view'),'today');
+    }
+    if(view==='todos') {
+     const todo=page.locator('[data-todo]').first();
+     await todo.click();assert.equal(await todo.getAttribute('aria-pressed'),'true');
+     await todo.click();assert.equal(await todo.getAttribute('aria-pressed'),'false');
+    }
+   }
+   await page.locator('[data-demo-view="today"]').click();
+   await page.locator('[data-go="search"]').click();
+   assert.equal(await page.locator('[data-phone]').getAttribute('data-view'),'search');
+   assert.equal(await page.locator('[data-go="agent"]').count(),0);
+   await page.locator('[data-demo-view="today"]').click();
+   assert.equal(await page.locator('.memory-feature').count(),0);
+   assert.equal(await page.locator('main > section').last().getAttribute('id'),'pricing');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${locale}/${width}: overflow`);
+   await page.evaluate(()=>scrollTo(0,0));
+   await page.screenshot({fullPage:true,path:`${output}/home-${locale}-${width}.png`});
    await page.locator('#pricing').screenshot({path:`${output}/price-${locale}-${width}.png`});
    await page.locator('a[href="#privacy-policy"]:visible').first().click();
-   if (!(await page.locator('dialog[open]').count())) throw new Error('Privacy dialog did not open');
+   assert.equal(await page.locator('dialog[open]').count(),1);
    await page.keyboard.press('Escape');
-   if (await page.locator('dialog[open]').count()) throw new Error('Privacy dialog did not close');
-   if(errors.length) throw new Error(errors.join('\n'));
-   console.log(`PASS ${locale} ${width}: demo, confirmation, privacy dialog, layout`);
+   assert.equal(await page.locator('dialog[open]').count(),0);
+   assert.deepEqual(errors,[]);
+   console.log(`PASS ${locale} ${width}: recording, four demos, ask/empty, playback, to-dos, privacy, layout`);
    await page.close();
   }
  }
  for (const path of ['/en/','/','/zh-Hant/']) {
-  const page=await browser.newPage({viewport:{width:320,height:800},javaScriptEnabled:false,locale:path==='/'?'zh-CN':path.includes('Hant')?'zh-TW':'en-US'});
+  const page=await browser.newPage({viewport:{width:320,height:800},javaScriptEnabled:false});
   await page.goto(root+path+'#privacy-policy');
-  if (!(await page.locator('#privacy-policy').isVisible())) throw new Error('No-JS privacy unavailable');
-  if (await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw new Error('320px no-JS overflow');
-  if (!(await page.locator('#pricing').innerText()).includes('$9.90')) throw new Error('No-JS price unavailable');
+  assert.ok(await page.locator('#privacy-policy').isVisible());
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  assert.ok((await page.locator('#pricing').innerText()).includes('$9.90'));
   await page.close();
  }
- console.log('PASS all locales: 320px, no-JS privacy and pricing');
+ // Normal motion must finish the data flow and advance through all four phone demonstrations.
+ const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'no-preference'});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(root+'/en/');
+ await page.locator('[data-simulate]').click();
+ await page.waitForFunction(()=>document.querySelector('[data-demo-view="todos"]').getAttribute('aria-pressed')==='true',{},{timeout:55000});
+ assert.equal(await page.locator('[data-journey]').getAttribute('data-stage'),'done');
+ assert.deepEqual(errors,[]);
+ await page.close();
+ console.log('PASS normal motion and 320px no-JS privacy/pricing');
 } finally { await browser.close(); }

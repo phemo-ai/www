@@ -75,22 +75,8 @@ onScroll();
 function phoneUI(ph, data) {
   const q = (s) => ph.querySelector(s), qa = (s) => [...ph.querySelectorAll(s)];
   const views = qa("[data-pview]"), list = q("[data-phone-list]"), player = q("[data-player]");
-  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  let day = null, audio = null;
+  let audio = null;
 
-  const refresh = () => {
-    const place = ph.dataset.place, mac = place === "mac";
-    qa("[data-place]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.place === place)));
-    q("[data-place-intro]").textContent = data.intro[place];
-    q("[data-place-foot]").textContent = data.foot[place];
-    qa("[data-place-only]").forEach((n) => { n.hidden = n.dataset.placeOnly !== place; });
-    const said = day ? [[data.old[0], data.old[1]], [day.beforeTime, day.before], [day.at, day.text]].map(([t, s]) => `- ${t} ${s}`).join("\n") : "";
-    qa("[data-agent-copy]").forEach((b) => {
-      const task = b.dataset.task;
-      b.closest(".pg-row").querySelector("[data-task-text]").textContent = mac ? task : cap(task);
-      b.dataset.copy = mac ? data.prefix + task : `${cap(task)}\n\n${data.lead}\n\n# ${data.day}\n\n## Transcript\n${said}`;
-    });
-  };
 
   const setPaused = (paused) => {
     player.classList.toggle("paused", paused);
@@ -130,37 +116,34 @@ function phoneUI(ph, data) {
       para.classList.remove("flash"); void para.offsetWidth; para.classList.add("flash");
       para.addEventListener("animationend", () => para.classList.remove("flash"), { once: true });
     }
-    if (name === "agent") refresh();
     if (moved) (para || view.querySelector("button, a"))?.focus({ preventScroll: true });
   };
-  const search = (on) => {
+  const search = (submit = false) => {
     const field = q("[data-search-q]");
-    field.textContent = on ? field.dataset.query : field.dataset.empty;
-    field.classList.toggle("empty", !on);
-    q("[data-search-clear]").hidden = !on;
-    q("[data-search-hits]").hidden = !on; q("[data-search-empty]").hidden = on;
-    q(on ? "[data-search-clear]" : "[data-search-fill]").focus({ preventScroll: true });
+    const query = field.value.trim().toLowerCase();
+    const matches = data.old[1].toLowerCase().includes(query) && query.length > 0;
+    q("[data-search-hits]").hidden = !matches;
+    q("[data-search-empty]").hidden = matches || !query;
+    q("[data-demo-answer]").hidden = !submit || !matches;
   };
+  q("[data-search-q]").addEventListener("input", () => search());
+  q("[data-demo-ask]").addEventListener("submit", e => { e.preventDefault(); search(true); });
 
   ph.addEventListener("click", (e) => {
     const b = e.target.closest("button, a");
     if (!b || !ph.contains(b)) return;
     ph.classList.add("used");
     if (b.dataset.go) go(b.dataset.go, b.dataset.flash);
-    else if (b.dataset.place) { ph.dataset.place = b.dataset.place; refresh(); }
     else if (b.matches("[data-todo]")) b.setAttribute("aria-pressed", String(b.closest(".pt-row").classList.toggle("done")));
-    else if (b.matches("[data-search-clear]")) search(false);
-    else if (b.matches("[data-search-fill]")) search(true);
+    else if (b.matches("[data-search-fill]")) { q("[data-search-q]").value = data.old[1].split(" ")[0]; search(); }
     else if (b.matches("[data-para]")) hear(b);
     else if (b.matches("[data-play-toggle]")) setPaused(!player.classList.contains("paused"));
     else if (b.matches("[data-play-close]")) stopAudio();
   });
-  refresh();
   return {
     /** Back to Today with nothing playing: a new stretch of speech is about to arrive there. */
+    demo(name) { go(name === "playback" ? "today" : name); if (name === "today") list.scrollTop = -list.scrollHeight; if (name === "playback") hear(q('[data-para="now"]')); if (name === "search") search(true); },
     home() { stopAudio(); if (ph.dataset.view !== "today") go("today"); else list.scrollTop = 0; },
-    /** The day on the page changed: what Copy takes on the Agent page follows it. */
-    day(d) { day = d; refresh(); },
   };
 }
 
@@ -225,15 +208,14 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     // 2: straight up from the iPhone into the text and its Markdown folder.
     d[2] = `M${p.cx},${p.t - 2} L${p.cx},${bc.b + 3}`;
     at[2] = [p.cx + 9, zone - tagBox[2].h / 2];
-    // 3: down from the folder to the agent. Beside the iPhone when the agent is there, past the iPhone when below.
+    // Native intelligence runs on the iPhone; the panel expands that device's capabilities.
     if (g.t < p.b) {
-      const x = g.l + g.w * .62;
-      d[3] = `M${x},${bc.b + 3} L${x},${g.t - 2}`;
-      at[3] = [x + 9, zone - tagBox[3].h / 2];
+      const y = Math.max(p.t + 35, Math.min(g.cy, p.b - 35));
+      d[3] = `M${p.r + 2},${y} L${g.l - 2},${y}`;
+      at[3] = [(p.r + g.l - tagBox[3].w) / 2, y - tagBox[3].h - 8];
     } else {
-      const x = Math.min(bc.r - 8, Math.max(p.r + 8, (p.r + bc.r) / 2));
-      d[3] = `M${x},${bc.b + 3} L${x},${g.t - 2}`;
-      at[3] = [x - tagBox[3].w - 9, (Math.max(p.b, ws.b) + g.t) / 2 - tagBox[3].h / 2];
+      d[3] = `M${p.cx},${p.b + 2} L${p.cx},${g.t - 2}`;
+      at[3] = [p.cx + 8, (p.b + g.t - tagBox[3].h) / 2];
     }
     rails.forEach(([dotted, solid, tag], i) => {
       dotted.setAttribute("d", d[i]); solid.setAttribute("d", d[i]);
@@ -273,12 +255,14 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     set("[data-clock]", u.at); set("[data-watch-timer]", u.timer);
     set("[data-phone-sub]", u.sub); set("[data-phone-time]", u.at);
     set("[data-phone-before]", u.before); set("[data-phone-before-time]", u.beforeTime);
-    set("[data-prompt-task]", u.task);
-    q("[data-prompt-copy]").dataset.copy = u.prompt;
-    app5.day({ at: u.at, before: u.before, beforeTime: u.beforeTime, text: u.sentences.join(join) });
+    set("[data-phone-summary]", u.summary);
     qa("[data-play-case]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.playCase === index)));
     const pill = q(`[data-play-case="${index}"]`);
-    if (pill.parentElement.scrollWidth > pill.parentElement.clientWidth) pill.parentElement.scrollTo({ left: pill.offsetLeft - 12, behavior: reduce ? "auto" : "smooth" });
+    if (pill && pill.parentElement.scrollWidth > pill.parentElement.clientWidth) pill.parentElement.scrollTo({ left: pill.offsetLeft - 12, behavior: reduce ? "auto" : "smooth" });
+  };
+  const demo = (name) => {
+    app5.demo(name);
+    qa("[data-demo-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.demoView === name)));
   };
   const finish = () => {
     playing = false;
@@ -332,6 +316,10 @@ for (const el of document.querySelectorAll("[data-journey]")) {
       light(3, true); packet(3, 520); later(() => packet(3, 520), 260); later(() => packet(3, 520), 520);
     }, heard + 1250);
     later(finish, heard + 2450);
+    later(() => demo("today"), heard + 2500);
+    later(() => demo("playback"), heard + 5000);
+    later(() => demo("search"), heard + 8500);
+    later(() => demo("todos"), heard + 12000);
   };
 
   const pressCrown = () => {
@@ -355,6 +343,7 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     if (!b || b.matches("[data-copy]") || b.closest("[data-phone]")) return;
     if (b.matches("[data-simulate]") || b.dataset.act === "screen") play(started ? (index + 1) % cases.length : 0);
     else if (b.matches("[data-play-case]")) play(+b.dataset.playCase);
+    else if (b.matches("[data-demo-view]")) { stop(); finish(); demo(b.dataset.demoView); }
     else if (b.dataset.act === "crown") pressCrown();
   });
   q(".tapscr").setAttribute("aria-label", copy.simulate);

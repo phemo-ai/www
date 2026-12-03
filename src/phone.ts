@@ -6,7 +6,6 @@
  * Rendered showing Today in its final state; site-client/main.mjs switches the pages.
  */
 import { VERSION } from "./live";
-import { DEFAULT_TASK, PROMPT_PREFIX, USE_CASES } from "./usecases";
 
 type Lang = "zh" | "en";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -18,6 +17,7 @@ export const ICON = {
   text: svg('<path d="M5 7h14M5 12h14M5 17h9"/>'),
   calendar: svg('<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/>'),
   todo: svg('<path d="M3.5 7.3l1.7 1.7 3-3.6M3.5 16.3l1.7 1.7 3-3.6M12.5 7.2h8M12.5 16.2h8"/>'),
+  info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/>'),
   gear: svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'),
   search: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="m15.2 15.2 4.8 4.8"/>'),
   back: svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
@@ -33,42 +33,28 @@ export const ICON = {
 
 const COPY = {
   zh: {
-    today: "今天", transcript: "转写", settings: "设置", allDays: "日历", back: "返回", close: "关闭", agentBtn: "Agent",
-    search: "搜索说过的话", todos: "待办", playHint: "点这一段回听", pause: "暂停", resume: "继续播放", stopPlay: "关闭播放栏",
+    today: "今天", transcript: "转写", settings: "信息", allDays: "日历", back: "返回", close: "关闭",
+    search: "问 Apple 智能", summary: "Apple 智能摘要", answer: "示例回答", ask: "提问", empty: "没有匹配的片段。", todos: "待办", playHint: "点这一段回听", pause: "暂停", resume: "继续播放", stopPlay: "关闭播放栏",
     month: "2026年11月", monthTotal: "38小时12分钟", week: ["日", "一", "二", "三", "四", "五", "六"], hour: "时", openDay: (d: number) => `11月${d}日`,
     open: "未完成", done: "完成",
     openTodos: [["给车续保险", "月底"], ["把方案和报价发给客户", "周一"], ["和设计组确认新手引导文案", "周三"], ["订下周六晚七点的生日餐厅", "下周六"]],
     doneTodos: ["取干洗的衣服", "把版本发到 TestFlight"], markDone: "标为完成",
     query: "保险", clear: "清除", groupTodos: "待办", groupText: "转写", hitDate: "11月28日", emptySearch: "搜一个词，找到说到它的每一句。", tryQuery: "试试“保险”",
     todoHit: ["给车续", "保险", ""],
-    place: "你的 agent 在哪里", phone: "这台 iPhone", mac: "我的 Mac",
-    introPhone: "这台 iPhone 上的 agent app（比如豆包、Kimi、元宝）打不开你的 Phemo 文件夹。复制一件事，你说过的话会一起带上，粘贴进去发送就行。",
-    introMac: "复制一句话，发给在你 Mac 上工作的 agent。它按链接自己装好，然后把事办完，不用先连接什么。",
-    footPhone: "复制会把这件事和你说过的话一起放进剪贴板。你粘贴进去的 app 会按它自己的条款处理这些内容。",
-    footMac: "适用于在你 Mac 上工作的 agent，比如 Claude Code、Codex、WorkBuddy，也可以从它们的 iPhone app 发起。它们读取 iCloud 云盘里的 Phemo 文件夹，从不改动。",
-    with: "附上你今天说的话", copy: "复制", lead: "以下是我说过的话，由 Phemo 记录：",
-    tasks: ["今天说了什么", "会后直接交付", "站会提到的 bug，PR 已经开好"],
     lastSaved: "最近保存", now: "刚刚", device: "设备", synced: "已同步", note: "转写在你的 iPhone 上完成。不用账号。我们不收集任何数据。",
-    useAgent: "用你的 agent", about: "关于", policy: "隐私政策", terms: "使用条款", help: "帮助与支持", version: "版本",
+    about: "关于", policy: "隐私政策", terms: "使用条款", help: "帮助与支持", version: "版本",
   },
   en: {
-    today: "Today", transcript: "Transcript", settings: "Settings", allDays: "Calendar", back: "Back", close: "Close", agentBtn: "Agent",
-    search: "Search", todos: "To-dos", playHint: "Tap to hear this paragraph", pause: "Pause", resume: "Play", stopPlay: "Close the playback bar",
+    today: "Today", transcript: "Transcript", settings: "Info", allDays: "Calendar", back: "Back", close: "Close",
+    search: "Ask Intelligence", summary: "Apple Intelligence summary", answer: "Sample answer", ask: "Ask", empty: "No matching passages.", todos: "To-dos", playHint: "Tap to hear this paragraph", pause: "Pause", resume: "Play", stopPlay: "Close the playback bar",
     month: "November 2026", monthTotal: "38 hr, 12 min", week: ["S", "M", "T", "W", "T", "F", "S"], hour: "h", openDay: (d: number) => `November ${d}`,
     open: "Open", done: "Done",
     openTodos: [["Renew the car insurance", "End of month"], ["Send the client the proposal and quote", "Mon"], ["Confirm the onboarding copy with design", "Wed"], ["Book the birthday dinner, next Saturday at 7", "Next Sat"]],
     doneTodos: ["Pick up the dry cleaning", "Send the build to TestFlight"], markDone: "Mark as done",
     query: "insurance", clear: "Clear", groupTodos: "To-dos", groupText: "Transcript", hitDate: "Nov 28", emptySearch: "Search for a word to find every sentence that has it.", tryQuery: "Try “insurance”",
     todoHit: ["Renew the car ", "insurance", ""],
-    place: "Where your agent runs", phone: "This iPhone", mac: "My Mac",
-    introPhone: "An agent app on this iPhone, such as ChatGPT, Claude or Gemini, cannot open your Phemo folder. Copy a task and what you said goes with it: paste it into the app and send.",
-    introMac: "Copy a sentence and send it to an agent that works on your Mac. It sets itself up from the link and does the task, with nothing to connect first.",
-    footPhone: "Copy puts the task and what you said on the clipboard. The app you paste it into handles it under its own terms.",
-    footMac: "For agents that work on your Mac, such as Claude Code, Codex or WorkBuddy, including from their iPhone app. They read your Phemo folder in iCloud Drive and never change it.",
-    with: "With what you said today", copy: "Copy", lead: "This is what I said, as Phemo recorded it:",
-    tasks: ["What I said today", "Delivered after the meeting", "The bug from standup, with the PR open"],
     lastSaved: "Last saved", now: "Just now", device: "Device", synced: "Synced", note: "Transcription happens on your iPhone. No account. We collect no data.",
-    useAgent: "Use your agent", about: "About", policy: "Privacy policy", terms: "Terms of use", help: "Help and support", version: "Version",
+    about: "About", policy: "Privacy policy", terms: "Terms of use", help: "Help and support", version: "Version",
   },
 };
 
@@ -76,25 +62,24 @@ const COPY = {
 const HOURS: Record<number, number> = { 19: 3.6, 20: 5.1, 21: 2.4, 23: 4.1, 24: 5.3, 25: 3.8, 26: 6, 27: 4.6 };
 const TODAY = 28;
 
-export interface PhoneDay { at: string; sub: string; text: string; before: string; beforeTime: string }
+export interface PhoneDay { summary: string; at: string; sub: string; text: string; before: string; beforeTime: string }
 
 /** What site-client/main.mjs needs to switch the Agent page between the two places and to build what Copy takes. */
 export function phoneData(lang: Lang, old: readonly [string, string]) {
   const c = COPY[lang];
-  return { intro: { phone: c.introPhone, mac: c.introMac }, foot: { phone: c.footPhone, mac: c.footMac }, lead: c.lead, prefix: PROMPT_PREFIX[lang], old, day: "2026-11-28", pause: c.pause, resume: c.resume };
+  return { old, day: "2026-11-28", pause: c.pause, resume: c.resume, empty: c.empty };
 }
 
 export function phone(lang: Lang, day: PhoneDay, old: readonly [string, string]) {
   const c = COPY[lang], l = lang === "zh" ? 0 : 1;
-  const sentence = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   const round = (go: string, label: string, icon: string, cls = "") => `<button type="button" class="pui-round${cls}" data-go="${go}" aria-label="${label}" title="${label}">${icon}</button>`;
   const top = (title: string) => `<header class="pui-nav">${round("today", c.back, ICON.back)}<p><b>${title}</b></p><span class="pui-gap"></span></header>`;
   const para = (key: string, time: string, text: string, attr: [string, string] | null, cls = "") =>
     `<button type="button" class="pui-para${cls}" data-para="${key}" title="${c.playHint}"><span class="pui-when"><time${attr ? ` ${attr[0]}` : ""}>${time}</time>${ICON.speaker}</span><span class="pui-p"${attr ? ` ${attr[1]}` : ""}>${esc(text)}</span></button>`;
 
   const todayView = `<section class="pv" data-pview="today" aria-label="${c.today}">
-<header class="pui-nav">${round("settings", c.settings, ICON.gear, " tap")}<p><b>${c.today}</b><small data-phone-sub>${day.sub}</small></p>${round("calendar", c.allDays, ICON.calendar, " tap")}</header>
-<div class="pui-list" data-phone-list><div class="pui-flow"><p class="pui-label">${c.transcript}</p><div class="pui-card">
+<header class="pui-nav">${round("settings", c.settings, ICON.info, " tap")}<p><b>${c.today}</b><small data-phone-sub>${day.sub}</small></p>${round("calendar", c.allDays, ICON.calendar, " tap")}</header>
+<div class="pui-list" data-phone-list><div class="pui-flow"><p class="pui-label">${c.summary}</p><div class="pui-card pui-summary" data-phone-summary>${esc(day.summary)}</div><p class="pui-label">${c.transcript}</p><div class="pui-card">
 ${para("old", old[0], old[1], null)}
 <p class="pui-mark">${FLAG}<time data-phone-before-time>${day.beforeTime}</time></p>
 ${para("before", day.beforeTime, day.before, ["data-phone-before-time", "data-phone-before"])}
@@ -106,7 +91,7 @@ ${para("now", day.at, day.text, ["data-phone-time", "data-phone-final"], " pui-n
 <button type="button" class="pui-play-x" data-play-close aria-label="${c.stopPlay}">${ICON.close}</button>
 <i class="pui-prog"><i data-play-bar></i></i>
 </div>
-<nav class="pui-tabs" aria-label="Phemo"><button type="button" class="pui-search" data-go="search" aria-label="${c.search}">${ICON.search}<i>${c.search}</i></button>${round("todos", c.todos, ICON.todo, " tap")}<button type="button" class="pui-round pui-agent tap" data-go="agent" aria-label="${c.agentBtn}" title="${c.agentBtn}"><svg data-mark data-role="phone-mark" data-state="still" data-weight="1.3" viewBox="0 0 120 120" aria-hidden="true"></svg></button></nav>
+<nav class="pui-tabs" aria-label="Phemo"><button type="button" class="pui-search" data-go="search" aria-label="${c.search}">${ICON.search}<i>${c.search}</i></button>${round("todos", c.todos, ICON.todo, " tap")}</nav>
 </section>`;
 
   const cells = Array.from({ length: 30 }, (_, i) => {
@@ -136,34 +121,16 @@ ${top(c.todos)}
   const at = old[1].toLowerCase().indexOf(c.query.toLowerCase());
   const hit = at < 0 ? esc(old[1]) : `${esc(old[1].slice(0, at))}<b>${esc(old[1].slice(at, at + c.query.length))}</b>${esc(old[1].slice(at + c.query.length))}`;
   const searchView = `<section class="pv" data-pview="search" aria-label="${c.search}" hidden>
-<div class="ps-top"><p class="ps-field">${ICON.search}<span data-search-q data-query="${c.query}" data-empty="${c.search}">${c.query}</span><button type="button" data-search-clear aria-label="${c.clear}">${ICON.clear}</button></p>${round("today", c.close, ICON.close)}</div>
+<div class="ps-top"><form class="ps-field" data-demo-ask><input data-search-q value="${c.query}" placeholder="${c.search}" aria-label="${c.search}"><button type="submit" aria-label="${c.ask}">↑</button></form>${round("today", c.close, ICON.close)}</div>
 <div class="pv-body">
+<div class="pui-card pui-answer" data-demo-answer hidden><p class="ps-group">${c.answer}</p><p data-demo-answer-text>${esc(old[1])}</p></div>
 <div class="pui-card ps-hits" data-search-hits>
 <p class="ps-group">${c.groupTodos}</p>
 <button type="button" class="ps-hit ps-todo" data-go="todos"><i></i><span>${c.todoHit[0]}<b>${c.todoHit[1]}</b>${c.todoHit[2]}</span></button>
 <p class="ps-group">${c.groupText}</p>
 <button type="button" class="ps-hit" data-go="today" data-flash="old"><time>${c.hitDate} ${old[0]}</time><span>${hit}</span></button>
 </div>
-<div class="ps-empty" data-search-empty hidden><p>${c.emptySearch}</p><button type="button" data-search-fill>${c.tryQuery}</button></div>
-</div>
-</section>`;
-
-  const tasks = [DEFAULT_TASK[lang], USE_CASES[0]!.task[l]!, USE_CASES[1]!.task[l]!];
-  const row = (title: string, task: string) => `<div class="pg-row">
-<p class="pg-title"><b>${title}</b><button type="button" class="pg-copy" data-copy="${esc(sentence(task))}" data-agent-copy data-task="${esc(task)}">${c.copy}</button></p>
-<p class="pg-task"><span class="pg-pre" data-place-only="mac" hidden>${esc(PROMPT_PREFIX[lang])}</span><span data-task-text>${esc(sentence(task))}</span></p>
-<p class="pg-clip" data-place-only="phone">${ICON.clip}${c.with}</p>
-</div>`;
-  const agentView = `<section class="pv" data-pview="agent" aria-label="${c.agentBtn}" hidden>
-${top(c.agentBtn)}
-<div class="pv-body">
-<p class="pui-label">${c.place}</p>
-<div class="pui-card pg-card">
-<div class="pg-seg" role="group" aria-label="${c.place}"><button type="button" data-place="phone" aria-pressed="true">${c.phone}</button><button type="button" data-place="mac" aria-pressed="false">${c.mac}</button></div>
-<p class="pg-intro" data-place-intro>${c.introPhone}</p>
-${tasks.map((t, i) => row(c.tasks[i]!, t)).join("")}
-</div>
-<p class="pg-foot" data-place-foot>${c.footPhone}</p>
+<div class="ps-empty" data-search-empty hidden><p>${c.empty}</p><button type="button" data-search-fill>${c.tryQuery}</button></div>
 </div>
 </section>`;
 
@@ -177,19 +144,18 @@ ${top(c.settings)}
 <p class="pui-label">iCloud</p>
 <div class="pui-card">${line(c.synced, c.now)}</div>
 <p class="pg-foot">${c.note}</p>
-<div class="pui-card"><button type="button" class="pe-row" data-go="agent"><span>${c.useAgent}</span>${ICON.next}</button></div>
+
 <p class="pui-label">${c.about}</p>
 <div class="pui-card">${link("#privacy-policy", c.policy)}${link("#terms", c.terms)}${link("#faq", c.help, false)}${link("#whats-new", c.version, true, VERSION)}</div>
 </div>
 </section>`;
 
-  return `<div class="pui" data-phone data-view="today" data-place="phone">
+  return `<div class="pui" data-phone data-view="today">
 <div class="pui-status" aria-hidden="true"><span data-clock>${day.at}</span><span class="pui-batt"></span></div>
 ${todayView}
 ${calendarView}
 ${todosView}
 ${searchView}
-${agentView}
 ${settingsView}
 </div>`;
 }

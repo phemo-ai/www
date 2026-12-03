@@ -32,7 +32,6 @@ function footer(lang: Lang) {
 <p class="version"><span>© 2026 Phemo</span><span>Phemo ${VERSION} · ${zh ? "TestFlight 内测" : "TestFlight beta"}</span><a href="#whats-new" data-dialog>${zh ? "更新说明" : "What's new"}</a></p>
 <nav><a href="#privacy-policy" data-dialog>${zh ? "隐私政策" : "Privacy policy"}</a><a href="#terms" data-dialog>${zh ? "使用条款" : "Terms of use"}</a><a href="mailto:support@phemo.app">support@phemo.app</a></nav>
 <p class="legal">${zh ? "Apple、Apple Watch、iPhone、iCloud 和 Mac 是 Apple Inc. 在美国和其他国家/地区注册的商标。App Store 是 Apple Inc. 的服务商标。" : "Apple, Apple Watch, iPhone, iCloud and Mac are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc."}</p>
-<p class="legal">${zh ? "各 agent 的名称与标志属于其各自所有者。无隶属或背书关系。" : "Agent names and marks belong to their owners. No affiliation or endorsement."}</p>
 </div></footer>`;
 }
 

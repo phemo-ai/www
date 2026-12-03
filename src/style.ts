@@ -630,4 +630,16 @@ a.pe-row:hover,button.pe-row:hover{background:#f4f4f6;border-radius:1.15em}
 .journey{--ph:340px}
 }
 @media (prefers-reduced-motion:reduce){.journey *,.journey *::before,.journey *::after{animation:none!important;transition:none!important}}
+
+/* One native intelligence walkthrough, directly alongside the recording flow. */
+.j-intelligence{max-width:650px;font-size:clamp(18px,2vw,25px);line-height:1.4;margin:14px 0;color:var(--ink)}
+.j-privacy{font-size:12px;line-height:1.7;color:var(--muted);margin:8px 0 0}
+.intelligence-panel h2{font-size:24px;letter-spacing:-.04em}
+.rail-tag.r3{font-size:10px;max-width:76px;white-space:normal;text-align:center}
+.demo-steps{display:grid;gap:8px}.demo-steps button{display:flex;align-items:flex-start;gap:12px;border:1px solid transparent;border-radius:14px;background:transparent;text-align:left;padding:12px;color:inherit;font:inherit;cursor:pointer;width:100%}
+.demo-steps button[aria-pressed=true]{background:#eef1eb;border-color:#d4ded0}.demo-steps button:hover{background:#f3f4f0}.demo-steps button:focus-visible{outline:3px solid #6d8269;outline-offset:2px}
+.demo-steps button>span{font-size:11px;padding-top:3px;color:#73816b}.demo-steps b{font-size:14px;font-weight:550}.demo-steps p{font-size:12px;line-height:1.6;color:#68726a;margin:5px 0 0}.demo-note{font-size:11px;color:#68726a}.demo-availability{font-size:11px;line-height:1.6;color:#68726a}
+.pui-summary{padding:14px;font-size:12px;line-height:1.6}.pui-answer{padding:12px;margin-bottom:12px;font-size:12px;line-height:1.6}.ps-field input{min-width:0;width:100%;background:transparent;border:0;outline:0;font:inherit;color:inherit}.ps-field button{flex-shrink:0;font-size:18px}.pui-search i{font-size:11px}
+@media(max-width:760px){.demo-steps{grid-template-columns:1fr 1fr}.demo-steps button{padding:10px;gap:8px}.intelligence-panel h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.intelligence-panel{transition:none}}
 `;

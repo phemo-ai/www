@@ -121,16 +121,53 @@ function phoneUI(ph, data) {
     if (moved) (para || view.querySelector("button, a"))?.focus({ preventScroll: true });
   };
   ph.addEventListener("keydown", e => { if(e.key === "Escape" && ph.dataset.view !== "today") { e.stopPropagation(); go("today"); } });
+  let imageURL;
   const search = (submit = false) => {
     const field = q("[data-search-q]");
     const query = field.value.trim().toLowerCase();
-    const matches = data.old[1].toLowerCase().includes(query) && query.length > 0;
+    const isReview = query === data.example.toLowerCase();
+    const matches = (data.old[1].toLowerCase().includes(query) || isReview) && query.length > 0;
+    q("[data-example]").hidden = !!query;
+    if (imageURL) {
+      q("[data-demo-answer]").hidden = true;
+      q("[data-demo-review]").hidden = true;
+      q("[data-search-hits]").hidden = true;
+      q("[data-search-empty]").hidden = true;
+      return;
+    }
     q("[data-search-hits]").hidden = !matches;
     q("[data-search-empty]").hidden = matches || !query;
     q("[data-demo-answer]").hidden = !submit || !matches;
-    q("[data-demo-review]").hidden = true;
+    q("[data-demo-review]").hidden = !submit || !isReview;
+    if (isReview) q("[data-demo-answer]").hidden = true;
   };
-  q("[data-review-period]").addEventListener("click", () => { q("[data-demo-review]").hidden = false; });
+  q("[data-example]").addEventListener("click", () => {
+    q("[data-search-q]").value = data.example;
+    q("[data-look-back]").value = "1";
+    search();
+  });
+  q("[data-add-image]").addEventListener("click", () => q("[data-image-file]").click());
+  const clearImage = () => {
+    if (imageURL) URL.revokeObjectURL(imageURL);
+    imageURL = null;
+    q("[data-attached-image]").removeAttribute("src");
+    q("[data-image-preview]").hidden = true;
+    q("[data-image-hint]").hidden = true;
+    q("[data-image-file]").value = "";
+  };
+  q("[data-image-file]").addEventListener("change", e => {
+    const file = e.target.files[0];
+    clearImage();
+    if (file && file.type.startsWith("image/") && file.size <= 25 * 1024 * 1024) {
+      imageURL = URL.createObjectURL(file);
+      q("[data-attached-image]").src = imageURL;
+      q("[data-image-preview]").hidden = false;
+      q("[data-image-hint]").hidden = false;
+    }
+    search();
+  });
+  q("[data-remove-image]").addEventListener("click", () => { clearImage(); search(); });
+  window.addEventListener("pagehide", clearImage);
   q("[data-search-q]").addEventListener("input", () => search());
   q("[data-demo-ask]").addEventListener("submit", e => { e.preventDefault(); search(true); });
 

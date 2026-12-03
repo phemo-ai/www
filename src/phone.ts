@@ -28,7 +28,7 @@ export const ICON = {
 
 const COPY = {
   zh: {
-    today: "今天", transcript: "转写", settings: "信息", allDays: "日历", back: "返回", close: "完成", lookBack: "回顾范围", allRecordings: "全部录音", last7: "最近 7 天", last30: "最近 30 天", findAnswer: "查找并回答", review: "回顾此时段", sampleReview: "示例回顾", intelligence: "Apple 智能", agentTitle: "你的 agent", agentNote: "需要能访问 iCloud 云盘中的 Phemo 文件夹。", agentPrompt: "阅读 https://phemo.app/skill.md，然后告诉我今天说了什么。", copy: "复制", connection: "连接", connected: "已连接", recording: "正在 Apple Watch 上录音", audio: "设备与 iCloud 中的音频", exports: "Markdown 同步到 iCloud 云盘 → Phemo。",
+    example: "今天说了什么？", send: "发送", attach: "添加图片", removeImage: "移除图片", imageHint: "在 Phemo 中用 Apple 智能解读图片。", aiSettings: "智能设置", onDevice: "在这台 iPhone 上处理", today: "今天", transcript: "转写", settings: "信息", allDays: "日历", back: "返回", close: "完成", lookBack: "回顾范围", allRecordings: "全部录音", last7: "最近 7 天", last30: "最近 30 天", findAnswer: "查找并回答", review: "回顾此时段", sampleReview: "示例回顾", intelligence: "Apple 智能", agentTitle: "你的 agent", agentNote: "需要能访问 iCloud 云盘中的 Phemo 文件夹。", agentPrompt: "阅读 https://phemo.app/skill.md，然后告诉我今天说了什么。", copy: "复制", connection: "连接", connected: "已连接", recording: "正在 Apple Watch 上录音", audio: "设备与 iCloud 中的音频", exports: "Markdown 同步到 iCloud 云盘 → Phemo。",
     search: "问 Apple 智能", summary: "Apple 智能摘要", answer: "示例回答", ask: "提问", empty: "没有匹配的片段。", todos: "待办", playHint: "点这一段回听", pause: "暂停", resume: "继续播放", stopPlay: "关闭播放栏",
     month: "2026年11月", monthTotal: "38小时12分钟", week: ["日", "一", "二", "三", "四", "五", "六"], hour: "时", openDay: (d: number) => `11月${d}日`,
     open: "未完成", done: "完成",
@@ -40,7 +40,7 @@ const COPY = {
     about: "关于", policy: "隐私政策", terms: "使用条款", help: "帮助与支持", version: "版本",
   },
   en: {
-    today: "Today", transcript: "Transcript", settings: "Info", allDays: "Calendar", back: "Back", close: "Done", lookBack: "Look back", allRecordings: "All recordings", last7: "Last 7 days", last30: "Last 30 days", findAnswer: "Find and answer", review: "Review this period", sampleReview: "Sample review", intelligence: "Apple Intelligence", agentTitle: "Your agent", agentNote: "Requires access to Phemo in iCloud Drive.", agentPrompt: "Read https://phemo.app/skill.md, then tell me what I said today.", copy: "Copy", connection: "Connection", connected: "Connected", recording: "Recording on Apple Watch", audio: "Audio on your devices and iCloud", exports: "Markdown syncs to iCloud Drive → Phemo.",
+    example: "What did I say today?", send: "Send", attach: "Add image", removeImage: "Remove image", imageHint: "Analyze images with Apple Intelligence in Phemo.", aiSettings: "Intelligence settings", onDevice: "Processed on this iPhone", today: "Today", transcript: "Transcript", settings: "Info", allDays: "Calendar", back: "Back", close: "Done", lookBack: "Look back", allRecordings: "All recordings", last7: "Last 7 days", last30: "Last 30 days", findAnswer: "Find and answer", review: "Review this period", sampleReview: "Sample review", intelligence: "Apple Intelligence", agentTitle: "Your agent", agentNote: "Requires access to Phemo in iCloud Drive.", agentPrompt: "Read https://phemo.app/skill.md, then tell me what I said today.", copy: "Copy", connection: "Connection", connected: "Connected", recording: "Recording on Apple Watch", audio: "Audio on your devices and iCloud", exports: "Markdown syncs to iCloud Drive → Phemo.",
     search: "Ask Intelligence", summary: "Apple Intelligence summary", answer: "Sample answer", ask: "Ask", empty: "No matching passages.", todos: "To-dos", playHint: "Tap to hear this paragraph", pause: "Pause", resume: "Play", stopPlay: "Close the playback bar",
     month: "November 2026", monthTotal: "38 hr, 12 min", week: ["S", "M", "T", "W", "T", "F", "S"], hour: "h", openDay: (d: number) => `November ${d}`,
     open: "Open", done: "Done",
@@ -62,7 +62,7 @@ export interface PhoneDay { summary: string; at: string; sub: string; text: stri
 /** Sample text and playback labels used by the interactive phone. */
 export function phoneData(lang: Lang, old: readonly [string, string]) {
   const c = COPY[lang];
-  return { old, day: "2026-11-28", pause: c.pause, resume: c.resume, empty: c.empty };
+  return { old, day: "2026-11-28", pause: c.pause, resume: c.resume, empty: c.empty, example: c.example };
 }
 
 export function phone(lang: Lang, day: PhoneDay, old: readonly [string, string]) {
@@ -116,9 +116,10 @@ ${top(c.todos)}
   const at = old[1].toLowerCase().indexOf(c.query.toLowerCase());
   const hit = at < 0 ? esc(old[1]) : `${esc(old[1].slice(0, at))}<b>${esc(old[1].slice(at, at + c.query.length))}</b>${esc(old[1].slice(at + c.query.length))}`;
   const searchView = `<section class="pv pui-sheet" role="dialog" data-pview="search" aria-label="${c.search}" hidden>
-${top(c.intelligence)}
+<div class="pui-handle" aria-hidden="true"></div><header class="pui-nav pui-intelligence-nav">${round("intelligence-settings", c.aiSettings, ICON.gear)}<p><b>${c.intelligence}</b></p><button type="button" class="pui-done" data-go="today">${c.close}</button></header>
 <div class="pv-body">
-<form class="pui-card pui-ask-form" data-demo-ask><input data-search-q value="${c.query}" placeholder="${c.search}" aria-label="${c.search}"><p><span>${c.lookBack}</span><select data-look-back aria-label="${c.lookBack}"><option value="0">${c.allRecordings}</option><option value="1">${c.today}</option><option value="7">${c.last7}</option><option value="30">${c.last30}</option></select></p><button type="submit">${c.findAnswer}</button><button type="button" data-review-period>${c.review}</button></form>
+<form class="pui-card pui-ask-form" data-demo-ask><input data-search-q value="${c.query}" placeholder="${c.search}" aria-label="${c.search}"><div class="pui-image-input" data-image-preview hidden><img data-attached-image alt=""><button type="button" data-remove-image aria-label="${c.removeImage}">${ICON.close}</button></div><div class="pui-composer-tools"><select data-look-back aria-label="${c.lookBack}"><option value="0">${c.allRecordings}</option><option value="1">${c.today}</option><option value="7">${c.last7}</option><option value="30">${c.last30}</option></select><button type="button" data-add-image aria-label="${c.attach}">+</button><input type="file" accept="image/*" data-image-file hidden><button type="submit" class="pui-send" aria-label="${c.send}">↑</button></div></form>
+<p class="pg-foot" data-image-hint hidden>${c.imageHint}</p><button type="button" class="pui-example" data-example>${c.example}</button>
 <div class="pui-card pui-answer" data-demo-review hidden><p class="ps-group">${c.sampleReview}</p><p>${esc(old[1])}</p></div>
 <div class="pui-card pui-answer" data-demo-answer hidden><p class="ps-group">${c.answer}</p><p data-demo-answer-text>${esc(old[1])}</p></div>
 <div class="pui-card ps-hits" data-search-hits>
@@ -130,6 +131,10 @@ ${top(c.intelligence)}
 <div class="ps-empty" data-search-empty hidden><p>${c.empty}</p><button type="button" data-search-fill>${c.tryQuery}</button></div>
 </div>
 </section>`;
+
+  const intelligenceSettingsView = `<section class="pv pui-sheet" role="dialog" data-pview="intelligence-settings" aria-label="${c.aiSettings}" hidden>
+${top(c.aiSettings).replace('data-go="today"', 'data-go="search"')}
+<div class="pv-body"><div class="pui-card pui-agent-info"><p>${c.intelligence}</p><p>${c.onDevice}</p></div></div></section>`;
 
   const line = (k: string, v: string) => `<p class="pe-row"><span>${k}</span><em>${v}</em></p>`;
   const link = (href: string, label: string, dialog = true, value = "") => `<a class="pe-row" href="${href}"${dialog ? " data-dialog" : ""}><span>${label}</span>${value ? `<em>${value}</em>` : ""}${ICON.next}</a>`;
@@ -153,6 +158,7 @@ ${todayView}
 ${calendarView}
 ${todosView}
 ${searchView}
+${intelligenceSettingsView}
 ${settingsView}
 </div>`;
 }

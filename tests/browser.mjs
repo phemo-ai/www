@@ -40,7 +40,7 @@ try {
     }
    }
    await page.locator('[data-demo-view="today"]').click();
-   await page.locator('[data-go="search"]').click();
+   await page.locator('[data-pview="today"] [data-go="search"]').click();
    assert.equal(await page.locator('[data-phone]').getAttribute('data-view'),'search');
    assert.equal(await page.locator('[data-go="agent"]').count(),0);
    await page.locator('[data-demo-view="today"]').click();
@@ -53,8 +53,24 @@ try {
     assert.ok(await page.locator('[data-sheet-backdrop]').isVisible());
     if(sheet==='search') {
      await drawer.locator('[data-look-back]').selectOption('7');
-     await drawer.locator('[data-review-period]').click();
+     assert.equal(await drawer.locator('[data-review-period]').count(),0);
+     await drawer.locator('[data-search-q]').fill('');
+     await drawer.locator('[data-example]').click();
+     await drawer.locator('[data-demo-ask] button[type="submit"]').click();
      assert.ok(await drawer.locator('[data-demo-review]').isVisible());
+     const settings=drawer.locator('[data-go="intelligence-settings"]');
+     assert.ok((await settings.boundingBox()).x<(await drawer.locator('.pui-done').boundingBox()).x);
+     await settings.click();
+     assert.ok(await page.locator('[data-pview="intelligence-settings"]').isVisible());
+     await page.locator('[data-pview="intelligence-settings"] .pui-done').click();
+     await drawer.locator('[data-image-file]').setInputFiles('public/apple-touch-icon.png');
+     await drawer.locator('[data-image-preview]').waitFor({state:'visible'});
+     assert.ok(await drawer.locator('[data-attached-image]').evaluate(img=>img.src.startsWith('blob:')));
+     await drawer.locator('[type="submit"]').click();
+     assert.equal(await drawer.locator('[data-demo-answer]').isVisible(),false);
+     await drawer.locator('[data-remove-image]').click();
+     assert.equal(await drawer.locator('[data-image-preview]').isVisible(),false);
+
     }
     if(sheet==='settings') {
      assert.ok((await drawer.innerText()).includes('https://phemo.app/skill.md'));

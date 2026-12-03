@@ -28,3 +28,12 @@ test('three static languages have correct canonical URLs and current product cla
   assert.doesNotMatch(html,/Phemo is currently free|Phemo 目前免费提供|中国区版本不提供/);
  }
 });
+
+test('the single language switch remembers both English and Simplified Chinese',async()=>{
+ for(const [language,next] of [['en','/en/'],['zh','/']]) {
+  const response=await request('/lang/'+language+'?next='+next);
+  assert.equal(response.status,302);
+  assert.equal(response.headers.get('Location'),next);
+  assert.match(response.headers.get('Set-Cookie'),new RegExp('phemo_lang='+language+';'));
+ }
+});

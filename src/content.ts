@@ -6,6 +6,8 @@
 import { VERSION, releaseNotes } from "./live";
 import { pricing } from "./intelligence";
 import { scene } from "./scene";
+import { watchFeatures } from "./watch-features";
+import { secondaryAgent } from "./agents";
 export type Lang = "zh" | "en";
 
 export interface PageText {
@@ -64,6 +66,8 @@ const HOME: Record<Lang, HomeCopy> = {
 function home(lang: Lang): string {
   const c = HOME[lang];
   return `${scene(lang)}
+${secondaryAgent(lang)}
+${watchFeatures(lang)}
 
 <section class="more"><div class="wrap more-grid">
 <div>

@@ -33,16 +33,16 @@ function callStrip(zh: boolean) {
 
 const FEATURES = {
   zh: [
-      { title: "一键开始，表盘照常", text: "点一下开始录。回到表盘或放下手腕，录音在后台继续，顶部有麦克风标志。", visual: watchFace("zh") },
-      { title: "轻点标记，长按停止", text: "说到要紧处轻点一下手表，iPhone 时间线上会插一面小旗，整理时优先看这一段。", visual: liveWatch("zh") },
-      { title: "只录人声，撑一整天", text: "手表自己判断有没有人说话，安静时什么都不做。", visual: dayTimeline(true) },
+      { title: "一键开始，表盘照常", text: "点一下开始，回到表盘后继续录音。", visual: watchFace("zh") },
+      { title: "轻点标记，长按停止", text: "轻点手表，在 iPhone 时间线上标记这一刻。", visual: liveWatch("zh") },
+      { title: "只录人声，撑一整天", text: "有人说话才录，安静时休息。", visual: dayTimeline(true) },
       { title: "来电后自动续录", text: "通话、Siri 结束后自己接着录，接不上会轻震提醒。", visual: callStrip(true) },
     ],
   en: [
-      { title: "One tap, your watch face stays", text: "One tap starts it. Press the crown for your watch face or lower your wrist: it keeps recording, with the microphone indicator at the top.", visual: watchFace("en") },
-      { title: "Tap to mark, hold to stop", text: "Tap the watch when something matters; a flag lands on the iPhone timeline and that part is looked at first.", visual: liveWatch("en") },
-      { title: "Speech only, morning to night", text: "The watch decides whether anyone is talking and does nothing in silence.", visual: dayTimeline(false) },
-      { title: "Picks up again after calls", text: "After a call or Siri it resumes on its own, and taps your wrist if it can't.", visual: callStrip(false) },
+      { title: "One tap, your watch face stays", text: "Start once. Recording continues behind your watch face.", visual: watchFace("en") },
+      { title: "Tap to mark, hold to stop", text: "Tap to flag a moment on your iPhone timeline.", visual: liveWatch("en") },
+      { title: "Speech only, morning to night", text: "Keeps speech. Rests in silence.", visual: dayTimeline(false) },
+      { title: "Picks up again after calls", text: "Resumes after calls or Siri. Taps your wrist if it needs help.", visual: callStrip(false) },
     ]
 };
 export function watchFeatures(lang: Lang): string {

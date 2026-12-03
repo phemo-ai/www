@@ -47,18 +47,27 @@ try {
    assert.equal(await page.locator('.memory-feature').count(),0);
    assert.equal(await page.locator('#features .feat').count(),4);
    assert.equal(await page.locator('.price-card .price-requirements').count(),1);
-   assert.equal(await page.locator('.nav a').count(),1);
-   const toggle=page.locator('.language-toggle');
-   assert.equal(await toggle.getAttribute('href'),locale==='en'?'/lang/zh?next=/':'/lang/en?next=/en/');
+   assert.equal(await page.locator('.language-menu').count(),1);
+   await page.locator('.language-menu summary').click();
+   assert.deepEqual(await page.locator('.language-menu a').allTextContents(),['EN','ZH']);
+   assert.equal(await page.locator('.language-menu a[lang="zh-Hans"]').getAttribute('href'),'/lang/zh?next=/');
+   await page.locator('.language-menu summary').click();
    assert.equal(await page.locator('.j-intelligence').count(),0);
-   assert.equal(await page.locator('.privacy-promise li').count(),3);
+   assert.equal(await page.locator('.cloud-promise li').count(),3);
    await page.context().grantPermissions(['clipboard-read','clipboard-write']);
    await page.locator('#agent [data-copy]').click();
    assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).includes('https://phemo.app/skill.md'));
    assert.equal(await page.locator('#agent .wall .tile').count(),6);
    assert.equal(await page.locator('#intelligence #agent').count(),1);
+   if(width===1440) {
+    const phone=await page.locator('.st-phone .iphone').boundingBox();
+    const intelligence=await page.locator('.intelligence-panel').boundingBox();
+    const agent=await page.locator('#agent').boundingBox();
+    assert.ok(agent.y+agent.height-intelligence.y<=phone.height+1,'intelligence and agent fit phone height');
+   }
    if(width===1440) assert.ok(await page.locator('#agent').evaluate(el=>el.getBoundingClientRect().bottom+scrollY<=900),'desktop overview fits one screen');
-   assert.equal(await page.locator('#pricing + section.more').count(),1);
+   assert.equal(await page.locator('#pricing .req').count(),1);
+   assert.equal(await page.locator('.more .req').count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${locale}/${width}: overflow`);
    await page.evaluate(()=>scrollTo(0,0));
    await page.screenshot({fullPage:true,path:`${output}/home-${locale}-${width}.png`});

@@ -662,4 +662,5 @@ a.pe-row:hover,button.pe-row:hover{background:#f4f4f6;border-radius:1.15em}
 .home .top .wrap{position:relative;display:flex}.header-pitch{display:contents}.header-pitch h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:"Borel",var(--sans);font-weight:400;font-size:28px;line-height:1.7;letter-spacing:0;white-space:nowrap;padding-top:.4em}.header-pitch .store{margin-left:auto}
 @media(max-width:1100px){.home .top .wrap{height:112px;align-items:flex-start;gap:12px;padding-top:10px}.home main{padding-top:112px}.header-pitch h1{top:auto;bottom:4px;transform:translateX(-50%);font-size:25px;padding:0}.header-pitch .store{margin-top:3px}.top .nav{margin-top:2px}}
 @media(max-width:450px){.header-pitch h1{font-size:22px}.home .top .wrap{gap:7px}.header-pitch .store{font-size:9px;padding:7px 8px}.home .top .brand .wordmark{height:24px}}
+@media(min-width:1200px){.stage{grid-template-columns:minmax(0,1fr) var(--pw) minmax(0,1fr)}.st-watch{padding-left:0}.st-watch .bubble{max-width:320px}.st-agent{width:100%}}
 `;

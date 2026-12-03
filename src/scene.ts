@@ -25,7 +25,6 @@ const COPY = {
     h1: ["一日万言，", "句句有着落。"],
     sub: "你的话，只在你自己的 iCloud。",
     privacy: "无 Phemo 服务器 · 无账号 · 不收集数据",
-    intelligence: "用原生 Apple 智能，理解你说过的话。",
     availability: "在支持并启用 Apple 智能的 iPhone 上使用，受语言和地区可用性限制。",
     demos: [["today", "每天的要点", "Apple 智能从录音中提炼摘要。"], ["playback", "回听原声", "点一段文字，回到说话的那一刻。"], ["search", "问 Apple 智能", "搜索和提问，一个输入框。回答附上原文。"], ["todos", "待办事项", "把说过的承诺整理为待办。"]],
     soon: "即将上架 App Store", fine: "$9.90 计划首发价 · 一次买断",
@@ -42,7 +41,6 @@ const COPY = {
     h1: ["Make every ", "word count."],
     sub: "Your words stay in your own iCloud.",
     privacy: "No Phemo server · No account · No data collected",
-    intelligence: "Understand your words with native Apple Intelligence.",
     availability: "Requires a supported iPhone with Apple Intelligence enabled. Language and regional availability apply.",
     demos: [["today", "Daily highlights", "Apple Intelligence turns recordings into a summary."], ["playback", "Hear the original", "Tap a passage to return to the moment it was said."], ["search", "Ask Apple Intelligence", "Search and ask in one field. Answers link to the original."], ["todos", "To-dos", "Turn spoken commitments into things to do."]],
     soon: "Coming to the App Store", fine: "$9.90 planned launch price · pay once",
@@ -120,7 +118,7 @@ export function scene(lang: Lang) {
 
   return `<section class="journey" id="intelligence" data-journey data-stage="done" aria-label="${c.label}">
 <div class="j-head">
-<div><h1>${c.h1.map((p) => `<span>${p}</span>`).join("")}</h1><p class="j-intelligence">${c.intelligence}</p><p class="j-sub">${c.sub}</p><p class="j-privacy">${c.privacy}</p></div>
+<div><h1>${c.h1.map((p) => `<span>${p}</span>`).join("")}</h1><div class="privacy-promise"><p class="j-sub">${c.sub}</p><ul class="j-privacy">${c.privacy.split(" · ").map(t => `<li><span aria-hidden="true">✓</span>${t}</li>`).join("")}</ul></div></div>
 <div class="j-cta"><span class="pill store">${c.soon}</span><small>${c.fine}</small></div>
 </div>
 <div class="stage">

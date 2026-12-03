@@ -45,6 +45,17 @@ try {
    assert.equal(await page.locator('[data-go="agent"]').count(),0);
    await page.locator('[data-demo-view="today"]').click();
    assert.equal(await page.locator('.memory-feature').count(),0);
+   assert.equal(await page.locator('#features .feat').count(),4);
+   assert.equal(await page.locator('.price-card .price-requirements').count(),1);
+   assert.equal(await page.locator('.nav a').count(),1);
+   const toggle=page.locator('.language-toggle');
+   assert.equal(await toggle.getAttribute('href'),locale==='en'?'/lang/zh?next=/':'/lang/en?next=/en/');
+   assert.equal(await page.locator('.j-intelligence').count(),0);
+   assert.equal(await page.locator('.privacy-promise li').count(),3);
+   await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+   await page.locator('#agent [data-copy]').click();
+   assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).includes('https://phemo.app/skill.md'));
+   assert.equal(await page.locator('#agent .wall .tile').count(),6);
    assert.equal(await page.locator('main > section').last().getAttribute('id'),'pricing');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${locale}/${width}: overflow`);
    await page.evaluate(()=>scrollTo(0,0));

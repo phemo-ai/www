@@ -71,3 +71,14 @@ export function agentMarks(lang: Lang, size = 22) {
   const order: Agent["group"][] = lang === "zh" ? ["cn", "intl"] : ["intl", "cn"];
   return order.map((g) => `<div class="wall-row"><span class="wall-label">${c.groups[g]}</span><div class="wall" role="list" aria-label="${c.works} · ${c.groups[g]}">${AGENTS.filter((a) => a.group === g).map((a) => `<span class="tile" role="listitem" aria-label="${esc(a.name[l])}" data-name="${esc(a.name[l])}">${agentMark(a.id, size)}</span>`).join("")}</div></div>`).join("");
 }
+
+/** Optional handoff, secondary to the native intelligence walkthrough. */
+export function secondaryAgent(lang: Lang): string {
+  const zh = lang === "zh";
+  const title = zh ? "也可以交给你的 agent" : "Or hand it to your agent";
+  const note = zh ? "能否工作，取决于它能否访问 iCloud 云盘中的 Phemo 文件夹。" : "It works when your agent can access the Phemo folder in iCloud Drive.";
+  const prompt = zh ? "阅读 https://phemo.app/skill.md，然后告诉我今天说了什么。" : "Read https://phemo.app/skill.md, then tell me what I said today.";
+  const ids = ["claude", "codex", "cursor", "workbuddy", "qwen", "kimi"];
+  const marks = ids.map(id => { const agent = AGENTS.find(a => a.id === id)!; return `<span class="tile" role="listitem" aria-label="${esc(agent.name[zh ? 0 : 1])}" data-name="${esc(agent.name[zh ? 0 : 1])}">${agentMark(id, 18)}</span>`; }).join("");
+  return `<section class="agent-secondary wrap" id="agent"><div><h2>${title}</h2><p>${note}</p><div class="wall" role="list" aria-label="${AGENT_COPY[lang].works}">${marks}</div></div><div class="pa-prompt"><p>${esc(prompt)}</p><button class="copy" type="button" data-copy="${esc(prompt)}">${AGENT_COPY[lang].copy}</button></div></section>`;
+}

@@ -26,7 +26,7 @@ const HOME: Record<Lang, HomeCopy> = {
     title: "Phemo · Apple Watch 上的全天录音，只留你说过的话",
     description: "戴上就录，表盘照常；只录人声，在 iPhone 本地转写，全部存在你自己的 iCloud，用 Apple 智能回答问题、提炼要点和整理待办。",
     reqH: "需要什么",
-    req: [["手表", "Apple Watch，watchOS 26 或更新"], ["手机", "iPhone，iOS 27 或更新"], ["iCloud", "登录 Apple 账户并打开 iCloud 云盘"], ["Apple 智能", "支持并启用 Apple 智能的 iPhone，受设备、语言和地区可用性限制"]],
+    req: [["手表", "watchOS 26 及以上"], ["手机", "iOS 27 及以上"], ["iCloud", "登录 Apple 账户并打开 iCloud 云盘"], ["Apple 智能", "支持并启用 Apple 智能的 iPhone，受设备、语言和地区可用性限制"]],
     faqH: "常见问题",
     faq: [
       ["会很耗电吗？", "安静时手表只在判断有没有人说话，不编码也不上传；有人说话时才处理。实际续航取决于机型、电池状况和说话多少，建议先戴一个工作日试试。"],
@@ -45,7 +45,7 @@ const HOME: Record<Lang, HomeCopy> = {
     title: "Phemo · Always-on recording on Apple Watch that keeps only what was said",
     description: "Wear it and it records, with your watch face as usual. Speech only, transcribed on your iPhone and stored in your own iCloud. Ask Apple Intelligence for answers, highlights and to-dos.",
     reqH: "What you need",
-    req: [["Watch", "Apple Watch on watchOS 26 or later"], ["Phone", "iPhone on iOS 27 or later"], ["iCloud", "Signed in, with iCloud Drive on"], ["Apple Intelligence", "A supported iPhone with Apple Intelligence enabled; device, language and regional availability apply"]],
+    req: [["Watch", "watchOS 26+"], ["Phone", "iOS 27+"], ["iCloud", "Signed in, with iCloud Drive on"], ["Apple Intelligence", "Enabled on a supported iPhone; language and region restrictions apply"]],
     faqH: "Questions",
     faq: [
       ["Does it drain the battery?", "In silence the watch only checks whether someone is talking; nothing is encoded or uploaded. Real battery life depends on the model, battery health and how much is said; try it for a working day."],

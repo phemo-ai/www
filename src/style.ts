@@ -1,5 +1,6 @@
 /** Site stylesheet (inlined into every page). Echo brand: paper, ink, light grotesk, lots of air. */
 export const SITE_CSS = String.raw`
+@font-face{font-family:"Borel";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/borel-regular.ttf) format("truetype")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:300 500;font-display:swap;src:url(/fonts/inter-latin-wght.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--paper:#F1EEE9;--card:#F7F5F1;--ink:#1B2B2C;--ink2:#3E4B4B;--mute:#8A8F8A;--faint:#B8B5AE;--line:#D9D4CB;
 --sans:"Inter",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
@@ -657,4 +658,8 @@ a.pe-row:hover,button.pe-row:hover{background:#f4f4f6;border-radius:1.15em}
 @keyframes pui-sheet-in{from{transform:translateY(25%);opacity:.5}}
 @media(max-width:760px){.home .top .wrap{height:94px;display:grid;grid-template-columns:1fr auto;gap:0 8px}.header-pitch{grid-column:1/-1;grid-row:2;gap:8px;padding-bottom:10px}.top .nav{grid-column:2;grid-row:1}.top .brand{grid-column:1;grid-row:1}.header-pitch h1{font-size:clamp(15px,3.8vw,22px)}.header-pitch .pill{font-size:9px;padding:6px 8px}.home main{padding-top:94px}.home .top .brand .wordmark{height:26px}.language-menu summary{padding-top:7px;padding-bottom:7px}}
 @media(prefers-reduced-motion:reduce){.pui.used .pui-sheet{animation:none}}
+/* Center the headline against the full header, independently of side controls. */
+.home .top .wrap{position:relative;display:flex}.header-pitch{display:contents}.header-pitch h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:"Borel",var(--sans);font-weight:400;font-size:28px;line-height:1.7;letter-spacing:0;white-space:nowrap;padding-top:.4em}.header-pitch .store{margin-left:auto}
+@media(max-width:1100px){.home .top .wrap{height:112px;align-items:flex-start;gap:12px;padding-top:10px}.home main{padding-top:112px}.header-pitch h1{top:auto;bottom:4px;transform:translateX(-50%);font-size:25px;padding:0}.header-pitch .store{margin-top:3px}.top .nav{margin-top:2px}}
+@media(max-width:450px){.header-pitch h1{font-size:22px}.home .top .wrap{gap:7px}.header-pitch .store{font-size:9px;padding:7px 8px}.home .top .brand .wordmark{height:24px}}
 `;

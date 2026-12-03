@@ -7,7 +7,6 @@ import { VERSION, releaseNotes } from "./live";
 import { pricing } from "./intelligence";
 import { scene } from "./scene";
 import { watchFeatures } from "./watch-features";
-import { secondaryAgent } from "./agents";
 export type Lang = "zh" | "en";
 
 export interface PageText {
@@ -66,8 +65,8 @@ const HOME: Record<Lang, HomeCopy> = {
 function home(lang: Lang): string {
   const c = HOME[lang];
   return `${scene(lang)}
-${secondaryAgent(lang)}
 ${watchFeatures(lang)}
+${pricing(lang)}
 
 <section class="more"><div class="wrap more-grid">
 <div>
@@ -79,8 +78,7 @@ ${watchFeatures(lang)}
 <div class="faq">${c.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 <p class="ask">${c.ask}</p>
 </div>
-</div></section>
-${pricing(lang)}`;
+</div></section>`;
 }
 
 const UPDATED = { zh: "生效日期：2026 年 12 月 2 日", en: "Effective 2 December 2026" };

@@ -80,5 +80,5 @@ export function secondaryAgent(lang: Lang): string {
   const prompt = zh ? "阅读 https://phemo.app/skill.md，然后告诉我今天说了什么。" : "Read https://phemo.app/skill.md, then tell me what I said today.";
   const ids = ["claude", "codex", "cursor", "workbuddy", "qwen", "kimi"];
   const marks = ids.map(id => { const agent = AGENTS.find(a => a.id === id)!; return `<span class="tile" role="listitem" aria-label="${esc(agent.name[zh ? 0 : 1])}" data-name="${esc(agent.name[zh ? 0 : 1])}">${agentMark(id, 18)}</span>`; }).join("");
-  return `<section class="agent-secondary wrap" id="agent"><div><h2>${title}</h2><p>${note}</p><div class="wall" role="list" aria-label="${AGENT_COPY[lang].works}">${marks}</div></div><div class="pa-prompt"><p>${esc(prompt)}</p><button class="copy" type="button" data-copy="${esc(prompt)}">${AGENT_COPY[lang].copy}</button></div></section>`;
+  return `<section class="agent-secondary" id="agent"><div><h2>${title}</h2><p>${note}</p><div class="wall" role="list" aria-label="${AGENT_COPY[lang].works}">${marks}</div></div><div class="pa-prompt"><p>${esc(prompt)}</p><button class="copy" type="button" data-copy="${esc(prompt)}">${AGENT_COPY[lang].copy}</button></div></section>`;
 }

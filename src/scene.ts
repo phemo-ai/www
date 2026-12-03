@@ -11,6 +11,7 @@
  * also sets the agent up) with its copy button, the outcomes to pick from and the agents it works with.
  * Rendered in its final state (works without JavaScript); site-client/main.mjs replays it on demand.
  */
+import { secondaryAgent } from "./agents";
 import { liveWatch } from "./live";
 import { ICON, phone, phoneData } from "./phone";
 import { USE_CASES } from "./usecases";
@@ -118,7 +119,7 @@ export function scene(lang: Lang) {
 
   return `<section class="journey" id="intelligence" data-journey data-stage="done" aria-label="${c.label}">
 <div class="j-head">
-<div><h1>${c.h1.map((p) => `<span>${p}</span>`).join("")}</h1><div class="privacy-promise"><p class="j-sub">${c.sub}</p><ul class="j-privacy">${c.privacy.split(" · ").map(t => `<li><span aria-hidden="true">✓</span>${t}</li>`).join("")}</ul></div></div>
+<div><h1>${c.h1.map((p) => `<span>${p}</span>`).join("")}</h1></div><div class="privacy-promise"><p class="j-sub">${c.sub}</p><ul class="j-privacy">${c.privacy.split(" · ").map(t => `<li><span aria-hidden="true">✓</span>${t}</li>`).join("")}</ul></div>
 <div class="j-cta"><span class="pill store">${c.soon}</span><small>${c.fine}</small></div>
 </div>
 <div class="stage">
@@ -154,6 +155,7 @@ export function scene(lang: Lang) {
 <p class="demo-note">${zh ? "交互演示 · 示例内容" : "Interactive demo · sample content"}</p>
 <p class="demo-availability">${c.availability}</p>
 </div>
+${secondaryAgent(lang)}
 </div>
 </div>
 <script type="application/json" data-journey-data>${JSON.stringify(data).replace(/</g, "\\u003c")}</script>

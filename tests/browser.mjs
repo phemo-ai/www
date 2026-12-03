@@ -56,7 +56,9 @@ try {
    await page.locator('#agent [data-copy]').click();
    assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).includes('https://phemo.app/skill.md'));
    assert.equal(await page.locator('#agent .wall .tile').count(),6);
-   assert.equal(await page.locator('main > section').last().getAttribute('id'),'pricing');
+   assert.equal(await page.locator('#intelligence #agent').count(),1);
+   if(width===1440) assert.ok(await page.locator('#agent').evaluate(el=>el.getBoundingClientRect().bottom+scrollY<=900),'desktop overview fits one screen');
+   assert.equal(await page.locator('#pricing + section.more').count(),1);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${locale}/${width}: overflow`);
    await page.evaluate(()=>scrollTo(0,0));
    await page.screenshot({fullPage:true,path:`${output}/home-${locale}-${width}.png`});

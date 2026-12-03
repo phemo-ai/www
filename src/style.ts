@@ -632,14 +632,19 @@ a.pe-row:hover,button.pe-row:hover{background:#f4f4f6;border-radius:1.15em}
 @media (prefers-reduced-motion:reduce){.journey *,.journey *::before,.journey *::after{animation:none!important;transition:none!important}}
 
 /* One native intelligence walkthrough, directly alongside the recording flow. */
-.privacy-promise{margin:20px 0 8px;padding:18px 22px;border:1px solid #c0d5cc;border-left:4px solid #648876;border-radius:0 16px 16px 0;background:#e4ece6;box-shadow:0 6px 24px #314d3b06}
-.privacy-promise .j-sub{font-size:clamp(19px,2vw,27px);line-height:1.4;font-weight:550;letter-spacing:-.025em;color:#23483b;margin:0}
-.j-privacy{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;padding:0;margin:12px 0 0;font-size:12px;color:#3e5b4e;line-height:1.6}
-.j-privacy li{display:flex;align-items:center;gap:6px}.j-privacy li>span{font-weight:600;color:#507e66}
+/* Keep privacy and optional agent handoff within the product overview. */
+.j-head{align-items:center;gap:20px}.j-head>div:first-child{flex-shrink:0}
+.privacy-promise{padding:10px 14px;border:1px solid #c0d5cc;border-left:3px solid #648876;border-radius:0 12px 12px 0;background:#e4ece6}
+.privacy-promise .j-sub{font-size:16px;line-height:1.4;font-weight:550;letter-spacing:-.02em;color:#23483b;margin:0}
+.j-privacy{display:flex;flex-wrap:wrap;gap:4px 12px;list-style:none;padding:0;margin:5px 0 0;font-size:11px;color:#3e5b4e;line-height:1.5}
+.j-privacy li{display:flex;align-items:center;gap:4px}.j-privacy li>span{font-weight:600;color:#507e66}
 .language-toggle{border:1px solid var(--line);border-radius:999px;padding:8px 15px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
-.agent-secondary{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding-top:28px;padding-bottom:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:24px}
-.agent-secondary h2{font-size:20px;letter-spacing:-.02em;margin:0 0 8px}.agent-secondary p{font-size:13px;line-height:1.7;color:var(--muted);margin:0}.agent-secondary .wall{justify-content:flex-start;gap:12px;margin-top:16px}.agent-secondary .tile{background:transparent;box-shadow:none;width:24px;height:24px}.agent-secondary .pa-prompt{background:#ffffff65;padding:16px;border-radius:14px;align-self:center}.agent-secondary .copy{font-size:12px}
-@media(max-width:700px){.privacy-promise{padding:14px 16px}.agent-secondary{grid-template-columns:1fr;gap:18px}.j-privacy{gap:6px 12px;font-size:11px}}
+.agent-secondary{display:grid;gap:8px;padding:12px 0 0;border-top:1px solid var(--line);margin-top:12px;width:100%;min-width:0}
+.agent-secondary h2{font-size:16px;letter-spacing:-.02em;margin:0 0 5px}.agent-secondary p{font-size:11px;line-height:1.5;color:var(--muted);margin:0}.agent-secondary .wall{justify-content:flex-start;gap:10px;margin-top:8px}.agent-secondary .tile{background:transparent;box-shadow:none;width:20px;height:20px}.agent-secondary .pa-prompt{background:#ffffff65;padding:10px;border-radius:10px;min-width:0}.agent-secondary .copy{font-size:11px}
+@media(min-width:761px){.intelligence-panel{padding:12px;gap:4px}.intelligence-panel .eyebrow{margin:0 0 8px}.intelligence-panel h2{margin:0 0 8px}.intelligence-panel .demo-steps{gap:2px}.intelligence-panel .demo-steps button{padding:5px}.intelligence-panel .demo-steps p{line-height:1.4}.demo-note,.demo-availability{margin:6px 0 0}}
+@media(max-width:1100px) and (min-width:761px){.j-head{flex-wrap:wrap}.privacy-promise{flex:1}.j-cta{margin-left:auto}}
+@media(max-width:760px){.j-head{display:grid;grid-template-columns:1fr auto;gap:8px}.j-head>div:first-child{grid-column:1/-1}.privacy-promise{padding:8px 10px}.privacy-promise .j-sub{font-size:14px}.j-privacy{gap:3px 8px;font-size:10px}.agent-secondary{grid-template-columns:1fr 1fr;gap:12px}}
+@media(max-width:450px){.j-head{grid-template-columns:1fr}.agent-secondary{grid-template-columns:1fr}.j-cta{justify-self:start}}
 .intelligence-panel h2{font-size:24px;letter-spacing:-.04em}
 .rail-tag.r3{font-size:10px;max-width:76px;white-space:normal;text-align:center}
 .demo-steps{display:grid;gap:8px}.demo-steps button{display:flex;align-items:flex-start;gap:12px;border:1px solid transparent;border-radius:14px;background:transparent;text-align:left;padding:12px;color:inherit;font:inherit;cursor:pointer;width:100%}

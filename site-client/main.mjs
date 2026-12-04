@@ -234,13 +234,14 @@ for (const el of document.querySelectorAll("[data-journey]")) {
     };
     const box = (name) => rect(q(`[data-anchor="${name}"]`));
     const w = box("watch"), p = box("phone"), g = box("agent"), a = box("a"), bc = box("bc");
-    const band = rect(q(".band-bg")), ws = rect(q(".st-watch")), tagBox = rails.map(([, , tag]) => rect(tag));
+    const band = rect(q(".band-bg")), ws = rect(q(".st-watch")), bub = rect(q(".st-watch .bubble")), tagBox = rails.map(([, , tag]) => rect(tag));
     const d = [], at = [];
     const zone = (band.b + Math.min(p.t, ws.t)) / 2;                         // the middle of the lane under iCloud
     const y0 = Math.min(Math.max(w.cy, p.t + 40), p.b - 40);                 // the height of the watch's screen
-    // 0: out of the watch's left side, up a free lane into the recordings in iCloud.
-    const lane = a.l + Math.min(13, Math.max(7, w.l - a.l - 12));
-    d[0] = `M${w.l - 3},${y0} L${lane + 14},${y0} Q${lane},${y0} ${lane},${y0 - 14} L${lane},${a.b + 3}`;
+    // 0: out of the watch's left side, up a free lane clear of the speech bubble into the recordings in iCloud.
+    const lane = Math.max(a.l + 4, Math.min(a.l + 12, bub.l - 7, w.l - 12));
+    const r0 = Math.max(4, Math.min(14, w.l - lane - 4));
+    d[0] = `M${w.l - 3},${y0} L${lane + r0},${y0} Q${lane},${y0} ${lane},${y0 - r0} L${lane},${a.b + 3}`;
     at[0] = [lane + 9, zone - tagBox[0].h / 2];
     // 1: out of the recordings, down the gap beside them and into the iPhone's side.
     const x1 = (a.r + bc.l) / 2, r1 = Math.max(2, Math.min(12, x1 - a.r - 2, p.l - x1 - 2));
@@ -258,9 +259,20 @@ for (const el of document.querySelectorAll("[data-journey]")) {
       d[3] = `M${p.cx},${p.b + 2} L${p.cx},${g.t - 2}`;
       at[3] = [p.cx + 8, (p.b + g.t - tagBox[3].h) / 2];
     }
-    const external = box("external-agent"), lane4 = Math.max(bc.r, g.r) + 10;
-    d[4] = `M${bc.r - 6},${bc.b + 3} L${bc.r - 6},${zone} L${lane4},${zone} L${lane4},${external.cy} L${external.r + 2},${external.cy}`;
-    at[4] = [lane4 - tagBox[4].w - 8, zone - tagBox[4].h - 6];
+    const external = box("external-agent");
+    const drop4 = bc.r - 8;
+    const lane4 = Math.min(base.width - 2, Math.max(bc.r, g.r) + 10);
+    d[4] = `M${drop4},${bc.b + 3} L${drop4},${zone} L${lane4},${zone} L${lane4},${external.cy} L${external.r + 2},${external.cy}`;
+    const tag4TopX = drop4 - tagBox[4].w - 8;
+    if (g.t < p.b || tag4TopX >= at[2][0] + tagBox[2].w + 12) {
+      at[4] = [tag4TopX, zone - tagBox[4].h / 2];
+    } else {
+      const tag4X = lane4 - tagBox[4].w - 8;
+      if (at[3][0] + tagBox[3].w + 10 > tag4X) {
+        at[3] = [Math.max(4, p.cx - tagBox[3].w - 8), at[3][1]];
+      }
+      at[4] = [tag4X, (p.b + g.t - tagBox[4].h) / 2];
+    }
     rails.forEach(([dotted, solid, tag], i) => {
       dotted.setAttribute("d", d[i]); solid.setAttribute("d", d[i]);
       tag.style.transform = `translate(${Math.round(at[i][0])}px,${Math.round(at[i][1])}px)`;

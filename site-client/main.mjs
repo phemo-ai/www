@@ -259,19 +259,26 @@ for (const el of document.querySelectorAll("[data-journey]")) {
       d[3] = `M${p.cx},${p.b + 2} L${p.cx},${g.t - 2}`;
       at[3] = [p.cx + 8, (p.b + g.t - tagBox[3].h) / 2];
     }
-    const external = box("external-agent");
-    const drop4 = bc.r - 8;
-    const lane4 = Math.min(base.width - 2, Math.max(bc.r, g.r) + 10);
-    d[4] = `M${drop4},${bc.b + 3} L${drop4},${zone} L${lane4},${zone} L${lane4},${external.cy} L${external.r + 2},${external.cy}`;
-    const tag4TopX = drop4 - tagBox[4].w - 8;
-    if (g.t < p.b || tag4TopX >= at[2][0] + tagBox[2].w + 12) {
-      at[4] = [tag4TopX, zone - tagBox[4].h / 2];
+    // 4: iCloud Drive connects directly from the text/Markdown store into the Apple Intelligence panel.
+    if (g.t < p.b) {
+      const x4 = Math.max(bc.l + 16, Math.min(bc.r - 16, g.cx));
+      d[4] = `M${x4},${bc.b + 3} L${x4},${g.t - 2}`;
+      const rightX = x4 + 9;
+      at[4] = [rightX + tagBox[4].w <= base.width - 4 ? rightX : x4 - tagBox[4].w - 9, zone - tagBox[4].h / 2];
     } else {
-      const tag4X = lane4 - tagBox[4].w - 8;
-      if (at[3][0] + tagBox[3].w + 10 > tag4X) {
-        at[3] = [Math.max(4, p.cx - tagBox[3].w - 8), at[3][1]];
+      const drop4 = bc.r - 8;
+      const lane4 = Math.min(base.width - 2, Math.max(bc.r, g.r) + 10);
+      d[4] = `M${drop4},${bc.b + 3} L${drop4},${zone} L${lane4},${zone} L${lane4},${g.cy} L${g.r + 2},${g.cy}`;
+      const tag4TopX = drop4 - tagBox[4].w - 8;
+      if (tag4TopX >= at[2][0] + tagBox[2].w + 12) {
+        at[4] = [tag4TopX, zone - tagBox[4].h / 2];
+      } else {
+        const tag4X = lane4 - tagBox[4].w - 8;
+        if (at[3][0] + tagBox[3].w + 10 > tag4X) {
+          at[3] = [Math.max(4, p.cx - tagBox[3].w - 8), at[3][1]];
+        }
+        at[4] = [tag4X, (p.b + g.t - tagBox[4].h) / 2];
       }
-      at[4] = [tag4X, (p.b + g.t - tagBox[4].h) / 2];
     }
     rails.forEach(([dotted, solid, tag], i) => {
       dotted.setAttribute("d", d[i]); solid.setAttribute("d", d[i]);

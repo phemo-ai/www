@@ -81,7 +81,12 @@ try {
    }
    assert.equal(await page.locator('.top h1').count(),1);
    assert.equal(await page.locator('.top .store').count(),1);
+   assert.equal(await page.locator('.top a.store').getAttribute('href'),'https://apps.apple.com/app/id6839846234');
+   assert.equal(await page.locator('#pricing a.price-cta').getAttribute('href'),'https://apps.apple.com/app/id6839846234');
    assert.ok((await page.locator('[data-rail="4"]').getAttribute('d')).startsWith('M'));
+   const rail4Bounds=await page.locator('[data-rail="4"]').boundingBox();
+   const intelBounds=await page.locator('.intelligence-panel').boundingBox();
+   assert.ok(rail4Bounds.y+rail4Bounds.height<=intelBounds.y+intelBounds.height,'iCloud Drive rail stops at Apple Intelligence panel');
    assert.equal(await page.locator('.rail-tag.r3').evaluate(el=>getComputedStyle(el,'::before').flexShrink),'0');
    assert.equal(await page.locator('.memory-feature').count(),0);
    assert.equal(await page.locator('#features .feat').count(),4);

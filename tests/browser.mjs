@@ -101,7 +101,11 @@ try {
    await page.context().grantPermissions(['clipboard-read','clipboard-write']);
    await page.locator('#agent [data-copy]').click();
    assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).includes('https://phemo.app/skill.md'));
-   assert.equal(await page.locator('#agent .wall .tile').count(),6);
+   assert.equal(await page.locator('#agent h2').count(),0);
+   assert.equal(await page.locator('#agent .wall .tile').count(),9);
+   const promptBox=await page.locator('#agent .pa-prompt').boundingBox();
+   const noteBox=await page.locator('#agent .agent-note').boundingBox();
+   assert.ok(noteBox.y>=promptBox.y+promptBox.height-1,'agent note sits below prompt input');
    assert.equal(await page.locator('#intelligence #agent').count(),1);
    if(width===1440) {
     const phone=await page.locator('.st-phone .iphone').boundingBox();

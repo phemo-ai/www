@@ -17,6 +17,8 @@ export const ICON = {
   search: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="m15.2 15.2 4.8 4.8"/>'),
   back: svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
   close: svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  send: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
   next: svg('<path d="M9.5 6 15.5 12l-6 6"/>'),
   clip: svg('<path d="M19.5 11.2l-7.4 7.4a4.2 4.2 0 0 1-6-6l7.7-7.7a2.8 2.8 0 0 1 4 4l-7.6 7.6a1.4 1.4 0 0 1-2-2l6.9-6.9"/>'),
   check: svg('<path d="M6.5 12.5l3.5 3.5 7.5-8"/>'),
@@ -118,7 +120,7 @@ ${top(c.todos)}
   const searchView = `<section class="pv pui-sheet" role="dialog" data-pview="search" aria-label="${c.search}" hidden>
 <div class="pui-handle" aria-hidden="true"></div><header class="pui-nav pui-intelligence-nav">${round("intelligence-settings", c.aiSettings, ICON.gear)}<p><b>${c.intelligence}</b></p><button type="button" class="pui-done" data-go="today">${c.close}</button></header>
 <div class="pv-body">
-<form class="pui-card pui-ask-form" data-demo-ask><input data-search-q value="${c.query}" placeholder="${c.search}" aria-label="${c.search}"><div class="pui-image-input" data-image-preview hidden><img data-attached-image alt=""><button type="button" data-remove-image aria-label="${c.removeImage}">${ICON.close}</button></div><div class="pui-composer-tools"><select data-look-back aria-label="${c.lookBack}"><option value="0">${c.allRecordings}</option><option value="1">${c.today}</option><option value="7">${c.last7}</option><option value="30">${c.last30}</option></select><button type="button" data-add-image aria-label="${c.attach}">+</button><input type="file" accept="image/*" data-image-file hidden><button type="submit" class="pui-send" aria-label="${c.send}">↑</button></div></form>
+<form class="pui-card pui-ask-form" data-demo-ask><input data-search-q value="${c.query}" placeholder="${c.search}" aria-label="${c.search}"><div class="pui-image-input" data-image-preview hidden><img data-attached-image alt=""><button type="button" data-remove-image aria-label="${c.removeImage}">${ICON.close}</button></div><div class="pui-composer-tools"><select data-look-back aria-label="${c.lookBack}"><option value="0">${c.allRecordings}</option><option value="1">${c.today}</option><option value="7">${c.last7}</option><option value="30">${c.last30}</option></select><button type="button" class="pui-attach" data-add-image aria-label="${c.attach}">${ICON.plus}</button><input type="file" accept="image/*" data-image-file hidden><button type="submit" class="pui-send" aria-label="${c.send}">${ICON.send}</button></div></form>
 <p class="pg-foot" data-image-hint hidden>${c.imageHint}</p><button type="button" class="pui-example" data-example>${c.example}</button>
 <div class="pui-card pui-answer" data-demo-review hidden><p class="ps-group">${c.sampleReview}</p><p>${esc(old[1])}</p></div>
 <div class="pui-card pui-answer" data-demo-answer hidden><p class="ps-group">${c.answer}</p><p data-demo-answer-text>${esc(old[1])}</p></div>

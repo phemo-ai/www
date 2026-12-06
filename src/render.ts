@@ -17,12 +17,14 @@ function markSvg(publicDir: string) {
   return `<svg viewBox="0 0 120 120" aria-hidden="true">${still.replace(/fill="#[0-9A-Fa-f]{6}"/, 'fill="currentColor"')}</svg>`;
 }
 
+export const APP_STORE_URL = "https://apps.apple.com/app/id6839846234";
+
 function nav(lang: Lang, mark: string) {
   const zh = lang === "zh";
   // /lang/<lang> remembers the choice in a cookie (worker/index.ts), then goes to the page in that language.
   return `<header class="top"><div class="wrap">
 <a class="brand" href="${href(lang)}" aria-label="Phemo">${mark}${WORDMARK}</a>
-<div class="header-pitch"><h1>${zh ? "一日万言，句句有着落。" : "Make every word count."}</h1><span class="pill store">${zh ? "即将上架 App Store" : "Coming to the App Store"}</span></div>
+<div class="header-pitch"><h1>${zh ? "一日万言，句句有着落。" : "Make every word count."}</h1><a class="pill store" href="${APP_STORE_URL}" target="_blank" rel="noopener">${zh ? "在 App Store 下载" : "Download on App Store"}</a></div>
 <nav class="nav"><details class="language-menu"><summary aria-label="${zh ? "选择语言" : "Choose language"}">${zh ? "中文" : "EN"}</summary><div><a href="/lang/en?next=/en/" lang="en"${!zh ? ' aria-current="true"' : ''}>EN</a><a href="/lang/zh?next=/" lang="zh-Hans"${zh ? ' aria-current="true"' : ''}>中文</a></div></details></nav>
 </div></header>`;
 }
@@ -30,7 +32,7 @@ function nav(lang: Lang, mark: string) {
 function footer(lang: Lang) {
   const zh = lang === "zh";
   return `<footer><div class="wrap">
-<p class="version"><span>© 2026 Phemo</span><span>Phemo ${VERSION} · ${zh ? "TestFlight 内测" : "TestFlight beta"}</span><a href="#whats-new" data-dialog>${zh ? "更新说明" : "What's new"}</a></p>
+<p class="version"><span>© 2026 Phemo</span><span>Phemo ${VERSION} · App Store</span><a href="#whats-new" data-dialog>${zh ? "更新说明" : "What's new"}</a></p>
 <nav><a href="#privacy-policy" data-dialog>${zh ? "隐私政策" : "Privacy policy"}</a><a href="#terms" data-dialog>${zh ? "使用条款" : "Terms of use"}</a><a href="mailto:support@phemo.app">support@phemo.app</a></nav>
 <p class="legal">${zh ? "Apple、Apple Watch、iPhone、iCloud 和 Mac 是 Apple Inc. 在美国和其他国家/地区注册的商标。App Store 是 Apple Inc. 的服务商标。" : "Apple, Apple Watch, iPhone, iCloud and Mac are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc."}</p>
 </div></footer>`;

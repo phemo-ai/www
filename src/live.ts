@@ -71,15 +71,16 @@ ${pic(bezel, "", "bez", lazy)}${extra}
 </figure>`;
 }
 
-/** The version in TestFlight, as the app's MARKETING_VERSION. */
-export const VERSION = "0.1.0";
+/** Current App Store release version, matching MARKETING_VERSION. */
+export const VERSION = "1.0.0";
 
 /** Release notes, newest first: what changed for the person using it. */
 interface Release { tag: string; date: string; items: string[] }
 const RELEASES: Record<Lang, { lead: string; releases: Release[] }> = {
   zh: {
-    lead: `Phemo ${VERSION} 目前在 TestFlight 内测，正式版即将上架 App Store。`,
+    lead: `Phemo ${VERSION} 现已上架 App Store（中国内地以外商店）。`,
     releases: [
+      { tag: "1.0.0 正式版", date: "2026 年 12 月 6 日", items: ["正式上架 App Store：Apple Watch 录音、iPhone 本地转写、Apple 智能摘要与带出处问答、确认后写入提醒事项与日历", "你的话只在你自己的 iCloud：无 Phemo 服务器、无账号、不收集数据", "每日 Markdown 自动同步到 iCloud 云盘，供你和个人 AI 助手按需读取"] },
       { tag: "内测版", date: "2026 年 11 月 29 日", items: ["不再需要任何 Phemo 服务器，也不需要注册账号：手表把录音直接存进你的 iCloud", "“今天”打开就在最新一段，更早的内容往上翻；转写进行时滚动依然流畅", "Agent 页分“这台 iPhone”和“我的 Mac”：在手机上点“复制”，这件事和你说过的话一起带上，也可以发成文件", "日历、待办页、搜索；点任何一段文字，从那一句开始回听", "每天的内容自动写进 iCloud 云盘，agent 随时读到最新"] },
       { tag: "产品更新", date: "2026 年 11 月 28 日", items: ["内置总结、要点和待办仅使用支持的 iPhone 上的 Apple 智能，不再提供 AI 服务配置", "未启用 Apple 智能时，以及在中国区版本中，让你的 agent 读取 Markdown，由它总结并完成工作"] },
       { tag: "内测版", date: "2026 年 11 月 27 日", items: ["转写改在你的 iPhone 上完成，录音不再经过任何服务器", "手表：轻点开始、轻点标记重点、长按停止；iPhone 时间线上显示标记", "全新 iOS 27 和 watchOS 26 界面，采用 Liquid Glass", "录音、文字、要点和待办只存在你自己的 iCloud"] },
@@ -87,8 +88,9 @@ const RELEASES: Record<Lang, { lead: string; releases: Release[] }> = {
     ],
   },
   en: {
-    lead: `Phemo ${VERSION} is in TestFlight beta; the first release is coming to the App Store soon.`,
+    lead: `Phemo ${VERSION} is now available on the App Store outside China mainland.`,
     releases: [
+      { tag: "1.0.0 Release", date: "6 December 2026", items: ["Now available on the App Store: Apple Watch recording, on-device iPhone transcription, Apple Intelligence summaries and cited answers, confirmed Reminders and Calendar exports", "Your words stay in your own iCloud: no Phemo server, no account, no data collected", "Readable daily Markdown syncs automatically to iCloud Drive for you and your personal AI agents"] },
       { tag: "Beta", date: "29 November 2026", items: ["No Phemo server at all, and no account: the watch saves audio straight to your iCloud", "Today opens at the newest text, with earlier text above it, and scrolls smoothly while it transcribes", "The Agent page has This iPhone and My Mac: on the phone, Copy takes the task together with what you said, or sends it as a file", "Calendar, a To-dos page and search; tap any paragraph to hear it from that sentence", "Each day is written to iCloud Drive automatically, so your agent always reads the latest"] },
       { tag: "Product update", date: "28 November 2026", items: ["Built-in summaries, highlights and to-dos now use only Apple Intelligence on supported iPhones; AI service configuration has been removed", "Without Apple Intelligence, and in the China storefront, have your agent read the Markdown, summarise it and do the work"] },
       { tag: "Beta", date: "27 November 2026", items: ["Transcription now happens on your iPhone; audio no longer passes through any server", "Watch: tap to start, tap to mark a moment, hold to stop; marks show on the iPhone timeline", "New iOS 27 and watchOS 26 design with Liquid Glass", "Audio, text, highlights and to-dos live only in your own iCloud"] },

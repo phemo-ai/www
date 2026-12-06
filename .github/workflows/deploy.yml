@@ -38,6 +38,7 @@ jobs:
           npm run test:browser
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: website-review
           path: |
